@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A paperwala on a green bicycle stops at Haru's tea stall in a watercolour village, near a small market.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#cfd9dc">
+<meta name="theme-color" content="#f6efe0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Paperwala">
@@ -28,13 +28,23 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="loading">
+<div id="loader" role="status" aria-label="Paperwala is loading"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="32" r="28" stroke-width="3.5"/><circle cx="32" cy="32" r="3" fill="currentColor"/><g stroke-width="1" opacity=".6"><path d="M32 32L57.0 32.0"/><path d="M32 32L52.2 46.7"/><path d="M32 32L39.7 55.8"/><path d="M32 32L24.3 55.8"/><path d="M32 32L11.8 46.7"/><path d="M32 32L7.0 32.0"/><path d="M32 32L11.8 17.3"/><path d="M32 32L24.3 8.2"/><path d="M32 32L39.7 8.2"/><path d="M32 32L52.2 17.3"/></g><path d="M32 4a28 28 0 0 1 24 14" stroke="#c8402f" stroke-width="4"/></svg><p id="loadsay">Painting the village</p></div>
+<script>(() => { // the loader wears the hour, like everything else
+  const q = parseFloat(new URLSearchParams(location.search).get('time')), h = q >= 0 ? q : new Date().getHours(), dark = h < 5 || h >= 18, l = document.getElementById('loader'), bg = dark ? '#2c3763' : '#f6efe0';
+  l.style.background = document.documentElement.style.background = bg; l.style.color = dark ? '#f6e9c8' : '#4a3b32'; document.querySelector('meta[name=theme-color]').content = bg;
+  setTimeout(() => { if (!document.body.classList.contains('loading')) return; document.getElementById('loadsay').textContent = 'The road is slow today. Tap to try again.'; l.onclick = () => location.reload(); }, 15000);
+})();</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter></svg>
 <canvas id="scene" role="img" aria-label="A village lane in Bengal at dawn"></canvas>
-<header id="title"><h1>Paperwala</h1><p id="when"></p><p id="air"></p><button id="mine" type="button">Use the weather where I am</button><a id="about" href="about.html">About and privacy</a></header>
+<header id="title"><h1>Paperwala</h1><p id="when"></p><div class="wx"><p id="air"></p><button id="mine" type="button" aria-label="Use the weather where I am">use mine</button></div></header>
+<a id="about" href="about.html" aria-label="About and privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.500M12 7.700v.1"/></svg></a>
 <button id="notebook" type="button" aria-label="Open Rini's word notebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.500h11.500v17H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2zM8 3.500v17M11.500 8h3.500M11.500 11.500h3.500"/></svg></button>
 <button id="sound" type="button"></button>
 <div id="bubble" hidden aria-live="polite"><b id="who"></b><p id="say"></p><div id="opts"></div></div>
+<div id="card" aria-hidden="true"><b id="carden"></b><span id="cardbn" lang="bn"></span></div>
+<p id="sub" aria-live="polite"><b id="subwho"></b><span id="subsay"></span></p>
+<button id="back" class="btn" type="button" hidden>Go back</button>
 <button id="alt" class="btn quiet" type="button" hidden></button>
 <button id="go" class="btn" type="button">Open the bundle</button>
 
@@ -72,7 +82,7 @@
   </div>
 </section>
 <section id="book" class="veil" hidden role="dialog" tabindex="-1" aria-modal="true" aria-label="Rini's word notebook">
-  <div class="sheet"><h2>Rini's notebook</h2><p id="bcount"></p><ul id="blist"></ul><div class="row"><button id="bclose" class="btn" type="button">Close</button></div></div>
+  <div class="sheet"><h2>Rini's notebook</h2><p id="bcount"></p><p id="films"></p><ul id="blist"></ul><div class="row"><button id="bclose" class="btn" type="button">Close</button></div></div>
 </section>
 <section id="offer" class="veil" hidden role="dialog" tabindex="-1" aria-modal="true" aria-label="Watch an ad for a hint">
   <div class="sheet"><h2>One more hint?</h2><p>Watch a short ad and the next step will be shown.</p><div class="row"><button id="nowatch" class="btn quiet" type="button">No, thanks</button><button id="watch" class="btn" type="button">Watch the ad</button></div></div>

@@ -1,0 +1,178 @@
+// Something is always happening in the lane. Short scenes, staged like a film: a title, a few lines, and people who come and go.
+import { G, AT, BAJAR, STALLS, LAMP, W, wash, ink, ell, curve, rect, reseed } from './paint.js';
+import { part, put, neighbour, line } from './people.js';
+import { pets, fox } from './pets.js';
+import { cast, cattle, rickshaw, resident, passing, rickAt } from './town.js';
+import { tone, bark, meow, moo, kring, pip, plop, thud, whoop, smash, howl, hoot, whistle } from './sound.js';
+
+export const POSTS = [860, 1470, 3085, 4345], LIGHTS = [LAMP, ...POSTS]; // every bulb hangs at G - 171
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), rand = (a, b) => a + Math.random() * (b - a);
+const bhulu = pets[0], putu = pets[1];
+const cry = (p, w, f) => { p.word = w; p.tag = 1; f(); }, woof = () => cry(bhulu, 'Bhou! Bhou!', bark), mew = () => cry(putu, 'Meow.', meow);
+export const bench = [0, 0, 0], porch = [0, 0, 0, 0]; // who is talking on the bench, who is called to the door
+export const night = { open: 0, hush: 0, train: null }; // the jungle's eyes, and the last train
+
+/* ---------- painting ---------- */
+let A = null; const soft = { depth: 2, blooms: 2, rim: 0.5 };
+export function buildCinema() {
+  reseed(909);
+  A = {
+    post: part(80, 226, 50, 200, x => { wash(x, rect(-39, -176, 8, 210), '#6b5a4c', { depth: 2 }); ink(x, curve([-35, -174], [-19, -198], [-1, -180]), 4, 0.8); wash(x, ell(0, -171, 12, 10, 9), '#f0cf7a', { depth: 1 }); }),
+    shut: part(210, 86, 102, 134, x => { wash(x, rect(-97, -131, 196, 70), '#c3a26a', { blooms: 8 }); for (let i = 0; i < 11; i++) ink(x, [[-96, -127 + i * 6.300], [98, -127 + i * 6.300]], 1.300, 0.32); for (const q of [-60, 0, 62]) ink(x, [[q, -131], [q, -61]], 3, 0.4); wash(x, rect(-46, -112, 92, 27), '#f3e6c4', { depth: 1, blooms: 1 }); x.fillStyle = '#8c3a30'; x.font = 'italic 14px Georgia,serif'; x.textAlign = 'center'; x.fillText('Come tomorrow', 0, -94); }),
+    owl: part(40, 50, 20, 46, x => { wash(x, ell(0, -15, 11, 15, 12), '#e9dcc0', soft); wash(x, [[-11, -22], [-12, -6], [-5, 1], [-4, -14]], '#b98d58', { ...soft, under: false }); wash(x, [[11, -22], [12, -6], [5, 1], [4, -14]], '#b98d58', { ...soft, under: false }); for (let i = 0; i < 6; i++) ink(x, [[-3 + (i % 3) * 3, -12 + (i > 2 ? 5 : 0)], [-3 + (i % 3) * 3, -10 + (i > 2 ? 5 : 0)]], 1.200, 0.6, '#8a6238'); }),
+    face: part(34, 30, 17, 16, x => { wash(x, ell(0, 0, 12, 11, 12), '#c99f68', soft); wash(x, ell(-4.500, 0, 6.500, 7.500, 10), '#fbf4e2', { ...soft, under: false }); wash(x, ell(4.500, 0, 6.500, 7.500, 10), '#fbf4e2', { ...soft, under: false }); x.fillStyle = '#2b1f1c'; for (const q of [-4.500, 4.500]) { x.beginPath(); x.arc(q, -0.500, 2.500, 0, 7); x.fill(); } x.fillStyle = '#fff'; for (const q of [-3.700, 5.300]) { x.beginPath(); x.arc(q, -1.400, 0.8, 0, 7); x.fill(); } x.fillStyle = '#d98f4a'; x.beginPath(); x.moveTo(-1.500, 2); x.lineTo(1.500, 2); x.lineTo(0, 6); x.fill(); }),
+    kite: ['#d9472f', '#3f8fa8'].map(k => part(56, 62, 28, 30, x => { wash(x, [[0, -26], [23, 0], [0, 24], [-23, 0]], k, { depth: 2, blooms: 3, rim: 0.6 }); wash(x, [[0, -26], [23, 0], [0, 0]], '#f3d27a', { depth: 1, blooms: 1, under: false }); ink(x, [[0, -26], [0, 24]], 1.200, 0.6); ink(x, curve([-23, 0], [0, -17], [23, 0], 8), 1.200, 0.6); wash(x, [[0, 21], [6, 30], [-6, 30]], '#fbf5e6', { depth: 1, blooms: 0 }); })),
+    leaf: part(96, 64, 48, 50, x => { wash(x, [[-42, -10], [-28, -32], [0, -44], [28, -34], [43, -10], [20, -16], [0, -9], [-20, -16]], '#5f9a58', { depth: 3, blooms: 4 }); for (const q of [-30, -12, 12, 30]) ink(x, [[0, -40], [q, -16]], 1.300, 0.4, '#33603a'); }),
+    branch: part(110, 130, 55, 118, x => { ink(x, [[0, 0], [2, -58], [-3, -96]], 4, 0.9, '#6b4a30'); for (let i = 0; i < 15; i++) { const a = i * 2.4, r = 9 + (i % 5) * 7; wash(x, ell(Math.cos(a) * r, -72 + Math.sin(a) * r * 0.9, 12, 8, 9), i % 3 ? '#6d9a55' : '#86a04e', { depth: 1, blooms: 1 }); } }),
+    sack: part(50, 50, 25, 44, x => { wash(x, [[-15, 0], [-19, -14], [-9, -28], [8, -28], [19, -13], [15, 1]], '#c9aa74', { depth: 3, blooms: 3 }); wash(x, [[-8, -28], [-11, -36], [10, -37], [7, -28]], '#c9aa74', { depth: 1, blooms: 0 }); ink(x, [[-9, -28], [8, -28]], 2.400, 0.9, '#8c3a30'); wash(x, ell(3, -38, 6, 8, 9), '#a5c37a', { depth: 1, blooms: 0 }); }),
+  };
+}
+export function drawPosts(c, L, R) { if (A) for (const x of POSTS) if (x > L - 60 && x < R + 60) put(c, A.post, x, G); }
+export function drawShutter(c) { if (A) put(c, A.shut, AT.tea, G); }
+
+/* ---------- the director ---------- */
+const STAGES = [705, 1580, 3070, 4170]; // open stretches of lane, for scenes that can happen anywhere
+let run = null, nextIn = 0, shown = null, ui = null, first = true;
+export const playing = () => !!run, setStage = u => { ui = u; };
+const DEAD = new Promise(() => {}); // a scene that was cut short simply never goes on
+function api(sc, w, x0) {
+  const T = { dead: false, jobs: [] }, S = {
+    T, x0, view: w, actors: [], props: [], act: null,
+    job(fn) { return T.dead ? DEAD : new Promise(r => T.jobs.push({ fn, r })); },
+    wait(s) { return S.job(dt => (s -= dt) <= 0); },
+    tween(o, to, s) { const from = {}, k0 = s; for (const k in to) from[k] = o[k]; let t = 0; return S.job(dt => { t = Math.min(1, t + dt / k0); for (const k in to) o[k] = mix(from[k], to[k], ease(t)); return t === 1; }); },
+    add(key, x, y = G + 66, dir = 1, o = {}) { const a = { key, x, y, dir, step: 0, walk: 0, hi: 0, tag: 0, talk: 0, ...o }; S.actors.push(a); return a; },
+    prop(y, draw, o = {}) { const p = { y, draw, ...o }; S.props.push(p); return p; },
+    pet(p, x, y, dir = 1, ph = 'walk') { Object.assign(p, { act: true, on: true, x, y, dir, ph, v: 0, out: false, t: 0, hi: 0 }); S.used.add(p); return p; }, used: new Set(),
+    walk(a, x, v = 48, y = a.y) {
+      const pet = a.who; a.dir = x < a.x ? -1 : 1; if (pet) a.ph = 'walk';
+      return S.job(dt => { const d = x - a.x, m = v * dt, k = Math.min(1, m / (Math.abs(d) || 1)); a.x += d * k; a.y = mix(a.y, y, k); if (pet) { a.v = v; a.step += m * (a.who === 'putu' ? 0.2 : 0.15); } else { a.walk = Math.min(1, a.walk + dt * 5); a.step += m * 0.17; } if (k < 1) return false; a.walk = 0; a.v = 0; return true; });
+    },
+    out(a, side, v) { return S.walk(a, side < 0 ? w.L - 90 : w.R + 90, v); },
+    async say(a, text, name) { if (a) a.talk = 1; ui.sub(name ?? NAMES[a?.key] ?? a?.name ?? '', text); await S.wait(Math.min(1.5, text.length * 0.045)); if (a) a.talk = 0; await S.wait(1 + text.length * 0.026); ui.sub(); await S.wait(0.25); },
+    tell(text) { return S.say(null, text, ''); },
+  };
+  return S;
+}
+const NAMES = { kamala: 'Kamala-di', nimai: 'Nimai', rahim: 'Rahim-chacha', lady: 'Bula-pishi', babu: 'Haripada-babu', shefali: 'Shefali', tuktuki: 'Tuktuki', bablu: 'Bablu', baul: 'Gour, the Baul', madan: 'Madan', rider: 'Mithu-di', chor: 'The thief', haru: 'Haru-da' };
+
+export function stopScene() { if (!run) return; run.S.T.dead = true; for (const p of run.S.used) { p.act = false; if (p === fox) p.on = false; } bench.fill(0); porch.fill(0); for (const k of ['lady', 'babu', 'kamala', 'nimai', 'rahim']) resident(k).talk = 0; night.train = null; run = null; ui.sub(); ui.focus(null); }
+// w: { L, R, mid, night, h, rain, wind, idle, user, seen: [ids], mark(id), folk }
+export function stepScene(dt, w) {
+  night.open = clamp(night.open + (w.night && !night.hush ? dt * 0.12 : -dt * (night.hush ? 3 : 0.3))); night.hush = Math.max(0, night.hush - dt);
+  if (night.train !== null) night.train += dt;
+  if (!w.idle) { if (run) stopScene(); nextIn = Math.max(nextIn, 3); return; }
+  if (run && w.user && (run.S.x0 < w.L - 90 || run.S.x0 > w.R + 90)) { stopScene(); nextIn = 3; } // you have wandered off; something will happen where you are
+  if (run) {
+    const S = run.S; Object.assign(S.view, w); if (!w.user) { const half = (w.R - w.L) / 2; S.view.L = S.x0 - half; S.view.R = S.x0 + half; } for (const a of S.actors) { a.hi = Math.max(0, a.hi - dt * 0.7); a.tag = Math.max(0, a.tag - dt * 0.45); }
+    for (const j of [...S.T.jobs]) if (j.fn(dt)) { S.T.jobs.splice(S.T.jobs.indexOf(j), 1); j.r(); } return;
+  }
+  if ((nextIn -= dt) > 0) return;
+  const near = x => x > w.L + 40 && x < w.R - 40, fits = SCENES.filter(q => q.when(w) && !(q.cast || []).some(passing) && !(q.id === 'jam' && rickAt() !== null) && (!w.user || q.at === undefined || near(q.at)));
+  const want = asked && SCENES.find(q => q.id === asked); if (!fits.length && !want) { nextIn = 6; return; }
+  const sc = want || fits.map(q => [w.seen.lastIndexOf(q.id) + (q.id === shown ? 99 : 0) + Math.random() * 0.9, q]).sort((a, b) => a[0] - b[0])[0][1]; // the one not seen for longest
+  asked = null; shown = sc.id; const free = STAGES.filter(x => Math.abs(x - w.me) > 330), x0 = sc.at ?? (w.user ? clamp(w.mid, 260, W - 260) : free[Math.floor(Math.random() * free.length)]), S = api(sc, { ...w }, x0); if (!w.user) { const half = (w.R - w.L) / 2; S.view.L = x0 - half; S.view.R = x0 + half; }
+  run = { sc, S }; w.mark(sc.id); if (!w.user) ui.focus(x0, first); first = false; ui.card(sc.bn, sc.en);
+  (async () => { await S.wait(0.9); await sc.play(S, x0); await S.wait(0.5); if (!S.T.dead) { stopScene(); nextIn = rand(16, 30); ui.done(); } })();
+}
+let asked = new URLSearchParams(location.search).get('scene'); // ?scene=kite previews one
+export function drawScene(c, t) {
+  if (!run || !A) return; const S = run.S, all = [...S.actors.map(a => [a.y, () => (a.key === 'haru' ? neighbour(c, 2, a.x, a.y - Math.abs(Math.sin(a.step)) * 3 * a.walk, 1, t, a.talk, t % 3.7 < 0.13, a.hi) : a.cow ? cattle(c, a.cow, a.x, a.y, a, t) : a.key === 'cycle' ? rickshaw(c, a.x, a.y, a, t) : cast(c, a, t))]), ...S.props.filter(p => !p.gone).map(p => [p.y, () => p.draw(c, t, p)])];
+  for (const [, f] of all.sort((a, b) => a[0] - b[0])) { c.save(); f(); c.restore(); }
+}
+export function actorAt(x, y) { const a = run?.S.actors.find(a => Math.abs(x - a.x) < 30 && y < a.y + 6 && y > a.y - 140); if (a) { a.hi = 1; a.tag = 1; } return a; }
+// lamps people carry
+export function sceneLights() { return run ? run.S.actors.filter(a => a.lantern).map(a => [a.x + a.dir * 20, a.y - 34]) : []; }
+const lantern = (c, x, y) => { c.strokeStyle = '#4a3f3a'; c.lineWidth = 1.4; c.beginPath(); c.arc(x, y - 6, 6, 0, 7); c.stroke(); c.fillStyle = '#ffe6a0'; c.beginPath(); c.ellipse(x, y + 4, 5, 7, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#5b6b66'; c.fillRect(x - 6, y + 10, 12, 4); };
+
+/* ---------- far away, at night ---------- */
+const EYES = Array.from({ length: 22 }, (_, i) => ({ x: 60 + i * 128 + ((i * 53) % 70), y: G - 58 - ((i * 37) % 34), at: ((i * 7) % 22) / 24, ph: i * 1.7, k: i % 3 ? '255,214,96' : '190,240,130' }));
+// place(x) turns a far x into the screen; hid(x) says how much a house covers it
+export function drawFar(c, t, place, hid, vw) {
+  if (night.train !== null) { // lit windows crossing the edge of the world
+    const y = G - 88; for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) { const x = vw + 60 + i * 66 + k * 14 - night.train * 74, a = hid(x); if (x < -20 || x > vw + 20 || a < 0.05) continue; c.fillStyle = `rgba(30,28,48,${0.7 * a})`; c.fillRect(x - 4, y - 5, 14, 18); c.fillStyle = `rgba(255,220,130,${a})`; if ((i * 5 + k * 3) % 7) c.fillRect(x - 1, y - 1, 8, 7); }
+  }
+  if (night.open > 0.01) for (const e of EYES) {
+    const k = clamp((night.open - e.at) * 7), x = place(e.x), a = k * hid(x); if (a < 0.03 || x < -20 || x > vw + 20) continue;
+    const cyc = (t * 0.21 + e.ph) % 1, lid = cyc < 0.025 ? 0.08 : 1, look = Math.sin(t * 0.4 + e.ph) * 1.2;
+    for (const d of [-4.6, 4.6]) { c.fillStyle = `rgba(${e.k},${a * 0.22})`; c.beginPath(); c.arc(x + d + look, e.y, 6, 0, 7); c.fill(); c.fillStyle = `rgba(${e.k},${a})`; c.beginPath(); c.ellipse(x + d + look, e.y, 2.1, 2.3 * lid * k, 0, 0, 7); c.fill(); }
+  }
+}
+export function hushEyes(x, y, place) { if (night.open < 0.2 || y < G - 105 || y > G - 45 || !EYES.some(e => Math.abs(place(e.x) - x) < 34)) return false; night.hush = 2.6; return true; }
+
+/* ---------- the scenes ---------- */
+const day = w => !w.night && w.h > 5 && w.h < 20, dry = w => w.rain < 0.15, dark = w => w.night || w.h < 4.6;
+const lit = (S, a) => { a.lantern = true; S.prop(a.y + 0.1, c => lantern(c, a.x + a.dir * 20, a.y - 42 + Math.sin(a.step) * 2)); return a; };
+export const SCENES = [
+  { id: 'kite', bn: 'ভো-কাট্টা!', en: 'The Kite', cast: ['bablu', 'tuktuki'], when: w => day(w) && dry(w), async play(S, x) {
+    const b = S.add('bablu', S.view.L - 60, G + 70), k = { x: S.view.L - 90, y: G - 170, r: 0 }, k2 = { x: S.view.R + 90, y: G - 330, r: 0 }; let cut = false, u = null;
+    S.prop(G + 69, (c, t) => { const fly = (q, art, who, s) => { const sway = Math.sin(t * 1.9 + s) * 9; if (who) { c.strokeStyle = 'rgba(74,59,50,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(who.x + who.dir * 14, who.y - 62); c.quadraticCurveTo((who.x + q.x) / 2, q.y + 130, q.x + sway, q.y + 8); c.stroke(); } put(c, art, q.x + sway, q.y, q.r + Math.sin(t * 2.3 + s) * 0.16); }; fly(k, A.kite[0], cut ? null : b, 0); if (u) fly(k2, A.kite[1], u, 2); });
+    S.tween(k, { x: x - 30, y: G - 300 }, 3.4); await S.walk(b, x - 95, 78); await S.say(b, 'Higher! Go and touch the sun!');
+    u = S.add('tuktuki', S.view.R + 50, G + 74, -1); S.tween(k2, { x: x + 34, y: G - 316 }, 2.6); await S.walk(u, x + 100, 66); b.dir = 1; await S.say(u, 'Your kite is in my sky.');
+    await Promise.all([S.tween(k2, { x: x - 44, y: G - 292, r: -0.5 }, 0.9), S.tween(k, { x: x + 6 }, 0.9)]); cut = true; tone(1900, 0.1, 0.03); S.tween(k, { x: S.view.R + 220, y: G - 470, r: 1.6 }, 6);
+    u.hi = 1; whoop(); await S.say(u, 'BHO-KATTA! Your kite is cut!'); await S.say(b, 'That was my last one.'); await S.wait(0.5); await S.walk(u, x - 48, 46); await S.say(u, 'Take mine. I only like the shouting.'); b.hi = 1; pip(); await S.wait(0.9);
+    await Promise.all([S.out(b, -1, 70), S.out(u, -1, 66), S.tween(k2, { x: S.view.L - 170 }, 3.6)]);
+  } },
+  { id: 'cricket', bn: 'শেষ ওভার', en: 'The Last Over', at: AT.doctor + 6, cast: ['bablu', 'tuktuki'], when: w => day(w) && dry(w), async play(S, x) {
+    const b = S.add('bablu', x + 118, G + 72, -1), u = S.add('tuktuki', S.view.L - 40, G + 70), ball = { x: 0, y: 0 }; let bat = 0.5, on = false;
+    S.prop(G + 73, c => { c.save(); c.translate(b.x - 12, b.y - 44); c.rotate(bat); line(c, [[0, 0], [0, 14]], 4, '#5a3a28'); line(c, [[0, 14], [0, 40]], 8, '#d8b47e'); c.restore(); for (const q of [0, 6, 12]) line(c, [[x + 142 + q, G + 74], [x + 142 + q, G + 38]], 2.6, '#b98d58'); if (on) { c.fillStyle = '#c8402f'; c.strokeStyle = '#7a2018'; c.lineWidth = 1; c.beginPath(); c.arc(ball.x, ball.y, 4.6, 0, 7); c.fill(); c.stroke(); } });
+    await S.walk(u, x - 118, 54); await S.say(u, 'Last ball. Six to win.'); await S.say(b, 'The whole world is watching.'); await S.walk(u, x - 84, 96); u.hi = 0.5; ball.x = u.x + 12; ball.y = G - 14; on = true; await S.tween(ball, { x: b.x - 26, y: G + 44 }, 0.55);
+    S.tween({ get v() { return bat; }, set v(q) { bat = q; } }, { v: 2.3 }, 0.18); tone(300, 0.1, 0.12, 0, 'triangle', 160); await S.tween(ball, { x: x - 6, y: G - 158 }, 0.6); on = false; smash(); porch[1] = 1; await S.wait(0.7); b.dir = u.dir = 1; await S.say(b, 'It was the wind.'); await S.say(u, 'There is no wind.');
+    await S.wait(0.5); await S.say(null, 'Caught! I repeat, CAUGHT. Out.', 'Dr. Sen, from the balcony'); on = true; ball.x = x; ball.y = G - 160; await S.tween(ball, { x: x + 40, y: G + 70 }, 0.7); plop(); u.hi = b.hi = 1; await S.say(b, 'Doctor, will you play on Sunday?'); await S.say(null, 'At ten past six. Exactly.', 'Dr. Sen'); on = false; await Promise.all([S.out(b, 1, 64), S.out(u, 1, 60)]);
+  } },
+  { id: 'brinjal', bn: 'বেগুনের দাম', en: 'The Price of a Brinjal', at: STALLS[0] + 40, when: w => day(w), async play(S) {
+    const a = resident('lady'), k = resident('kamala'); await S.say(a, 'Forty rupees? For one brinjal?'); await S.say(k, 'It is a very good brinjal.'); await S.say(a, 'Twenty.'); k.hi = 1; await S.say(k, 'Thirty-eight. And I will tell you what happened to Haripada-babu\'s umbrella.'); await S.wait(0.8); await S.say(a, 'Tell me first.'); await S.say(k, 'Thirty-eight first.'); a.hi = 1; pip(); await S.say(a, 'Give me two.');
+  } },
+  { id: 'fish', bn: 'মাছচোর', en: 'The Fish Thief', at: STALLS[1], when: w => day(w) && dry(w), async play(S, x) {
+    const n = resident('nimai'), r = resident('rahim'), p = S.pet(putu, S.view.L - 50, G + 46); let fish = false; S.prop(G + 90, c => { if (!fish) return; c.translate(p.x + p.dir * 27, p.y - 26); c.scale(p.dir, 1); c.fillStyle = '#c3ccd2'; c.strokeStyle = '#5f6a72'; c.lineWidth = 1; c.beginPath(); c.ellipse(0, 0, 13, 4.500, 0.1, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-11, 0); c.lineTo(-19, -6); c.lineTo(-18, 6); c.closePath(); c.fill(); c.stroke(); });
+    await S.walk(p, x - 84, 40); p.ph = 'sit'; await S.tell('Putu is not looking at the fish.'); await S.tell('Putu has never seen a fish.'); await S.walk(p, x - 24, 24); await S.tween(p, { y: G - 22 }, 0.25); fish = true; mew(); n.hi = 1; S.tween(p, { y: G + 60 }, 0.3); S.walk(p, x + 96, 250, G + 60); await S.say(n, 'PUTU! Not that one!');
+    p.ph = 'sit'; p.dir = -1; r.hi = 1; await S.say(r, 'She took the small one. She has manners.'); await S.say(n, 'She has an account. She owes me since Tuesday.'); await S.out(p, 1, 90);
+  } },
+  { id: 'hilsa', bn: 'ইলিশ না চিংড়ি', en: 'Hilsa or Prawn', at: AT.tea - 235, when: w => day(w), async play(S) {
+    const say = async (i, t) => { bench[i] = 1; await S.say(null, t, ['Bishu-kaka', 'Gopal the postman', 'Rini'][i]); bench[i] = 0; };
+    await say(1, 'Hilsa. There is no second fish.'); await say(0, 'Prawn.'); await say(1, 'A prawn is not even a fish!'); await say(0, 'That is how good it is.'); await S.wait(0.7); await say(2, 'Mashima is cooking both today.'); await S.wait(0.9); await say(1, 'We were only talking.'); await say(0, 'We are all brothers.');
+  } },
+  { id: 'jam', bn: 'যানজট', en: 'Traffic Jam', cast: ['tuktuki'], when: w => day(w) && dry(w), async play(S, x) {
+    const cow = S.add('cow', x - 36, G + 88, 1, { cow: 'brown', z: 0.92, bell: true, x: S.view.L - 90, graze: 0 }), r = S.add('cycle', S.view.R + 130, G + 78, -1, { roll: 0, ped: 0 });
+    await S.walk(cow, x - 62, 46); S.tween(cow, { graze: 1 }, 0.8); const ride = async (to, v) => { let done = false; S.job(dt => { r.roll += v * dt / 27; r.ped += v * dt / 30; return done; }); await S.walk(r, to, v); done = true; }; await ride(x + 92, 84); kring(); await S.wait(0.6); await S.say(null, 'Didi. Please move, didi.', 'Madan'); S.tween(cow, { graze: 0 }, 0.5); moo(); await S.wait(1); kring(); await S.say(null, 'My train is at eleven.', 'Mithu-di'); await S.say(null, 'She has no train. That is the problem.', 'Madan');
+    const u = S.add('tuktuki', S.view.L - 40, G + 62); S.prop(G + 62.5, c => { c.lineCap = 'round'; for (const [w, k] of [[6, '#a57c22'], [4, '#f0c840']]) { c.strokeStyle = k; c.lineWidth = w; c.beginPath(); c.arc(u.x + u.dir * 15, u.y - 46, 9, 0.4, 2.4); c.stroke(); } }); await S.walk(u, x - 118, 54); await S.say(u, 'You must ask nicely. And you must have a banana.'); cow.dir = -1; S.out(u, -1, 52); await S.wait(0.5); S.out(cow, -1, 50); await S.wait(2.2); kring(); await S.say(null, 'Eleven years I have been ringing this bell.', 'Madan'); await ride(S.view.L - 140, 92);
+  } },
+  { id: 'baul', bn: 'পথের গান', en: 'A Song for the Road', cast: ['baul', 'shefali'], when: w => day(w) && dry(w), async play(S, x) {
+    const g = S.add('baul', S.view.L - 50, G + 66), s = S.add('shefali', S.view.R + 60, G + 72, -1), song = [392, 440, 523, 587, 523, 440, 392, 330, 392]; S.walk(s, x + 74, 40); await S.walk(g, x - 52, 46); song.forEach((f, i) => tone(f, 0.6, 0.045, i * 0.3, 'triangle')); await S.say(g, 'The road never asks your name, brother,'); await S.say(g, 'it only learns your feet.'); await S.wait(0.6); await S.say(s, 'My water is getting late.'); await S.say(g, 'Water is never late, didi. It is only walking.'); s.hi = 1; pip(); await S.wait(1); await Promise.all([S.out(g, 1, 46), S.out(s, -1, 44)]);
+  } },
+  { id: 'leaf', bn: 'এক পাতা, দুই মাথা', en: 'One Leaf, Two Heads', cast: ['bablu', 'tuktuki'], when: w => day(w) && w.rain >= 0.15, async play(S, x) {
+    const b = S.add('bablu', S.view.L - 90, G + 70), u = S.add('tuktuki', S.view.L - 46, G + 70), p = { q: 0 }; S.prop(G + 71, (c, t) => { const X = mix(u.x, (u.x + b.x) / 2, p.q), y = G - 40 + Math.sin(t * 7) * 1.2; line(c, [[u.x + 8, G + 14], [X, y - 8]], 2.6, '#6d8c55'); put(c, A.leaf, X, y, 0, 1.1); });
+    S.walk(b, x - 34, 58); await S.walk(u, x + 12, 58); u.dir = -1; await S.say(b, 'The leaf is only over you.'); await S.say(u, 'I found the leaf.'); await S.say(b, 'I found YOU.'); await S.wait(0.7); await S.tween(p, { q: 1 }, 0.8); pip(); await S.say(u, 'Half. And walk fast.'); const d = S.pet(bhulu, S.view.L - 70, G + 78); S.walk(d, x - 74, 190); b.dir = u.dir = 1; await S.wait(1.7); await S.say(b, 'Bhulu wants a half too.'); await Promise.all([S.out(b, 1, 74), S.out(u, 1, 74), S.out(d, 1, 78)]);
+  } },
+  { id: 'home', bn: 'বাড়ি ফেরা', en: 'Going Home', at: AT.tea - 30, cast: [], when: w => w.night && w.h > 12 && w.h < 21.7, async play(S, x) {
+    const h = lit(S, S.add('haru', x + 96, G + 24, -1)), r = lit(S, S.add('rahim', S.view.R + 70, G + 70, -1)); thud(); await S.say(h, 'Enough. The kettle is tired.'); S.walk(r, x + 74, 44); await S.walk(h, x - 20, 36, G + 60); await S.say(r, 'Any tea left, Haru?'); await S.say(h, 'Tea, no. Biscuit, one.'); await S.say(r, 'Half?'); h.hi = 1; await S.say(h, 'Half.'); await Promise.all([S.out(h, -1, 44), S.out(r, -1, 42)]); await S.tell('The lane belongs to Bhulu now.');
+  } },
+  { id: 'chor', bn: 'চোর ও ভুলু', en: 'The Thief and the Dog', at: LAMP + 10, when: w => dark(w), async play(S, x) {
+    const d = S.pet(bhulu, x + 74, G + 72, -1, 'sleep'), a = S.add('chor', S.view.L - 50, G + 64), sack = { on: true }; let tree = 0; S.prop(G + 63, c => { if (sack.on) put(c, A.sack, a.x - a.dir * 19, a.y - 58, -0.15 * a.dir); }); S.prop(G + 65, (c, t) => { if (tree > 0.02) { c.globalAlpha = tree; put(c, A.branch, a.x + a.dir * 12, a.y - 26, Math.sin(t * 1.4) * 0.03, 1.1, mix(0.5, 1.1, tree)); } });
+    const tip = async to => { const st = Math.max(26, Math.abs(a.x - to) / 7); while (Math.abs(a.x - to) > 2) { tone(190, 0.05, 0.03); await S.walk(a, a.x + clamp(to - a.x, -st, st), st * 1.6); await S.wait(0.22); } }; await S.tell('Everybody is asleep. The thief is very pleased.'); await tip(x - 52); d.ph = 'sit'; d.t = 0; await S.wait(0.7); const T = { get v() { return tree; }, set v(q) { tree = q; } }; await S.tween(T, { v: 1 }, 0.3); await S.walk(d, x + 6, 60); d.ph = 'sit'; await S.wait(0.8); await S.say(a, 'I am a tree.'); woof(); d.hi = 1; await S.wait(0.7); await S.say(a, 'A small tree.'); d.ph = 'sleep'; await S.wait(0.6); await S.tell('Bhulu has always wanted a tree here.'); await S.wait(0.5); await S.say(a, 'How long do trees stand?'); await S.wait(1); await S.tween(T, { v: 0 }, 0.4); sack.on = false; const g = S.prop(G + 60, c => put(c, A.sack, x - 74, G + 66)); plop(); await S.say(a, 'Keep the gourd. Good dog. Good night.'); d.ph = 'sit'; d.hi = 1; woof(); await S.out(a, -1, 128); woof(); await S.wait(0.6); g.gone = false; await S.tell('Kamala-di will find her gourd in the morning.');
+  } },
+  { id: 'fox', bn: 'শেয়াল পণ্ডিত', en: 'The Fox Professor', at: LAMP - 6, when: w => dark(w), async play(S, x) {
+    const f = S.pet(fox, S.view.R + 70, G + 62, -1); await S.walk(f, x + 34, 62); f.ph = 'sit'; await S.tell('The fox has come to inspect the village.'); await S.walk(f, x - 22, 38); f.ph = 'sit'; await S.wait(0.5); const d = S.pet(bhulu, S.view.L - 60, G + 72); await S.walk(d, x - 116, 90); d.ph = 'sit'; await S.wait(0.9); await S.tell('Oh.'); woof(); d.hi = 1; f.hi = 0.6; S.walk(d, x + 20, 210); await S.walk(f, S.view.R + 120, 330); d.ph = 'sit'; woof(); d.hi = 1; await S.tell('Bhulu has won.'); await S.wait(0.4); howl(4); night.open = 1; await S.wait(3); await S.tell('The jungle would like a word with Bhulu.'); d.dir = 1; await S.wait(0.4); await S.out(d, -1, 260); await S.tell('Bhulu has remembered something at home.');
+  } },
+  { id: 'concert', bn: 'রাতের জলসা', en: 'The Midnight Concert', at: AT.master + 30, when: w => dark(w), async play(S, x) {
+    const d = S.pet(bhulu, S.view.L - 50, G + 70); await S.walk(d, x + 10, 62); d.ph = 'sit'; await S.wait(0.5); howl(3); await S.wait(3); d.hi = 1; await S.tell('The foxes have sung the first line.'); howl(1, 0.72); d.hi = 1; await S.wait(1.7); await S.tell('Bhulu knows the second.'); howl(4); d.hi = 1; await S.wait(3); thud(); await S.say(null, 'Flat! All of you are FLAT!', 'Mastermoshai, from inside'); await S.wait(0.8); howl(1, 0.6); await S.say(null, 'Better.', 'Mastermoshai'); d.ph = 'sleep'; await S.wait(1);
+  } },
+  { id: 'train', bn: 'শেষ ট্রেন', en: 'The Last Train', at: AT.lock - 170, when: w => dark(w), async play(S, x) {
+    const p = S.pet(putu, x - 20, G + 46, 1, 'sit'); whistle(); await S.wait(1.4); night.train = 0; await S.tell('The last train. Nobody gets down here.'); for (let i = 0; i < 12; i++) [0, 0.13].forEach(q => tone(120, 0.06, 0.022, i * 0.62 + q, 'triangle', 90)); await S.wait(2.4); await S.tell('Putu counts the windows. She stops at four.'); await S.wait(2.6); whistle(0.6); await S.tell('Then it is so quiet that you can hear the pond.'); p.ph = 'sleep'; await S.wait(1);
+  } },
+  { id: 'owl', bn: 'পেঁচা ও পুটু', en: 'The Owl and the Cat', at: LAMP - 4, when: w => dark(w) && dry(w), async play(S, x) {
+    const o = { x: LAMP - 35, y: G - 176, turn: 0, fly: 0 }, p = S.pet(putu, S.view.R + 50, G + 58, -1); S.prop(G + 40, (c, t) => { const f = o.fly > 0 ? Math.sin(t * 15) : 0; c.translate(o.x, o.y); if (o.fly) for (const d of [-1, 1]) { c.fillStyle = '#d8bd90'; c.beginPath(); c.moveTo(d * 5, -20); c.quadraticCurveTo(d * 26, -30 - f * 16, d * 42, -14 - f * 26); c.quadraticCurveTo(d * 20, -8 - f * 6, d * 5, -8); c.fill(); } put(c, A.owl, 0, 0); put(c, A.face, Math.sin(o.turn) * 4, -31, Math.sin(t * 0.7) * 0.12 + o.turn * 0.25); });
+    hoot(); await S.walk(p, x + 58, 52); p.ph = 'sit'; await S.tell('Putu has been watching the owl for one hour.'); await S.tween(o, { turn: 1 }, 0.8); hoot(); await S.tell('The owl has been watching Putu for two.'); await S.tween(o, { turn: -1 }, 1.2); p.hi = 1; mew(); await S.wait(0.8); await S.tell('They agree about the mice.'); o.fly = 1; await S.tween(o, { x: S.view.L - 120, y: G - 420 }, 2.6); await S.out(p, 1, 60);
+  } },
+];
+
+/* ---------- what is on their minds ---------- */
+export const THOUGHTS = {
+  'Kamala-di': 'thinking: if I arrange the tomatoes like a temple, will people pay more?', Nimai: 'counting the fish. One is missing. Putu is also missing.', 'Rahim-chacha': 'saving the sweetest orange for whoever does not ask.', 'Bula-pishi': 'has come for salt. That was two hours ago.', 'Haripada-babu': 'has forgotten what he came to buy. He is hoping it will call him.',
+  Shefali: 'is singing, but only on the inside.', Tuktuki: 'is walking on the ruts. The rest of the road is lava.', Bablu: 'has a frog in his school bag. The frog is fine.', 'Gour, the Baul': 'has one string, and no complaints.', 'Kartik the farmer': 'is talking to the bullocks. They agree with him.', 'Madan\'s rickshaw': 'Madan says the hood was painted by his brother-in-law. The peacock was meant to be a tiger.',
+  'A stranger': 'has come about the bucket business. The dog has asked for papers.',
+  Lokkhi: 'thinking about grass.', 'Lokkhi\'s calf': 'thinking about Lokkhi.', Raja: 'pretending the plough is not his.', Badshah: 'chewing something from yesterday.', 'Kalu, on holiday': 'has not moved since Monday. It is a very good holiday.',
+  Bhulu: 'smells someone\'s lunch. He is happy for them.', Putu: 'owns this village. She lets people live here.', 'Bishu-kaka': 'has read the same page four times. It is the page with the sweets.', 'Gopal the postman': 'has one letter left, and no wish to stand up.', Rini: 'knows the answer. She is waiting to be asked.',
+  Mastermoshai: 'is correcting the newspaper in red ink.', 'Dr. Sen': 'is timing the kettle across the road.', 'Haru-da': 'has made nine hundred cups this month. He still smells each one.', Mashima: 'has cooked for six. She lives alone. Somebody always comes.', 'The thief': 'is an honest man until ten o\'clock.', Fox: 'was never here.', 'The locked house': 'Somebody upstairs has just stopped moving.',
+};
+export const DREAMS = ['Mastermoshai is dreaming of a class where everyone has done the homework. It is a nightmare. He has nothing to correct.', 'Dr. Sen is dreaming that every clock in the world agrees.', 'Haru is not here. He is at home, dreaming of tea. Somebody else is making it.', 'Mashima is dreaming that all six chairs are full.', 'Somebody here is not asleep.'];

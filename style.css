@@ -5,7 +5,7 @@
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:17px/1.45 var(--serif);touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #title{position:fixed;top:calc(28px + env(safe-area-inset-top));left:24px;right:84px;transition:opacity .6s}
 h1{font-size:42px;line-height:1;font-weight:600;letter-spacing:-.02em}
 #title p{margin-top:8px}
@@ -52,7 +52,6 @@ h1,.mast,.news h2,.sheet h2{font-family:var(--display);font-weight:400;letter-sp
 h1{font-size:50px}
 #title,#sound,#notebook{color:var(--over);transition:opacity .6s}
 #title #air{margin-top:0}
-#mine{border:0;background:none;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-size:16px}
 .riding #title{pointer-events:none}
 .btn{padding-top:13px;font-weight:700;position:relative;isolation:isolate;background:none;transition:scale .25s var(--spring);touch-action:manipulation}
 .btn:before,.sheet:before,.news:before,#bubble:before{content:"";position:absolute;inset:-20px;z-index:-1;pointer-events:none;background:var(--edge) 0 0/100% 100% no-repeat}
@@ -127,7 +126,6 @@ html,body{font-size:15px;line-height:1.4}
 #title{top:calc(16px + env(safe-area-inset-top));left:calc(18px + env(safe-area-inset-left))}
 h1{font-size:31px}
 #title p{margin-top:3px;font-size:14px}
-#mine{font-size:14px;padding:8px 0;min-height:44px}
 #sound{top:calc(6px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));width:44px;height:44px;padding:12px}
 #sound svg{width:20px;height:20px}
 .btn{min-height:44px;padding:9px 16px 7px;font-size:15px}
@@ -176,9 +174,6 @@ h1{font-size:31px}
 #eword{font-weight:700}
 .mockad{position:fixed;inset:0;z-index:50;display:grid;place-content:center;gap:6px;text-align:center;background:var(--ink);color:var(--paper)}
 .mockad b{font-size:22px}
-#about{display:block;width:fit-content;font-size:14px;padding:8px 0;color:inherit;text-underline-offset:4px}
-.riding #about{pointer-events:none;visibility:hidden}
-#about:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
 /* ---- night ---- */
 #alt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));min-width:164px}
@@ -189,20 +184,17 @@ body.dim::after{opacity:1}
 #title{
   text-shadow:0 0 3px var(--halo),0 0 7px var(--halo);
   width:fit-content;
-  max-width:calc(100% - 118px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  max-width:calc(100% - 36px - env(safe-area-inset-left) - env(safe-area-inset-right));
 }
-#mine,#about{display:flex;align-items:center;min-height:44px;text-align:left;text-shadow:inherit}
-#mine{max-width:100%}
-#sound svg,#notebook svg{stroke-width:1.9}
-#sound:before,#notebook:before{
+#sound svg,#notebook svg,#about svg{stroke-width:1.9}
+#sound:before,#notebook:before,#about:before{
   content:"";position:absolute;inset:6px;border-radius:48% 52% 46% 54%;
   background:var(--halo);opacity:.32;z-index:-1
 }
-#sound,#notebook{isolation:isolate}
-#sound:active:before,#notebook:active:before{opacity:1}
-:is(#mine,#about,#notebook,#sound):focus-visible{outline:2px solid var(--over);outline-offset:-2px;background:var(--halo)}
-#mine:active,#about:active{background:var(--halo)}
-.riding :is(#title,#notebook){visibility:hidden}
+#sound,#notebook,#about{isolation:isolate}
+#sound:active:before,#notebook:active:before,#about:active:before{opacity:1}
+#mine:focus-visible,:is(#about,#notebook,#sound):focus-visible{outline:2px solid var(--over);outline-offset:-2px;background:var(--halo)}
+.riding :is(#title,#notebook,#about){visibility:hidden}
 #go,#alt{left:calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right))/2)}
 .btn:enabled:active{scale:.95}
 button:disabled{cursor:default;text-decoration:line-through}
@@ -272,3 +264,37 @@ button:disabled{cursor:default;text-decoration:line-through}
   *,*::before,*::after,.news>*,#go,.won .h,.h.no,#torn.won,.sheet,.news,#bubble,#say span,#opts,#stamp,.node.next>circle:first-child,.node.on .h{animation:none!important;transition:none!important}
   .bloom{display:none}
 }
+
+/* scenes: a title card, subtitles, and the way back */
+#title.away{opacity:0;visibility:hidden;pointer-events:none}
+#back{position:fixed;left:calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right))/2);transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));min-width:164px}
+#sub,#card{position:fixed;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;color:#fff8e8;text-shadow:0 0 2px #2a1f22,0 1px 3px #2a1f22,0 0 12px rgb(42 31 34/.85)}
+body:has(#alt:not([hidden])) :is(#go,#alt){min-width:0;width:min(172px,calc(50vw - 20px));padding-inline:8px;bottom:calc(20px + env(safe-area-inset-bottom))}
+body:has(#alt:not([hidden])) #go{margin-left:min(92px,calc(25vw - 5px))}
+body:has(#alt:not([hidden])) #alt{margin-left:max(-92px,calc(-25vw + 5px))}
+#sub{bottom:calc(74px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 36px));margin:0;font-size:17px;line-height:1.35;transition:opacity .22s;text-wrap:balance}
+#sub.on{opacity:1}
+#sub b{color:#ffd98a;font-weight:700}
+#sub.told{font-style:italic}
+#card{top:27%;width:calc(100vw - 40px)}
+#card b{display:block;font:400 34px/1.15 Rozha,Georgia,serif}
+#card span{display:block;margin-top:5px;font-size:18px}
+#card.on{animation:card 3.4s ease both}
+@keyframes card{0%{opacity:0;letter-spacing:.06em}18%,72%{opacity:1;letter-spacing:0}100%{opacity:0}}
+.riding :is(#sub,#card,#back){display:none}
+#films:empty{display:none}
+@media (max-height:480px){#sub{bottom:calc(64px + env(safe-area-inset-bottom));font-size:15px}#card{top:12%}#card b{font-size:28px}#back{bottom:calc(12px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){#card.on{animation:none!important;opacity:0}}
+/* top row: about, notebook, sound. The weather line carries its own small switch. */
+#about{position:fixed;top:calc(6px + env(safe-area-inset-top));right:calc(94px + env(safe-area-inset-right));width:44px;height:44px;padding:12px;color:var(--over);transition:opacity .4s}
+#about svg{width:20px;height:20px;display:block}
+#title h1{max-width:calc(100% - 126px)}
+.wx{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;margin-top:-8px}
+#title .wx p{margin:0}
+#mine{border:0;background:none;color:inherit;font-size:14px;min-height:44px;padding:0 6px;margin-left:-6px;text-align:left;text-shadow:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+/* the loader: one wheel on plain paper */
+#loader{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:16px;background:#f6efe0;color:#4a3b32;transition:opacity .5s}
+#loader svg{width:58px;height:58px;animation:wheel 1.5s linear infinite;will-change:transform}
+#loader p{margin:0;font-size:16px}
+body:not(.loading) #loader{opacity:0;pointer-events:none}
+@keyframes wheel{to{transform:rotate(1turn)}}

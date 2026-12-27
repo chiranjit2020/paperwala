@@ -1,8 +1,9 @@
 // All sound is synthesised, so there are no audio files.
 let ac, rainGain; export const audio = { on: true };
+const allowed = () => navigator.userActivation?.hasBeenActive ?? true; // before the first tap, browsers would only queue the sounds up
 function ready() { ac ??= new AudioContext(); if (ac.state === 'suspended') ac.resume(); return ac; }
 export function tone(f, len = 0.5, vol = 0.07, delay = 0, type = 'sine', to = f) {
-  if (!audio.on) return;
+  if (!audio.on || (!ac && !allowed())) return;
   try {
     ready(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
     o.type = type; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + len);
@@ -21,6 +22,10 @@ export const pip = () => { tone(784, 0.13, 0.06, 0, 'sine', 659); tone(1175, 0.2
 export const moo = (k = 1) => { tone(150 * k, 1.1, 0.05, 0, 'triangle', 118 * k); tone(300 * k, 0.9, 0.018, 0.04, 'sawtooth', 236 * k); };
 export const kring = () => { for (let i = 0; i < 5; i++) { tone(2100, 0.14, 0.02, i * 0.07); tone(2650, 0.1, 0.012, i * 0.07 + 0.02); } };
 export const caw = n => { for (let i = 0; i < n; i++) { const d = i * 0.27 + Math.random() * 0.05; tone(560, 0.17, 0.022, d, 'sawtooth', 430); tone(840, 0.15, 0.01, d, 'triangle', 640); } };
+// hukka-hua: what a Bengali fox says, and then what all the others say
+export const howl = (n = 3, k = 1) => { for (let i = 0; i < n; i++) { const d = i * 0.62 + Math.random() * 0.15, f = k * (430 + (i * 71) % 160), v = i ? 0.014 : 0.026; tone(f, 0.12, v, d, 'triangle', f * 1.1); tone(f * 1.1, 0.1, v, d + 0.15, 'triangle', f); tone(f, 0.55, v, d + 0.3, 'triangle', f * 1.75); tone(f * 1.75, 0.7, v, d + 0.78, 'triangle', f * 1.1); } };
+export const hoot = () => [0, 0.42, 0.62].forEach((d, i) => tone(330, i ? 0.22 : 0.34, 0.04, d, 'sine', 285));
+export const whistle = (k = 1) => [523, 622, 740].forEach(f => { tone(f, 0.5, 0.012 * k, 0, 'triangle'); tone(f, 1.5, 0.012 * k, 0.6, 'triangle', f * 0.97); });
 export const plop = () => tone(320, 0.2, 0.09, 0, 'sine', 760);
 export const rustle = () => noise(0.5, 0.035, 2600);
 export const pour = () => { noise(1.1, 0.03, 900); tone(420, 1.1, 0.018, 0, 'sine', 980); };
@@ -28,7 +33,7 @@ export const smash = () => { noise(0.18, 0.09, 3400); tone(900, 0.09, 0.05, 0.02
 export const knock = () => [0, 0.22, 0.44].forEach(d => tone(190, 0.1, 0.17, d, 'triangle', 110));
 export const tap = () => tone(620, 0.08, 0.03);
 function noise(len, vol, freq, loop) {
-  if (!audio.on) return; ready();
+  if (!audio.on || (!ac && !allowed())) return; ready();
   const b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = !!loop; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.5;
   g.gain.setValueAtTime(vol, ac.currentTime); if (!loop) g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + len); s.connect(f).connect(g).connect(ac.destination); s.start(); return g;

@@ -41,7 +41,7 @@ export function buildTown() {
     madan: make({ name: 'Madan', skin: '#8a583c', top: '#d8a23a', low: '#6a5a4c', over: muffler('#4f8a94', '#f3ead6'), dress: x => { ear(x, '#8a583c'); hair(x, dark); wash(x, smooth([[16, -25], [2, -27], [-15, -20], [-14, -31], [0, -37], [12, -34]]), '#b9553c', soft); } }),
     rider: make({ name: 'Mithu-di', skin: '#b98660', top: '#a04a78', low: '#f0e6d4', over: pallu('#f2c95c', '#a04a78'), lash: true, dress: x => { bun(x, dark); ear(x, '#b98660'); bindi(x); } }),
   };
-  const cow = (col, patch, horn) => ({ col, leg: shadeLeg[col] || col, horn,
+  const beast = (col, patch, horn) => ({ col, leg: shadeLeg[col] || col, horn,
     body: part(112, 62, 56, 46, x => { wash(x, smooth([[-46, -26], [-30, -33], [-6, -30], [12, -32], [23, -42], [33, -34], [46, -28], [47, -8], [34, 5], [10, 9], [-18, 9], [-40, 5], [-49, -8]]), col, { ...soft, blooms: 6 }); for (const [a, b, r, q] of patch) wash(x, ell(a, b, r, r * 0.7, 10), q, { ...soft, under: false, amt: 0.14 }); }),
     head: part(58, 60, 17, 32, x => {
       wash(x, smooth([[-12, 14], [-10, -6], [2, -14], [12, -8], [10, 8], [0, 18]]), col, soft);
@@ -50,7 +50,9 @@ export function buildTown() {
       wash(x, smooth([[23, 1], [32, 3], [33, 12], [22, 16], [17, 9]]), '#e2a898', { ...soft, under: false }); x.fillStyle = 'rgba(80,40,36,.75)'; for (const q of [25, 30]) { x.beginPath(); x.ellipse(q, 7, 1.200, 1.700, 0, 0, 7); x.fill(); }
       wash(x, ell(8, 6, 4, 2.800, 8), '#e0604a', { a: 0.25, under: false, rim: 0, blooms: 0, depth: 1 });
     }) });
-  K = { white: cow('#efe6d6', [[-24, -14, 13, '#cfc4b4'], [8, -4, 10, '#d6ccbc']], '#8f8272'), brown: cow('#bd8152', [[-20, -10, 14, '#f0e4cf'], [16, -16, 8, '#f0e4cf']], '#6f5c4a'), buff: cow('#6a6270', [[-10, -12, 16, '#7d7482']], '#3f3a42') };
+  K = { white: beast('#efe6d6', [[-24, -14, 13, '#cfc4b4'], [8, -4, 10, '#d6ccbc']], '#8f8272'), brown: beast('#bd8152', [[-20, -10, 14, '#f0e4cf'], [16, -16, 8, '#f0e4cf']], '#6f5c4a'), buff: beast('#6a6270', [[-10, -12, 16, '#7d7482']], '#3f3a42') };
+  P.stranger = make({ name: 'A stranger', skin: '#b07c58', top: '#5d6f86', low: '#8b7a62', shoe: '#2f2a2c', carry: 'case', over: x => { wash(x, [[2, -42], [7, -40], [6, -18], [3, -14], [0, -18]], '#c8553c', { ...soft, blooms: 0 }); }, dress: x => { ear(x, '#b07c58'); hair(x, dark); tache(x, dark, 0.6); specs(x); wash(x, smooth([[24, -23], [2, -27], [-23, -20], [-22, -24], [-13, -27], [-9, -40], [3, -42], [14, -38], [16, -28]]), '#a98a5c', { ...soft, blooms: 2 }); ink(x, curve([-13, -26], [2, -31], [16, -28], 6), 3, 0.8, '#5a3a28'); } });
+  P.chor = make({ name: 'The thief', skin: '#8a583c', top: '#4b4f66', low: '#3d3a48', shoe: '#8a583c', over: x => { for (let i = 0; i < 4; i++) ink(x, [[-13, -34 + i * 10], [13, -34 + i * 10]], 3, 0.7, '#d9d2c0'); }, dress: x => { ear(x, '#8a583c'); hair(x, dark); wash(x, smooth([[17, -25], [2, -28], [-15, -22], [-15, -27], [2, -33], [17, -30]]), '#c8402f', { ...soft, blooms: 1 }); wash(x, [[-14, -26], [-25, -32], [-23, -24], [-15, -22]], '#c8402f', { ...soft, blooms: 0 }); tache(x, dark, 0.9); } });
   S = STALLS.map((_, i) => part(172, 100, 86, 88, x => counter(x, i))); cover = part(172, 80, 86, 68, covered);
 }
 const shadeLeg = { '#efe6d6': '#ddd2c0', '#bd8152': '#a56d42', '#6a6270': '#575060' }; let S = null, cover = null;
@@ -77,11 +79,12 @@ function person(c, f, x, y, o, t) {
     for (let i = 0; i < 2; i++) { const k = (t * 0.35 + i / 2) % 1; c.save(); c.globalAlpha *= Math.sin(k * Math.PI) * 0.8; c.translate(30 + k * 16 + Math.sin(k * 7) * 4, y0 - 50 - k * 34); c.scale(o.dir || 1, 1); c.fillStyle = '#8c3a30'; c.font = '17px Georgia,serif'; c.fillText(i ? '\u266a' : '\u266b', 0, 0); c.restore(); } }
   else if (f.carry === 'hoe') { const h = [15, -62 - bob]; line(c, [[24, -52 - bob], [-32, -104 - bob]], 3.4, '#7a5432'); c.fillStyle = '#8d9296'; c.strokeStyle = '#4c4f54'; c.lineWidth = 1; c.beginPath(); c.moveTo(-32, -106 - bob); c.lineTo(-44, -92 - bob); c.lineTo(-35, -88 - bob); c.lineTo(-27, -101 - bob); c.closePath(); c.fill(); c.stroke(); arm(h); }
   else if (o.hold) arm([22 + Math.sin(t * 2 + x) * 3, -62 + Math.cos(t * 2.3 + x) * 3]);
-  else { const e = arm([-1 - sw * (f.carry === 'bag' ? 0.3 : 1), -43 - bob]); if (f.carry === 'bag') { c.save(); c.translate(...e); c.rotate(Math.sin(t * 1.7 + st) * 0.07); line(c, [[-5, 10], [0, 0], [6, 10]], 1.6, '#6b4a30'); c.fillStyle = '#c9a25c'; c.strokeStyle = 'rgba(74,48,34,.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-9, 9); c.lineTo(10, 9); c.lineTo(12, 30); c.lineTo(-11, 30); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = '#6d9a55'; c.lineWidth = 3; for (const q of [-4, 1, 6]) { c.beginPath(); c.moveTo(q, 9); c.lineTo(q * 1.6, 0); c.stroke(); } c.restore(); } }
+  else { const e = arm([-1 - sw * (f.carry === 'bag' || f.carry === 'case' ? 0.3 : 1), -43 - bob]); if (f.carry === 'case') { c.save(); c.translate(...e); c.rotate(Math.sin(t * 1.7 + st) * 0.05); c.fillStyle = '#8a4f34'; c.strokeStyle = 'rgba(60,34,24,.8)'; c.lineWidth = 1.3; c.beginPath(); c.arc(0, 5, 5, Math.PI, 0); c.stroke(); c.beginPath(); c.roundRect(-17, 5, 34, 23, 3); c.fill(); c.stroke(); c.fillStyle = '#d8a95a'; for (const q of [-11, 8]) c.fillRect(q, 5, 3, 23); c.restore(); } if (f.carry === 'bag') { c.save(); c.translate(...e); c.rotate(Math.sin(t * 1.7 + st) * 0.07); line(c, [[-5, 10], [0, 0], [6, 10]], 1.6, '#6b4a30'); c.fillStyle = '#c9a25c'; c.strokeStyle = 'rgba(74,48,34,.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-9, 9); c.lineTo(10, 9); c.lineTo(12, 30); c.lineTo(-11, 30); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = '#6d9a55'; c.lineWidth = 3; for (const q of [-4, 1, 6]) { c.beginPath(); c.moveTo(q, 9); c.lineTo(q * 1.6, 0); c.stroke(); } c.restore(); } }
   c.restore();
 }
 // o: { dir, step, walk, graze, z, hi, bell }
-function cattle(c, f, x, y, o, t) {
+export const cattle = (c, kind, x, y, o, t) => cow(c, K[kind] || kind, x, y, o, t);
+function cow(c, f, x, y, o, t) {
   const w = o.walk || 0, st = o.step || 0, z = o.z || 1, bob = Math.abs(Math.sin(st)) * 1.6 * w;
   c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round'; c.fillStyle = 'rgba(66,44,70,.2)'; c.beginPath(); c.ellipse(0, 1, 50 * z, 5 * z, 0, 0, 7); c.fill(); c.scale(o.dir * z, z);
   const leg = (q, p, col) => { const s = Math.sin(st + p) * 9 * w, up = Math.max(0, Math.cos(st + p)) * 5 * w; outline(c, [[q, -36], [q + s * 0.3, -19], [q + s, -4 - up]], 9, col); line(c, [[q + s - 1, -2 - up], [q + s + 3, -2 - up]], 5, '#4f423c'); };
@@ -93,7 +96,7 @@ function cattle(c, f, x, y, o, t) {
   if (t % 4.7 < 0.16 || o.hi > 0.4) { c.lineWidth = 1.5; c.beginPath(); c.arc(12, -4, 2.8, 0.2, 2.9); c.stroke(); } else { c.beginPath(); c.ellipse(12, -4, 2.5, 3.2, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(13, -5.300, 1.050, 0, 7); c.fill(); }
   if (o.bell) { line(c, [[-10, 6], [-2, 17], [8, 13]], 2.6, '#c8402f'); c.fillStyle = '#e0b04a'; c.strokeStyle = '#7a5416'; c.lineWidth = 1; c.beginPath(); c.arc(-1, 20, 4, 0, 7); c.fill(); c.stroke(); } c.restore(); c.restore();
 }
-function rickshaw(c, x, y, o, t) {
+export function rickshaw(c, x, y, o, t) {
   c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round'; c.fillStyle = 'rgba(66,44,70,.22)'; c.beginPath(); c.ellipse(8, 1, 84, 5, 0, 0, 7); c.fill(); c.scale(o.dir * 0.96, 0.96);
   const wheel = (q, r) => { c.strokeStyle = 'rgba(70,64,62,.6)'; c.lineWidth = 0.9; c.beginPath(); for (let i = 0; i < 10; i++) { const a = o.roll + i * 0.628; c.moveTo(q, -r - 2); c.lineTo(q + Math.cos(a) * r, -r - 2 + Math.sin(a) * r); } c.stroke(); c.strokeStyle = '#3b3636'; c.lineWidth = 3.6; c.beginPath(); c.arc(q, -r - 2, r, 0, 7); c.stroke(); c.strokeStyle = '#b9b2a4'; c.lineWidth = 1.2; c.beginPath(); c.arc(q, -r - 2, r - 2.500, 0, 7); c.stroke(); };
   const j = Math.sin(x / 11) * 0.7, f = P.rider, m = P.madan, blink = t % 4.3 < 0.13; c.translate(0, j);
@@ -122,7 +125,7 @@ const cows = [actor('white', 812, G + 34, { name: 'Lokkhi', bell: true, ph: 0 })
 const A = AT.mashi + 230, B = AT.lock - 230, herd = { x: A + 90, dir: 1, v: 0, step: 0, rest: 0, next: 5 }, farmer = actor('kartik', 0, G + 38), bulls = [actor('white', 0, G + 26, { name: 'Raja' }), actor('brown', 0, G + 40, { name: 'Badshah', bell: true })];
 const buffalo = { x: POND + 26, hi: 0, tag: 0 };
 const rick = { on: false, next: 9 + Math.random() * 14, x: 0, dir: 1, roll: 0, ped: 0, hi: 0, tag: 0 };
-const TRIPS = [['shefali'], ['tuktuki', 'bablu'], ['baul']]; let trip = Math.floor(Math.random() * TRIPS.length), passers = [], nextTrip = 5 + Math.random() * 8;
+const TRIPS = [['stranger'], ['shefali'], ['tuktuki', 'bablu'], ['baul']]; let trip = Math.floor(Math.random() * TRIPS.length), passers = [], nextTrip = 5 + Math.random() * 8;
 const busy = new URLSearchParams(location.search).get('town') === '1'; if (busy) { rick.next = 1; nextTrip = 1; }
 
 // w: { cam, vw, night, rain, talking }
@@ -138,6 +141,10 @@ export function stepTown(dt, w) {
   if (!passers.length) { if (!w.night && w.rain < 0.3 && !w.talking) nextTrip -= dt; if (nextTrip <= 0) { const right = Math.random() < 0.4; trip = (trip + 1) % TRIPS.length; passers = TRIPS[trip].map((k, i) => actor(k, (right ? L : R) - (right ? 1 : -1) * i * 46, G + 60 + i * 5, { dir: right ? 1 : -1, walk: 1, v: P[k].z < 0.8 ? 44 : 38, step: i * 2 })); } }
   else { for (const p of passers) { const still = p.hi > 0; p.walk = mix(p.walk, still ? 0 : 1, Math.min(1, dt * 6)); p.x += p.v * p.dir * dt * p.walk; p.step += p.v * dt * 0.17 / P[p.key].z * p.walk; } if (passers.every(p => p.x < L - 60 || p.x > R + 60)) { passers = []; nextTrip = busy ? 2 : 14 + Math.random() * 20; } }
 }
+const RESIDENT = { lady: shoppers[0], babu: shoppers[1], kamala: vendors[0], nimai: vendors[1], rahim: vendors[2] };
+export const resident = k => RESIDENT[k], passing = k => passers.some(p => p.key === k), cast = (c, a, t) => show(c, a, t, {});
+export const strangerAt = () => passers.find(p => p.key === 'stranger') || null; // somebody Bhulu has never smelled before
+export let touched = '';
 const inView = (x, L, R, m = 110) => x > L - m && x < R + m;
 function label(c, x, y, a, name) { if (!(a.tag > 0)) return; c.save(); c.globalAlpha = Math.min(1, a.tag * 3); c.font = '15px Rozha,Georgia,serif'; c.textAlign = 'center'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = '#fbf5e6'; c.fillStyle = '#a8432f'; y -= (1 - a.tag) * 8; c.strokeText(name, x, y); c.fillText(name, x, y); c.restore(); }
 const blinkOf = (t, x) => (t + x * 0.013) % 4.1 < 0.13;
@@ -146,8 +153,8 @@ const show = (c, a, t, o) => { person(c, P[a.key], a.x, a.y, { ...a, blink: blin
 // behind the lane: bajar, field, pond. who: stall-keeper talking now (or -1)
 export function drawTown(c, t, L, R, night, who, talk) {
   if (!P) return;
-  STALLS.forEach((x, i) => { if (!inView(x, L, R)) return; if (night) return put(c, cover, x, G + 12); show(c, vendors[i], t, { hold: true, talk: who === i ? talk : 0 }); put(c, S[i], x, G + 12); });
-  if (!night) for (const a of shoppers) if (inView(a.x, L, R)) show(c, a, t, { talk: who < 0 && Math.sin(t * 0.7 + a.x) > 0.55 ? 1 : 0 });
+  STALLS.forEach((x, i) => { if (!inView(x, L, R)) return; if (night) return put(c, cover, x, G + 12); show(c, vendors[i], t, { hold: true, talk: vendors[i].talk || (who === i ? talk : 0) }); put(c, S[i], x, G + 12); });
+  if (!night) for (const a of shoppers) if (inView(a.x, L, R)) show(c, a, t, { talk: a.talk || who < 0 && Math.sin(t * 0.7 + a.x) > 0.55 ? 1 : 0 });
   for (const k of cows) if (inView(k.x, L, R)) { cattle(c, K[k.key], k.x, k.y, { ...k, graze: night ? 0 : k.graze }, t); label(c, k.x, k.y - 104 * (k.z || 1), k, k.name); }
   if (inView(buffalo.x, L, R)) { // only his back and his opinions are above the water
     const x = buffalo.x, y = G + 15, b = Math.sin(t * 0.9) * 1.2; c.save(); c.beginPath(); c.rect(x - 90, y - 90, 190, 90); c.clip(); put(c, K.buff.body, x, y + 16 + b, 0, 0.9, 0.9); c.translate(x + 40, y - 14 + b - buffalo.hi * 6); c.rotate(-0.12 + Math.sin(t * 0.8) * 0.05); put(c, K.buff.head, 0, 0, 0, 0.95, 0.95); c.fillStyle = c.strokeStyle = '#241a1c'; if (t % 5 < 1.4) { c.lineWidth = 1.5; c.beginPath(); c.arc(11, -4, 2.6, 0.2, 2.9); c.stroke(); } else { c.beginPath(); c.ellipse(11, -4, 2.4, 3, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(12, -5.2, 1, 0, 7); c.fill(); } c.restore();
@@ -162,7 +169,7 @@ export function drawTraffic(c, t, L, R) {
 }
 // returns what was touched, so the game can make its sound
 export function townAt(x, y, night) {
-  const hit = (a, w, h, base = a.y) => Math.abs(x - a.x) < w && y < base + 6 && y > base - h, poke = (a, s) => { a.hi = a.tag = 1; return s; };
+  const hit = (a, w, h, base = a.y) => Math.abs(x - a.x) < w && y < base + 6 && y > base - h, poke = (a, s) => { a.hi = a.tag = 1; touched = a.name || (a === rick ? 'Madan\'s rickshaw' : a === buffalo ? 'Kalu, on holiday' : P[a.key].name); return s; };
   if (rick.on && hit(rick, 85, 160, G + 78)) return poke(rick, 'ring'); for (const p of passers) if (hit(p, 26, 135 * P[p.key].z)) return poke(p, p.key === 'baul' ? 'song' : 'hello');
   if (!night) { for (const a of [...shoppers, farmer]) if (hit(a, 26, 135)) return poke(a, 'hello'); for (const b of bulls) if (hit(b, 48, 90)) return poke(b, 'moo'); for (const v of vendors) if (hit(v, 60, 135)) return poke(v, 'hello'); }
   for (const k of cows) if (hit(k, 50 * (k.z || 1), 90 * (k.z || 1))) return poke(k, k.z ? 'calf' : 'moo'); if (hit(buffalo, 66, 60, G + 18)) return poke(buffalo, 'moo'); return null;
