@@ -154,3 +154,28 @@ h1{font-size:31px}
 #stamp{width:74px;height:74px;right:10px;top:-28px}
 #stamp b{font-size:16px}#stamp span{font-size:12px}
 #eline{padding-right:74px}
+
+/* ---- word of the day, notebook, ads ---- */
+#notebook{position:fixed;top:calc(6px + env(safe-area-inset-top));right:48px;width:44px;height:44px;border:0;background:none;padding:12px;transition:opacity .4s}
+#notebook svg{width:20px;height:20px;display:block}
+.night #notebook{color:#f8eed8}
+.riding #notebook{opacity:0;pointer-events:none}
+#title{right:100px}
+[lang=bn],#say,#eword{font-family:Vesper,"Noto Serif Bengali","Nirmala UI","Bangla Sangam MN","Noto Sans Bengali",serif}
+#note{margin:0 0 12px;padding-left:10px;border-left:3px solid var(--red)}
+.word{border:0;background:none;padding:0;font-weight:700;color:var(--red);text-decoration:underline wavy 1.2px;text-underline-offset:4px}
+#cadl{display:block;font-size:12px;color:inherit;margin-top:3px}
+#blist{list-style:none;padding:0 10px 0 0;scrollbar-width:thin;scrollbar-color:rgb(74 59 50/.35) transparent;margin-top:8px;max-height:54vh;overflow:auto;overscroll-behavior:contain}
+#blist li+li{border-top:1px solid rgb(74 59 50/.25)}
+#blist button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 2px}
+#blist button:active{background:rgb(207 125 80/.14)}
+#blist b{font-family:var(--display);font-weight:400;font-size:18px;color:var(--red)}
+#blist i{font-size:13px}
+#blist span{display:block}
+#blist small{display:block;font-size:13px;margin-top:2px}
+#eword{font-weight:700}
+.mockad{position:fixed;inset:0;z-index:50;display:grid;place-content:center;gap:6px;text-align:center;background:#2f3a4a;color:#f8eed8}
+.mockad b{font-size:22px}
+#about{display:block;width:fit-content;font-size:14px;padding:8px 0;color:inherit;text-underline-offset:4px}
+.riding #about{pointer-events:none;visibility:hidden}
+#about:focus-visible{outline:3px solid #2f5f5a;outline-offset:3px}

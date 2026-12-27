@@ -11,6 +11,8 @@ Preview any moment: `?day=4&time=17&weather=rain` (weather: clear, cloudy, fog, 
 - `js/content.js` story text and newspaper ads
 - `js/paint.js`, `js/people.js` artwork and characters
 - `js/puzzle.js` the One Round puzzle
+- `js/words.js` the word of the day, in English and Bengali
+- `js/earn.js` ads (off until an AdSense id is set; preview with `?ads=test`)
 - `tools/news.mjs` collects real headlines into `news.json`
 
 Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Fallback news from [Wikipedia](https://en.wikipedia.org/) (CC BY-SA 4.0). Fonts: Rozha One and Vesper Libre (SIL OFL 1.1).

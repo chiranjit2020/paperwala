@@ -1,0 +1,36 @@
+// One word a day, Class 6 to 12. note: the line printed in the Patrika, with the word in [brackets].
+// en / bn: meaning. no: two wrong choices. Please have an English and a Bengali teacher read this list before launch.
+export const WORDS = [
+  { w: 'reluctant', p: 'adjective', en: 'not willing', bn: 'অনিচ্ছুক', no: ['very hungry', 'in a hurry'], note: 'The cycle shop was [reluctant] to lend him a bell, then lent him two.' },
+  { w: 'vanish', p: 'verb', en: 'to disappear suddenly', bn: 'উধাও হওয়া', no: ['to shine brightly', 'to walk slowly'], note: 'Things continue to [vanish] near the pond. First a goat, now a left slipper.' },
+  { w: 'suspect', p: 'verb', en: 'to think someone may be guilty', bn: 'সন্দেহ করা', no: ['to respect someone', 'to invite someone'], note: 'Haru-da says he does not [suspect] anybody, while looking at the goat\'s photograph.' },
+  { w: 'faint', p: 'adjective', en: 'weak, hard to hear or see', bn: 'ক্ষীণ', no: ['loud and clear', 'sweet to taste'], note: 'A [faint] bleating was heard before sunrise. Nobody could say from where.' },
+  { w: 'generous', p: 'adjective', en: 'happy to give and share', bn: 'উদার', no: ['afraid of the dark', 'fond of sleeping'], note: 'Mashima has been [generous] with her pithe. The queue now begins at her gate.' },
+  { w: 'abandoned', p: 'adjective', en: 'left empty, no longer used', bn: 'পরিত্যক্ত', no: ['newly painted', 'full of guests'], note: 'The house was thought to be [abandoned]. But an abandoned house does not like pithe.' },
+  { w: 'witness', p: 'noun', en: 'a person who saw it happen', bn: 'সাক্ষী', no: ['a person who tells lies', 'a person who paints'], note: 'The only [witness] to the new alpona was a crow, who left early.' },
+  { w: 'gradually', p: 'adverb', en: 'slowly, little by little', bn: 'ধীরে ধীরে', no: ['all at once', 'only at night'], note: 'The fog lifted [gradually]. Haru-da\'s prices did the same.' },
+  { w: 'humble', p: 'adjective', en: 'not proud', bn: 'বিনয়ী', no: ['very tall', 'often late'], note: 'Rini came first in class and stayed [humble] for almost an hour.' },
+  { w: 'ancient', p: 'adjective', en: 'very, very old', bn: 'প্রাচীন', no: ['very expensive', 'very noisy'], note: 'Bishu-kaka owns an [ancient] radio. It finds one station, and only when it rains.' },
+  { w: 'curious', p: 'adjective', en: 'eager to know more', bn: 'কৌতূহলী', no: ['easily tired', 'careful with money'], note: 'A [curious] calf put its head into the post office. It had no letters.' },
+  { w: 'postpone', p: 'verb', en: 'to move to a later time', bn: 'পিছিয়ে দেওয়া', no: ['to finish early', 'to send by post'], note: 'The football match was [postponed] because the ball is still in the pond.' },
+  { w: 'fragile', p: 'adjective', en: 'easily broken', bn: 'ভঙ্গুর', no: ['easily found', 'heavy to lift'], note: 'Gopal delivered a parcel marked [fragile] with both hands and one prayer.' },
+  { w: 'drizzle', p: 'noun', en: 'very light rain', bn: 'গুঁড়ি গুঁড়ি বৃষ্টি', no: ['a strong wind', 'a kind of sweet'], note: 'A morning [drizzle] washed the lane. The lane had not asked.' },
+  { w: 'persuade', p: 'verb', en: 'to make someone agree', bn: 'রাজি করানো', no: ['to make someone laugh', 'to follow someone'], note: 'It took three neighbours and a banana to [persuade] Mishti to leave the bus stop.' },
+  { w: 'scarce', p: 'adjective', en: 'hard to find, not enough', bn: 'অপ্রতুল', no: ['frightening', 'cheap and common'], note: 'Ginger is [scarce] this week. Haru-da is adding opinions to the tea instead.' },
+  { w: 'temporary', p: 'adjective', en: 'lasting only a short time', bn: 'অস্থায়ী', no: ['lasting for ever', 'made of iron'], note: 'The [temporary] bamboo bridge is now eleven years old.' },
+  { w: 'dispute', p: 'noun', en: 'a disagreement', bn: 'বিবাদ', no: ['a celebration', 'a long journey'], note: 'A [dispute] over one guava ended when a parrot ate it.' },
+  { w: 'diligent', p: 'adjective', en: 'hard-working and careful', bn: 'পরিশ্রমী', no: ['lazy and slow', 'loud and angry'], note: 'The most [diligent] worker in the lane is still the ant near the sugar tin.' },
+  { w: 'tranquil', p: 'adjective', en: 'calm and peaceful', bn: 'প্রশান্ত', no: ['crowded and loud', 'wet and muddy'], note: 'The pond was [tranquil] until the boys arrived.' },
+  { w: 'candid', p: 'adjective', en: 'honest and direct', bn: 'অকপট', no: ['covered in sugar', 'secret and hidden'], note: 'Asked about the school play, Mastermoshai was [candid]. It was long.' },
+  { w: 'obsolete', p: 'adjective', en: 'out of date, no longer used', bn: 'অপ্রচলিত', no: ['newly invented', 'very popular'], note: 'The village telephone is [obsolete], but a sparrow finds it very useful.' },
+  { w: 'inevitable', p: 'adjective', en: 'certain to happen', bn: 'অনিবার্য', no: ['impossible to see', 'easy to avoid'], note: 'Rain on washing day is not bad luck, says Mashima. It is [inevitable].' },
+  { w: 'nostalgia', p: 'noun', en: 'fond longing for the past', bn: 'স্মৃতিকাতরতা', no: ['fear of the future', 'pain in the nose'], note: 'The old cinema poster filled Bishu-kaka with [nostalgia] and a wish for peanuts.' },
+  { w: 'eloquent', p: 'adjective', en: 'able to speak beautifully', bn: 'বাগ্মী', no: ['unable to speak', 'able to run fast'], note: 'Gopal gave an [eloquent] speech about stamps. Two people stayed.' },
+  { w: 'ambiguous', p: 'adjective', en: 'having more than one meaning', bn: 'দ্ব্যর্থক', no: ['perfectly clear', 'extremely large'], note: 'The sign "Slow children crossing" was found to be [ambiguous].' },
+  { w: 'resilient', p: 'adjective', en: 'able to recover quickly', bn: 'ঘুরে দাঁড়াতে সক্ষম', no: ['ready to give up', 'unable to remember'], note: 'The marigolds proved [resilient]. Mishti has been informed.' },
+  { w: 'meticulous', p: 'adjective', en: 'careful about every detail', bn: 'খুঁটিনাটি বিষয়ে যত্নশীল', no: ['careless and quick', 'full of ideas'], note: 'Dr. Sen is [meticulous]. He irons his handkerchiefs, and labels them.' },
+  { w: 'feasible', p: 'adjective', en: 'possible to do', bn: 'সম্ভবপর', no: ['good to eat', 'against the rules'], note: 'A plan to teach the goat arithmetic was declared not [feasible].' },
+  { w: 'perseverance', p: 'noun', en: 'continuing in spite of difficulty', bn: 'অধ্যবসায়', no: ['a sudden change of plan', 'a sweet smell'], note: 'By [perseverance] alone, the paperwala has now finished thirty rounds.' },
+];
+export const WRONG = ['No, but said with great confidence.', 'A brave guess. Sadly, only brave.', 'Hm. The dictionary and you disagree.', 'Close, in the way Delhi is close.'];
+export const RIGHT = ['Correct. I may smile later.', 'Yes! Forty years of teaching, and it still pleases me.', 'Quite right. Rini, write that down.', 'Exactly so. Full marks, no biscuit.'];

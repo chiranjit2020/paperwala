@@ -2,7 +2,8 @@ import { W, H, G, AT, POND, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, S
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
 import { DAYS, QUIET, QUIET_PAPER, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK } from './content.js';
 import { makePuzzle, mount } from './puzzle.js';
-import { requestHint } from './earn.js';
+import { requestHint, between, setup } from './earn.js';
+import { WORDS, WRONG, RIGHT } from './words.js';
 import { sky, hour, refresh, useMyPlace } from './weather.js';
 import { edge, paper } from './edges.js';
 import { today } from './news.js';
@@ -21,6 +22,8 @@ const keep = () => { if (!test) try { localStorage.setItem(KEY, JSON.stringify(s
 // ?day=4 previews any day without touching the save
 const test = Math.max(0, parseInt(new URLSearchParams(location.search).get('day')) || 0);
 if (test) { const o = DAYS[test - 2]?.talk.flatMap(t => t.o || []).find(o => o.h); save = { ...save, done: test - 1, last: '', paper: test === 1 ? FIRST_PAPER : o || QUIET_PAPER }; }
+save.words ||= {};
+if (test) save.words = Object.fromEntries(Array.from({ length: Math.min(test - 1, WORDS.length) }, (_, i) => [i, 1]));
 audio.on = save.sound;
 const opened = key(new Date()), finished = () => save.last === key(new Date());
 let day = save.done + (finished() ? 0 : 1);
@@ -196,10 +199,32 @@ function say(t, done) {
   $('opts').replaceChildren(); b.hidden = false; for (const e of [b, $('opts')]) { e.style.animationName = 'none'; void e.offsetWidth; e.style.animationName = ''; } tone(523, 0.35, 0.035); tone(659, 0.4, 0.03, 0.09);
   const close = cb => { b.onclick = null; b.classList.add('out'); setTimeout(() => { b.classList.remove('out'); b.hidden = true; bub = null; cb(); }, 170); };
   const add = (label, fn) => { const k = document.createElement('button'); k.className = 'btn quiet'; k.type = 'button'; k.textContent = label; k.onclick = e => { e.stopPropagation(); if (b.classList.contains('out')) return; tap(); buzz(8); fn(); }; $('opts').append(k); paper(k); };
-  if (t.o) { b.onclick = null; for (const o of t.o) add(o.l, () => { if (o.h) tomorrow = { h: o.h, b: o.b }; close(() => { act(o.act); say({ s: t.s, by: t.by, t: o.r, go: o.act === 'tea' ? 'Take a seat' : undefined }, o.act === 'tea' ? () => sitForTea(done) : done); }); }); }
+  if (t.o) { b.onclick = null; for (const o of t.o) add(o.l, () => { if (o.next) return close(o.next); if (o.h) tomorrow = { h: o.h, b: o.b }; close(() => { act(o.act); say({ s: t.s, by: t.by, t: o.r, go: o.act === 'tea' ? 'Take a seat' : undefined }, o.act === 'tea' ? () => sitForTea(done) : done); }); }); }
   else { add(t.go || 'Ride on', () => close(done)); b.onclick = () => { if (performance.now() - bubAt > 450 && !b.classList.contains('out')) close(done); }; }
   place();
 }
+
+/* ---------- a word a day ---------- */
+const wordNo = () => (day - 1) % WORDS.length;
+function speak(w) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = 'en-IN'; u.rate = 0.85; speechSynthesis.speak(u); } catch {} }
+// who: the bubble fields of the person asking
+function quiz(i, who, lead, done) {
+  const w = WORDS[i], r = rng(day * 91 + i), list = [[w.en, 1], [w.no[0], 0], [w.no[1], 0]].map(o => [r(), o]).sort((a, b) => a[0] - b[0]).map(o => o[1]);
+  say({ ...who, t: lead(w.w), o: list.map(([l, ok]) => ({ l, next: () => {
+    save.words[i] = Math.max(save.words[i] || 0, ok ? 2 : 1); keep(); if (ok) [659, 784, 1047].forEach((f, k) => tone(f, 0.6, 0.04, k * 0.09)); else tone(220, 0.4, 0.05, 0, 'triangle', 190);
+    say({ ...who, t: `${ok ? RIGHT[day % RIGHT.length] : WRONG[day % WRONG.length]} ${w.w[0].toUpperCase() + w.w.slice(1)}: ${w.en}, ${w.bn}.`, go: 'I will remember' }, done);
+  } })) }, done);
+}
+const teacher = done => quiz(wordNo(), { s: 0 }, w => `Now, today's word in the Patrika: "${w}". What does it mean?`, done);
+function book() {
+  const got = Object.keys(save.words).map(Number).filter(i => WORDS[i]).sort((a, b) => b - a);
+  $('bcount').textContent = got.length ? `${got.length} ${got.length === 1 ? 'word' : 'words'} so far. Tap one to hear it.` : 'Empty for now. Mastermoshai will give you the first word on your round.';
+  $('blist').replaceChildren(...got.map(i => { const w = WORDS[i], li = document.createElement('li'), b = document.createElement('button'), put = (n, t, k) => { const e = document.createElement(n); e.textContent = t; if (k) e.lang = k; b.append(e, ' '); };
+    b.type = 'button'; b.onclick = () => { speak(w.w); buzz(8); }; put('b', w.w); put('i', w.p); put('span', w.en); put('span', w.bn, 'bn'); put('small', w.note.replace(/[[\]]/g, '')); li.append(b); return li; }));
+  show('book');
+}
+$('notebook').onclick = () => { if (mode !== 'idle' || document.querySelector('.veil:not([hidden])')) return; tap(); $('go').hidden = true; book(); };
+$('bclose').onclick = () => { tap(); show(null); $('go').hidden = false; };
 
 /* ---------- choices that play out on screen ---------- */
 function act(a) {
@@ -219,7 +244,7 @@ function stepTea(dt) {
   if (T.ph === 'walk' && to(AT.tea + SEAT, 14)) { T.dir = 1; T.walk = 0; next('sit'); }
   else if (T.ph === 'sit') { T.sit = clamp(T.sit + dt * 2.2); if (T.sit === 1 && haruGo === 1) { next('pour'); pour(); } }
   else if (T.ph === 'pour' && T.t > 1.2) { T.cup = true; tone(1250, 0.3, 0.04); buzz(10); next('drink'); }
-  else if (T.ph === 'drink' && !T.said && T.t > 3.4 && teaCam === 1) { T.said = true; const b = BENCH_TALK[(day - 1) % BENCH_TALK.length]; benchGreet[b.w] = 1; say({ s: 2, w: b.w, by: BENCH[b.w].name, at: AT.tea + BENCH[b.w].x, t: b.t, go: 'Finish the tea' }, () => next('last')); }
+  else if (T.ph === 'drink' && !T.said && T.t > 3.4 && teaCam === 1) { T.said = true; const known = Object.keys(save.words).map(Number).filter(i => i < wordNo()); if (day % 2 === 0 && known.length > 1) { benchGreet[2] = 1; quiz(known[(day * 5) % known.length], { s: 2, w: 2, by: 'Rini', at: AT.tea + BENCH[2].x }, w => `Quick, before my exam! What does "${w}" mean?`, () => next('last')); return; } const b = BENCH_TALK[(day - 1) % BENCH_TALK.length]; benchGreet[b.w] = 1; say({ s: 2, w: b.w, by: BENCH[b.w].name, at: AT.tea + BENCH[b.w].x, t: b.t, go: 'Finish the tea' }, () => next('last')); }
   else if (T.ph === 'last') { T.sip = clamp(T.t / 1.3); if (T.t > 1.4) { T.cup = false; T.sip = 0; smash(); buzz([6, 20, 6]); puff('dust', T.x + 30, G + 14, 6, 14); next('rise'); } }
   else if (T.ph === 'rise') { T.sit = clamp(T.sit - dt * 2.2); if (!T.sit) next('back'); }
   else if (T.ph === 'back' && to(me.x - 8, 104)) { const d = T.done; tea = null; mode = 'stop'; d(); }
@@ -227,7 +252,7 @@ function stepTea(dt) {
 
 /* ---------- the morning ---------- */
 let tomorrow = null, script = [], play = null, extra = 0;
-const show = id => { for (const v of ['paper', 'puzzle', 'end']) $(v).hidden = v !== id; if (id) $(id).focus({ preventScroll: true }); };
+const show = id => { for (const v of ['paper', 'puzzle', 'end', 'book']) $(v).hidden = v !== id; if (id) $(id).focus({ preventScroll: true }); };
 const seedOf = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 const report = () => `${sky.label}${sky.temp === null ? '' : `, ${sky.temp}°`}`;
 function home() {
@@ -241,7 +266,9 @@ $('go').onclick = () => {
   bell(); buzz(10); me.ring = 1; rainSound(sky.rain); $('go').hidden = true; if (finished()) return openPuzzle();
   $('pdate').textContent = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); $('pno').textContent = `No. ${day}`; $('pair').textContent = report();
   $('phead').textContent = save.paper.h; $('pbody').textContent = save.paper.b;
-  const c = CLASSIFIEDS[(day - 1) % CLASSIFIEDS.length]; $('cad').textContent = c.t; $('cadb').textContent = c.b; show('paper'); setTimeout(thud, 330); setTimeout(rustle, 480);
+  const c = CLASSIFIEDS[(day - 1) % CLASSIFIEDS.length]; $('cad').textContent = c.t; $('cadb').textContent = c.b; $('cadl').hidden = !c.url;
+  if (c.url) { $('cadl').href = c.url; $('cadl').textContent = 'Advertisement'; }
+  const [n0, nw, n1] = WORDS[wordNo()].note.split(/[[\]]/), wb = document.createElement('button'); wb.type = 'button'; wb.className = 'word'; wb.textContent = nw; wb.setAttribute('aria-label', `${nw}, word of the day. Tap to hear it.`); wb.onclick = () => { speak(nw); buzz(8); }; $('note').replaceChildren(n0, wb, n1); show('paper'); setTimeout(thud, 330); setTimeout(rustle, 480);
 };
 // real headlines, printed under the village news once they arrive
 today().then(n => {
@@ -253,7 +280,7 @@ today().then(n => {
 $('start').onclick = () => { tap(); openPuzzle(); };
 const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
 function openPuzzle() {
-  const free = finished(), p = makePuzzle(seedOf(new Date()) + day * 7 + extra * 7919, Math.min(13, 6 + Math.floor((day + extra) / 2))); let last = 0;
+  const free = finished(), p = (hints = 0, makePuzzle(seedOf(new Date()) + day * 7 + extra * 7919, Math.min(13, 6 + Math.floor((day + extra) / 2)))); let last = 0;
   show('puzzle');
   play = mount($('map'), p, {
     onStep(n, of, stuck) { $('status').textContent = stuck ? 'No way on from here. Tap an earlier house to go back.' : n ? `${n} of ${of} houses` : 'Draw with your finger, or tap house by house.'; if (n > last) { tone(SCALE[n], 0.5, 0.06); buzz(8); } last = n; },
@@ -261,12 +288,15 @@ function openPuzzle() {
   });
 }
 $('reset').onclick = () => { tap(); play.reset(); };
-$('hint').onclick = async () => { if (await requestHint()) play.hint(); };
+let hints = 0, asking = false;
+$('hint').onclick = async () => { if (asking) return; asking = true; const p = play; try { if (await requestHint(hints) && p === play) { hints++; p.hint(); } } finally { asking = false; } };
+setup(() => { audio.on = false; rainSound(0); }, () => { audio.on = save.sound; rainSound(sky.rain); });
 
 function ride() {
   show(null); document.body.classList.add('riding'); bell(); me.ring = 1;
   const d = DAYS[day - 1]; script = d ? d.talk : [0, 2].map(k => QUIET[(day + k) % QUIET.length]).sort((a, b) => a.s - b.s);
   if (!script.some(t => t.s === 2)) script = [...script, TEA_OFFERS[day % TEA_OFFERS.length]];
+  if (!script.some(t => t.s === 0)) script = [...script, { s: 0 }]; // the teacher always comes out with the word
   tea = null; teaCam = haruGo = 0; goatWalk = false; plate = '';
   goatAt = script.some(t => t.goat); Object.assign(me, { x: 130, papers: 5, v: 0 }); throws.length = 0; target = 0; mode = 'ride';
 }
@@ -297,18 +327,19 @@ function step(dt) {
   if (Math.random() < dt * me.v * 0.04 && !sky.rain) puff('dust', me.x - 52, G + 104, 1, 8);
   const t = h && script.find(q => q.s === target); if (t && target < 4 && left < 230 && !folk[target].to) { folk[target].to = 1; folk[target].greet = 1; }
   if (left > 1) return;
-  if (!h) { mode = 'idle'; return finish(false); }
+  if (!h) { mode = 'done'; between().then(() => { mode = 'idle'; finish(false); }); return; }
   mode = 'stop'; me.toss = 0.001; me.throwTo = h.x + (goatAt && target === 4 ? 8 : 60); const here = target;
   const go = () => { folk[here].to = 0; folk[here].greet = 1; if (t) { me.wave = 1; } target++; mode = 'ride'; };
-  setTimeout(() => (t ? say(t, go) : go()), 1500);
+  const then = here === 0 ? () => teacher(go) : go; setTimeout(() => (t?.t ? say(t, then) : then()), 1500);
 }
 function finish(freePlay) {
   const d = DAYS[day - 1];
   if (!freePlay) { save.done = day; save.last = key(new Date()); save.paper = tomorrow || QUIET_PAPER; keep(); }
   $('eline').textContent = freePlay ? 'Nicely ridden.' : d?.end || 'Every house has its paper.'; $('egrow').textContent = freePlay ? '' : d?.grow || '';
+  { const w = WORDS[wordNo()]; $('eword').hidden = !!freePlay; $('eword').textContent = `Today's word: "${w.w}" means ${w.en} (${w.bn})`; }
   $('stamp').hidden = !!freePlay; $('sday').textContent = `Day ${day}`; show('end'); if (!freePlay) setTimeout(() => { thud(); buzz(25); }, 780);
 }
-$('again').onclick = () => { tap(); openPuzzle(); };
+$('again').onclick = async () => { tap(); show(null); await between(); openPuzzle(); };
 // round done: he is back on Haru's bench with a cup
 function rest() { me.x = AT.tea - 46; me.papers = 0; throws.length = 0; goatWalk = false; tea = seated('stay'); teaCam = 1; }
 $('close').onclick = () => { tap(); show(null); if (finished()) rest(); document.body.classList.remove('riding'); home(); };
@@ -317,7 +348,7 @@ $('close').onclick = () => { tap(); show(null); if (finished()) rest(); document
 let prev = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  const covered = !$('puzzle').hidden || !$('paper').hidden || !$('end').hidden;
+  const covered = !!document.querySelector('.veil:not([hidden])');
   if (now - prev < (mode !== 'idle' ? 15 : covered ? 90 : 31)) return; // slower behind a sheet, to save battery
   const dt = Math.min(0.05, (now - prev) / 1000); prev = now; step(dt); light();
   const e = teaCam * teaCam * (3 - 2 * teaCam); cam = mix(clamp(me.x - vw * 0.36, 0, W - vw), clamp(AT.tea - 185 - vw / 2, 0, W - vw), e); frame();
