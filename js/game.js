@@ -89,6 +89,17 @@ function light() {
   document.body.classList.toggle('night', env.dark > 0.62);
 }
 
+// The phone's own bars take the painting's colours: sky behind the clock, grass behind the bottom bar.
+const swatch = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); swatch.canvas.width = 8; swatch.canvas.height = 2;
+let barsAt = 0, barsFor = '';
+function bars(now) {
+  const veil = document.querySelector('.veil:not([hidden])'), state = `${!!veil}${mode}${env.a}${cv.height}`;
+  if (now - barsAt < (state === barsFor ? 6000 : 250)) return; barsAt = now; barsFor = state;
+  const w = cv.width, h = cv.height, n = Math.max(2, Math.round(h * 0.012)); swatch.drawImage(cv, 0, 0, w, n, 0, 0, 8, 1); swatch.drawImage(cv, 0, h - n, w, n, 0, 1, 8, 1);
+  const d = swatch.getImageData(0, 0, 8, 2).data, hex = y => '#' + [0, 1, 2].map(k => { let v = 0; for (let x = 0; x < 8; x++) v += d[(y * 8 + x) * 4 + k] / 8; if (veil) v = v * 0.66 + [74, 66, 66][k] * 0.34; return Math.round(v).toString(16).padStart(2, '0'); }).join('');
+  document.querySelector('meta[name=theme-color]').content = hex(0); document.documentElement.style.background = document.body.style.background = hex(1);
+}
+
 /* ---------- live state ---------- */
 const me = { x: 130, v: 0, roll: 0, pedal: 0.6, papers: 5, stop: 1, toss: 0, ring: 0, wave: 0, look: 0, umb: 0, read: 0 };
 const folk = HOUSES.map(() => ({ k: 0, to: 0, greet: 0 })), throws = [], bits = [], rings = [];
@@ -564,7 +575,7 @@ function loop(now) {
   const dt = Math.min(0.05, (now - prev) / 1000); prev = now; step(dt); light();
   const e = teaCam * teaCam * (3 - 2 * teaCam); cam = mix(clamp(me.x - vw * 0.36, 0, W - vw), clamp(AT.tea - 185 - vw / 2, 0, W - vw), e); if (seeCam) { const z = seeCam * seeCam * (3 - 2 * seeCam); cam = mix(cam, clamp(seeAt - vw / 2, 0, W - vw), z); }
   const zz = calm ? 1 : 1 + 0.085 * clamp(lean) * clamp(lean) * (3 - 2 * clamp(lean)), moved = Math.abs(zz - zoom) > 1e-5; zoom = zz; if (moved && bub) place(true);
-  if (!calm) cam = clamp(cam + Math.sin(clock * 0.35) * 3 * (mode === 'idle' ? 1 : 0), 0, W - vw); frame();
+  if (!calm) cam = clamp(cam + Math.sin(clock * 0.35) * 3 * (mode === 'idle' ? 1 : 0), 0, W - vw); frame(); bars(now);
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (key(new Date()) !== opened && mode === 'idle') location.reload(); else refresh(newSky); });
 setInterval(() => { if (!document.hidden) refresh(newSky); }, 10 * 60e3);
