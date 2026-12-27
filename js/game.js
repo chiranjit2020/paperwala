@@ -48,9 +48,21 @@ function sprite(w, h, q, paint) {
   const c = document.createElement('canvas'); c.width = Math.ceil(w * q); c.height = Math.ceil(h * q);
   const x = c.getContext('2d'); x.scale(q, q); paint(x); grain(x, c.width, c.height); return { c: freeze(c), w, h };
 }
+function releaseSprites(group) {
+  for (const item of Object.values(group)) {
+    if (Array.isArray(item)) releaseSprites(item);
+    else (item.c || item).close?.();
+  }
+}
 function build() {
+  if (S) { releaseSprites(S.live); releaseSprites(S.skies); releaseSprites(S); releaseSprites(L); }
   const q = Math.min(s * DPR(), 1.5), at = (y, fn) => c => { c.translate(0, -y); fn(c); };
-  L = { far: sprite(1760, 290, q, at(FAR_Y, paintFar)), lane: sprite(W, H - LANE_Y, q, at(LANE_Y, c => paintLane(c, day))) };
+  L = { far: sprite(1760, 290, q, at(FAR_Y, paintFar)) };
+  // Paint both layers together so the seeded brush strokes keep their order.
+  L.surface = sprite(264, 112, q, surface => {
+    surface.translate(132 - POND, 76 - G);
+    L.lane = sprite(W, H - LANE_Y, q, at(LANE_Y, c => paintLane(c, day, surface)));
+  });
   L.mid = sprite(MID_W, 150, Math.min(q, 1), at(G - 140, paintMid)); // softer, because it is further away
   reseed(17); S = {};
   for (const k in SPRITES) S[k] = sprite(...SPRITES[k].slice(0, 2), q, SPRITES[k][2]);
@@ -58,13 +70,45 @@ function build() {
   S.goat = sprite(110, 90, 2, c => goat(c, 48, 84)); S.goatZ = sprite(120, 84, 2, c => goat(c, 54, 78, true)); S.clump = sprite(290, 160, 1, clump);
   S.sun = sprite(120, 120, 2, c => wash(c, ell(60, 60, 34, 34, 20), '#f2904a', { under: false, a: 0.85, blooms: 3, rim: 0.25, amt: 0.05 }));
   const paintedSky = (stops, clouds) => { const c = document.createElement('canvas'); c.width = 560; c.height = 480; paintSky(c.getContext('2d'), 560, 480, stops, clouds); return c; };
-  S.live = {}; leafKey = ''; const skies = {}, order = Object.keys({ ...MOMENTS, ...WEATHERS }); // each sky is painted the first time it is needed
+  S.live = {}; leafKey = ''; const skies = S.skies = {}, order = Object.keys({ ...MOMENTS, ...WEATHERS }); // each sky is painted the first time it is needed
   S.sky = k => skies[k] ||= (reseed(40 + order.indexOf(k)), (q => freeze(paintedSky(q.sky, q.wet)))(MOMENTS[k] || WEATHERS[k]));
   S.puff = [0, 1, 2].map(i => sprite(330, 120, 0.8, c => { for (let n = 0; n < 7; n++) wash(c, ell(56 + n * 36, 74 - Math.sin((n + 0.6) / 7 * Math.PI) * (20 + i * 9) + (n % 2) * 6, 42, 24 + ((n * 7 + i * 5) % 11), 14), '#ffffff', { a: 0.5, amt: 0.14, under: false, rim: 0, blooms: 2 }); }));
   const soft = (rgb, stops) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [k, a] of stops) g.addColorStop(k, `rgba(${rgb},${a})`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return freeze(c); };
   S.glow = soft('255,200,106', [[0, 0.62], [0.4, 0.24], [1, 0]]); S.fog = soft('244,240,232', [[0, 1], [1, 0]]); S.beam = soft('255,206,120', [[0, 1], [1, 0]]);
   S.tuft = [0, 1, 2].map(() => sprite(40, 30, 2, tuftSprite));
   S.trunk = sprite(90, H + 20, 0.16, nearTrunk); // painted tiny and stretched, so it is out of focus
+  S.streak = sprite(96, 96, 0.36, x => { // painted small, so it stays soft when stretched
+    const random = rng(73);
+    for (let y = 0; y < 96; y += 9) {
+      x.globalAlpha = 0.35 + random() * 0.65;
+      x.drawImage(S.beam, random() * 14, y - 3, 82, 9 + random() * 6);
+    }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in';
+    x.drawImage(S.beam, 0, 0, 96, 96);
+    x.globalCompositeOperation = 'source-over';
+  });
+  S.shafts = sprite(200, 180, 1, x => {
+    const shaft = x.createLinearGradient(-1, 0, 1, 0); shaft.addColorStop(0, 'rgba(255,226,150,0)'); shaft.addColorStop(0.35, 'rgba(255,230,160,.8)'); shaft.addColorStop(0.65, 'rgba(255,230,160,.8)'); shaft.addColorStop(1, 'rgba(255,226,150,0)');
+    for (const slope of [0.24, 0.55, 0.9]) {
+      x.save(); x.transform(1, 0, slope, 1, 6, 0);
+      for (let y = 0; y < 180; y++) {
+        const w = 3 + y * 0.12;
+        x.globalAlpha = Math.sin(Math.PI * y / 180);
+        x.fillStyle = shaft; x.save(); x.scale(w, 1); x.fillRect(-1, y, 2, 1); x.restore();
+      }
+      x.restore();
+    }
+  });
+  // A compressed, inverted impression of the tyres, trousers, jumper and scarf.
+  S.passing = sprite(156, 48, 1, x => {
+    x.scale(1, 0.3); x.lineWidth = 5; x.strokeStyle = '#493a39';
+    for (const wheel of [36, 122]) {
+      x.beginPath(); x.arc(wheel, 29, 29, 0, 7); x.stroke();
+    }
+    x.fillStyle = '#52617a'; x.fillRect(73, 8, 13, 61);
+    x.fillStyle = '#c18e54'; x.fillRect(60, 66, 30, 48);
+    x.fillStyle = '#bd4932'; x.fillRect(49, 109, 40, 10);
+  });
   buildPeople(); buildPets(); buildCrow(); buildTown();
 }
 function size() {
@@ -101,6 +145,18 @@ function season() {
   for (const k in SPRITES) keep2(k, dip(S[k].c, (x, w, h) => wet(x, w, h, 1))); keep2('mid', dip(L.mid.c, (x, w, h) => wet(x, w, h, 0.8)));
   let c = blend(MOMENTS[env.a].puff, MOMENTS[env.b].puff, env.k); c = blend(blend(c, '#aeb6bc', air.cloud * 0.5 * (1 - env.dark * 0.6)), '#454d66', Math.max(air.storm * 0.85, air.rain * 0.45));
   S.puff.forEach((q, i) => keep2('puff' + i, dip(q.c, (x, w, h) => { x.fillStyle = rgba(c, 0.9); x.fillRect(0, 0, w, h); const g = x.createLinearGradient(0, h * 0.2, 0, h); g.addColorStop(0, 'rgba(255,252,240,.35)'); g.addColorStop(1, `rgba(60,58,96,${0.2 + air.storm * 0.25})`); x.fillStyle = g; x.fillRect(0, 0, w, h); })));
+  const water = i => blend(blend(MOMENTS[env.a].sky[i], MOMENTS[env.b].sky[i], env.k),
+    blend(WEATHERS.grey.sky[i], WEATHERS.storm.sky[i], air.storm), clamp(air.cloud * 0.7 + air.rain * 0.25));
+  S.water = rgba(water(1), 0.8);
+  keep2('pond', sprite(240, 36, 1, x => {
+    const sky = x.createLinearGradient(0, 0, 0, 36);
+    sky.addColorStop(0, water(3)); sky.addColorStop(1, water(0));
+    x.fillStyle = sky; x.fillRect(0, 0, 240, 36);
+    x.translate(120, 0); x.scale(0.49, -0.084);
+    x.drawImage(S.live.tree, -330, -350, 300, 350);
+    x.drawImage(S.live.palm, 21, -378, 258, 378);
+    x.drawImage(S.live.palm2, 88, -317, 216, 317);
+  }).c);
   stale = true;
 }
 
@@ -167,15 +223,44 @@ function backdrop(t, clear, sx, sy, mist) {
   { const g = c.createLinearGradient(0, G - 190, 0, G - 6), k = 0.34 * (1 - env.dark * 0.95); g.addColorStop(0, 'rgba(250,240,220,0)'); g.addColorStop(0.75, `rgba(250,240,220,${k})`); g.addColorStop(1, `rgba(250,240,220,${k * 0.5})`); c.fillStyle = g; c.fillRect(0, G - 190, vw, 184); } // morning haze
   if (mist > 0.03) fog(t, mist * 0.75, G - 80);
 }
+function spill(c, x, strength, width, cycle = false) {
+  if (strength < 0.03 || x < cam - width || x > cam + vw + width) return;
+  const wet = air.wet, y = G + (cycle ? 109 : 74), h = cycle ? 18 : 42;
+  c.globalAlpha = strength * (0.62 - wet * 0.2);
+  c.drawImage(S.glow, x - width, y - h, width * 2, h * 2);
+  if (wet * strength > 0.04) {
+    const sway = calm || qual > 1 ? 0 : Math.sin(clock * 1.7 + x * 0.01) * 3;
+    const length = (cycle ? 64 : 136) * (0.65 + wet * 0.35);
+    c.globalAlpha = Math.min(1, strength * wet * 0.62);
+    c.drawImage(S.streak.c, x - width * 0.6 + sway, y - length * 0.42, width * 1.2, length);
+  }
+  c.globalAlpha = 1;
+}
+function pond(c, t) {
+  if (POND < cam - 132 || POND > cam + vw + 132) return;
+  if (S.live.pond) {
+    c.save(); c.translate(POND, G + 14);
+    c.beginPath(); c.ellipse(0, 0, 114, 16, 0, 0, 7); c.clip();
+    c.globalAlpha = 0.86 - air.fog * 0.3;
+    const step = calm || qual === 3 ? 36 : qual > 1 ? 9 : 4;
+    for (let y = 0; y < 36; y += step) {
+      const dx = step === 36 ? 0 : Math.sin(t * 1.6 + y * 0.47) * (1.3 + air.wind);
+      c.drawImage(S.live.pond, 0, y, 240, step, dx - 120, y - 18, 240, step);
+    }
+    c.restore();
+  }
+  c.drawImage(L.surface.c, POND - 132, G - 76, 264, 112);
+}
 function frame() {
+  if (!S.live.pond) season();
   const t = calm ? 0 : clock, c = main, d = DPR() * s, clear = 1 - air.cloud * 0.85; let sx = 0, sy = 0;
   if (env.sun !== null) { sx = vw * mix(0.8, 0.22, env.sun); sy = 418 - Math.sin(clamp(env.sun) * Math.PI) * 168; }
   const mist = Math.max(air.fog, SEASON === 'winter' ? clamp(env.dark * 1.2) * 0.45 + 0.08 : 0);
   { // standing still, the distance needs repainting only now and then
     const k = Math.max(0.6, d * 0.5), bw = Math.ceil(vw * k), bh = Math.ceil((G + 40) * k), rest = Math.abs(cam - back.cam) < 0.4 && zoom === back.zoom; if (back.width !== bw || back.height !== bh) { back.width = bw; back.height = bh; stale = true; }
-    if (stale || tick++ % (rest ? 4 : qual > 1 ? 2 : 1) === 0) { ctx = back.x ||= back.getContext('2d', { alpha: false }); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = 1; backdrop(t, clear, sx, sy, mist); ctx = main; back.cam = cam; back.zoom = zoom; stale = false; }
+    if (stale || tick++ % (rest ? 4 : qual > 1 ? 2 : 1) === 0) { ctx = back.x ||= back.getContext('2d', { alpha: false }); back.k = k; ctx.setTransform(bw / vw, 0, 0, k, 0, 0); ctx.globalAlpha = 1; backdrop(t, clear, sx, sy, mist); ctx = main; back.cam = cam; back.zoom = zoom; stale = false; }
   }
-  c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.drawImage(back, 0, 0, vw, G + 40);
+  c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.drawImage(back, 0, 0, vw, back.height / back.k);
 
   c.save(); c.translate(vw / 2, GY); c.scale(zoom, zoom); c.translate(-vw / 2, -GY); c.translate(-cam, 0);
   const wd = calm ? 0 : wind();
@@ -185,11 +270,23 @@ function frame() {
     c.save(); c.translate(px, G - 6); c.transform(1, 0, -lean, 1, 0, 0); c.drawImage(S.live[p.sp] || q.c, -w / 2, -h, w, h); c.restore();
   }
   { const im = L.lane.c, r = im.width / W, x0 = Math.max(0, Math.floor(cam) - 2), w = Math.min(W - x0, Math.ceil(vw) + 4), h = G + 144 - LANE_Y; c.drawImage(im, x0 * r, 0, w * r, h * r, x0, LANE_Y, w, h); }
+  pond(c, t);
+  if (env.sun > 0 && env.sun < 1 && air.rain < 0.05 && air.storm < 0.05 && air.cloud < 0.72) { // sunbeams through the mist
+    const a = clamp((env.sun < 0.5 ? mist : air.fog) * 2.4) * clamp((sy - 285) / 50) * clamp((0.72 - air.cloud) * 4) * 0.8;
+    if (a > 0.02) { c.save(); c.translate(sx + cam, sy - 40); c.scale(env.sun < 0.5 ? -1 : 1, 1); c.globalAlpha = a; c.drawImage(S.shafts.c, -30, 0, 470, 400); c.restore(); }
+  }
   { // the near verge moves faster than the lane, row by row
     const im = L.lane.c, r = im.width / W, mid = cam + vw / 2; for (let y = G + 142, dy = qual > 1 ? 5 : 2; y < H; y += dy) { const h = dy + 0.6, f = 1 + (y - G - 142) * 0.0055, sw = vw / f, x0 = clamp(mid - sw / 2, 0, W - sw); c.drawImage(im, x0 * r, (y - LANE_Y) * r, sw * r, h * r, cam, y, vw, h); }
-    if (air.wet > 0.05) { // wet earth, and puddles that hold the sky
-      c.fillStyle = `rgba(52,40,66,${0.17 * air.wet})`; c.fillRect(cam, G + 76, vw, 64); const top = blend(MOMENTS[env.a].sky[1], MOMENTS[env.b].sky[1], env.k), im = blend(top, air.storm > 0.5 ? '#59667a' : '#aab4ba', clamp(air.cloud) * 0.7);
-      for (let i = 0; i < 30; i++) { const x = 90 + i * 163 + (i * 71) % 90, y = G + (i % 2 ? 84 : 128) + (i * 37) % 9, rx = 24 + (i * 29) % 30; if (x < cam - 60 || x > cam + vw + 60) continue; c.fillStyle = rgba(im, 0.8 * air.wet); c.beginPath(); c.ellipse(x, y, rx, rx * 0.17, 0, 0, 7); c.fill(); c.strokeStyle = `rgba(255,252,240,${0.5 * air.wet})`; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, rx * 0.8, rx * 0.11, 0, 3.4, 5.2); c.stroke(); } }
+    if (air.wet > 0.05 && S.water) { // wet earth, and puddles that hold the sky
+      c.fillStyle = `rgba(52,40,66,${0.17 * air.wet})`; c.fillRect(cam, G + 76, vw, 64);
+      for (let i = 0; i < 30; i++) { const x = 90 + i * 163 + (i * 71) % 90, y = G + (i % 2 ? 84 : 128) + (i * 37) % 9, rx = 24 + (i * 29) % 30; if (x < cam - 60 || x > cam + vw + 60) continue; c.globalAlpha = air.wet; c.fillStyle = S.water; c.beginPath(); c.ellipse(x, y, rx, rx * 0.17, 0, 0, 7); c.fill(); c.globalAlpha = 1;
+        if (Math.abs(x - me.x) < rx + 74) {
+          c.save(); c.clip(); c.globalAlpha = air.wet * 0.62;
+          const dx = qual > 1 || calm ? 0 : Math.sin(t * 2 + i) * 1.4;
+          c.drawImage(S.passing.c, 0, 0, 156, tea || visit ? 18 : 48, me.x - 78 + dx, y - 7, 156, tea || visit ? 6 : 16);
+          c.restore();
+        }
+        c.strokeStyle = 'rgba(255,252,240,.5)'; c.globalAlpha = air.wet; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, rx * 0.8, rx * 0.11, 0, 3.4, 5.2); c.stroke(); c.globalAlpha = 1; } }
     for (const [x, d, n] of VERGE) { const y = G + 152 + d * 46, q = mid + (x - mid) * (1 + (y - G - 142) * 0.0055), z = 0.8 + d * 0.5; if (q > cam - 40 && q < cam + vw + 40) c.drawImage(S.tuft[n].c, q - 20 * z, y - 26 * z, 40 * z, 30 * z); }
     if (env.sun !== null) { const p = clamp(env.sun), low = 1 - Math.sin(p * Math.PI), a = 0.3 * clear * (1 - air.rain), sunX = sx + cam;
       if (a > 0.03) for (const o of HOUSES) if (o.x > cam - 420 && o.x < cam + vw + 420) castShadow(c, o.x, G + 5, o.x === AT.tea ? 100 : 118, 34 + low * 52, a, clamp((o.x - sunX) / 420, -1.1, 1.1));
@@ -239,6 +336,14 @@ function frame() {
     c.fillStyle = `rgba(255,244,214,${a})`; c.beginPath(); c.arc(0, 0, 23, -Math.PI / 2, Math.PI / 2); c.ellipse(0, 0, Math.abs(q) * 23, 23, 0, Math.PI / 2, -Math.PI / 2, q > 0); c.fill(); c.fillStyle = `rgba(214,190,150,${a * 0.35 * full})`; for (const [u, v, w] of [[7, -7, 4.5], [11, 5, 3], [3, 9, 2.4]]) { c.beginPath(); c.arc(u, v, w, 0, 7); c.fill(); } c.restore();
   }
   c.save(); c.translate(vw / 2, GY); c.scale(zoom, zoom); c.translate(-vw / 2, -GY);
+  if (env.dark > 0.15) { // light on the ground
+    const a = clamp((env.dark - 0.15) * 1.35) * (1 - air.fog * 0.45); c.save(); c.translate(-cam, 0); c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < LAMPS.length; i++) spill(c, LAMPS[i][0], a * lampK(i), 96);
+    if (!asleep()) spill(c, AT.tea - 12, a * 0.8, 120);
+    if (day >= 2 && lampOn) spill(c, LAMP, a, 104);
+    if (!tea && !visit) spill(c, me.x + 66, a, nightRide ? 85 : 58, true);
+    c.restore();
+  }
   if (env.dark > 0.15) { const f = clamp(env.dark * 1.3) * (0.92 + Math.sin(t * 9) * 0.03); const q = i => f * (0.4 + 0.6 * lampK(i)); glow(AT.master - 70, G - 76, 80, q(0)); if (!asleep()) { glow(AT.tea - 40, G - 104, 120, f); glow(AT.tea + 78, G - 40, 50, f); } if (asleep()) upstairs(c, t); glow(AT.lock + 26, G - 198, asleep() ? 100 : 62, q(4) * (0.8 + curtain * 0.5)); glow(AT.doctor - 59, G - 200, 60, q(1) * 0.8); glow(AT.mashi + 78, G - 60, 50, q(3) * 0.6); LAMPS.forEach(([x, y], i) => { const k = lampK(i); if (k > 0) { glow(x, y, 150 * k, f * k); glow(x, y, 26, f * k * 1.5); } }); if (day >= 2 && lampOn) glow(LAMP, G - 171, 130, f); petEyes(c, cam, env.dark); if (!tea && !visit) glow(me.x + 42, G + 30, nightRide ? 110 : 60, f * 0.9); }
   if (env.dark > 0.5 && air.rain < 0.2) for (const [x, y, p] of flies) { const a = Math.max(0, Math.sin(t * 1.4 + p * 3)) * (env.dark - 0.4), X = x - cam + Math.sin(t * 0.5 + p) * 26, Y = y + Math.cos(t * 0.7 + p) * 14; if (a > 0.05 && X > -10 && X < vw + 10) { c.fillStyle = `rgba(236,246,140,${a * 0.3})`; c.beginPath(); c.arc(X, Y, 8, 0, 7); c.fill(); c.fillStyle = `rgba(250,252,190,${a})`; c.beginPath(); c.arc(X, Y, 2, 0, 7); c.fill(); } }
   c.restore();
@@ -491,7 +596,10 @@ function photo(text) {
   return (c, w, h) => {
     const im = L.lane.c, r = im.width / W, tall = Math.min(290, Math.max(g ? 120 : 210, h * 1.5)), wide = (tall * w) / h, y = G + 48 - tall, x0 = clamp(x - wide / 2, 0, W - wide);
     const sky = c.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#c3c3c3'); sky.addColorStop(0.7, '#f4f4f4'); c.fillStyle = sky; c.fillRect(0, 0, w, h); c.strokeStyle = '#777'; c.lineWidth = 1.2; for (const [a, b, z] of [[0.1, 0.2, 5], [0.17, 0.32, 4], [0.83, 0.16, 5], [0.9, 0.3, 4]]) { c.beginPath(); c.moveTo(a * w - z, b * h - 2); c.quadraticCurveTo(a * w - z / 2, b * h - 4, a * w, b * h); c.quadraticCurveTo(a * w + z / 2, b * h - 4, a * w + z, b * h - 2); c.stroke(); }
-    c.drawImage(im, x0 * r, Math.max(0, y - LANE_Y) * r, wide * r, tall * r, 0, 0, w, h); if (g) { const k = h / tall; c.drawImage(S.goat.c, (GOAT - 48 - x0) * k, (G - 50 - y) * k, 110 * k, 90 * k); }
+    c.drawImage(im, x0 * r, Math.max(0, y - LANE_Y) * r, wide * r, tall * r, 0, 0, w, h);
+    if (POND + 132 > x0 && POND - 132 < x0 + wide)
+      c.drawImage(L.surface.c, (POND - 132 - x0) * w / wide, (G - 76 - y) * h / tall, 264 * w / wide, 112 * h / tall);
+    if (g) { const k = h / tall; c.drawImage(S.goat.c, (GOAT - 48 - x0) * k, (G - 50 - y) * k, 110 * k, 90 * k); }
     c.globalCompositeOperation = 'color'; c.fillStyle = '#857361'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#f6ead0'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over';
   };
 }

@@ -336,7 +336,7 @@ function palmFar(c, x, g, h) {
   ink(c, curve([x, g], [x + 3, g - h / 2], [x + 12, g - h], 6), 4, 0.45, '#7f9590');
   for (let i = 0; i < 8; i++) { const a = -Math.PI * (i / 7); ink(c, curve([x + 12, g - h], [x + 12 + Math.cos(a) * 26, g - h + Math.sin(a) * 26 - 6], [x + 12 + Math.cos(a) * 46, g - h + Math.sin(a) * 18 + 14], 6), 4.5, 0.42, '#7f9a8c'); }
 }
-export function paintLane(c, day) {
+export function paintLane(c, day, surface = c) {
   reseed(99);
   // field and ground
   wash(c, [...Array.from({ length: 9 }, (_, i) => [-30 + (i * (W + 60)) / 8, G - 29 + (i % 2 ? -5 : 4)]), [W + 30, H + 30], [-30, H + 30]], SEASON === 'monsoon' ? '#7fae5c' : '#9db25a', { blooms: 80, a: 0.86 });
@@ -344,9 +344,9 @@ export function paintLane(c, day) {
   fence(c, 800, 1000, G + 22); milestone(c, 912, G + 34); pump(c, PUMP, G + 18); scarecrow(c, 4092, G + 8); fence(c, 3970, 4050, G + 24); fence(c, 4136, 4220, G + 24);
   // pond
   wash(c, ell(POND, G + 14, 118, 18, 22), '#7fa9ae', { blooms: 6 });
-  for (const [x, y] of [[-56, 10], [-16, 19], [44, 9], [64, 18]]) wash(c, ell(POND + x, G + y, 11, 3.6, 9), '#6d9560', { depth: 1, blooms: 1 });
-  for (const [x, y] of [[-12, 8], [50, 4]]) wash(c, ell(POND + x, G + y, 5, 5, 7), '#d98aa0', { depth: 1, blooms: 1 });
-  egret(c, POND - 92, G + 22); bajar(c);
+  for (const [x, y] of [[-56, 10], [-16, 19], [44, 9], [64, 18]]) wash(surface, ell(POND + x, G + y, 11, 3.6, 9), '#6d9560', { depth: 1, blooms: 1 });
+  for (const [x, y] of [[-12, 8], [50, 4]]) wash(surface, ell(POND + x, G + y, 5, 5, 7), '#d98aa0', { depth: 1, blooms: 1 });
+  egret(surface, POND - 92, G + 22); bajar(c);
   HOUSES.forEach(h => {
     c.save(); c.globalAlpha = 0.2; c.fillStyle = '#4a4a58'; trace(c, ell(h.x + 10, G + 6, 150, 10)); c.fill(); c.restore();
     h.draw(c, h.x, G, day);
@@ -370,7 +370,7 @@ export function paintLane(c, day) {
   if (day >= 6) for (let k = 0; k < 12; k++) { // alpona at the locked door
     const a = k / 12 * Math.PI * 2; ink(c, curve([AT.lock + Math.cos(a) * 9, G + 26 + Math.sin(a) * 3], [AT.lock + Math.cos(a + 0.4) * 30, G + 26 + Math.sin(a + 0.4) * 8], [AT.lock + Math.cos(a) * 48, G + 26 + Math.sin(a) * 12]), 2.2, 0.9, '#fffaf0');
   }
-  keepsakes(c, day);
+  keepsakes(c, day, surface);
   if (day >= 7) { // bunting across the lane
     ink(c, curve([AT.tea - 306, G - 226], [AT.tea - 200, G - 150], [AT.tea - 104, G - 186], 14), 1.4, 0.7);
     curve([AT.tea - 306, G - 226], [AT.tea - 200, G - 150], [AT.tea - 104, G - 186], 12).slice(1, -1).forEach(([x, y], i) => wash(c, [[x - 9, y], [x + 9, y + 1], [x, y + 21]], ['#c2453d', '#e2b04a', '#5f9a92'][i % 3], { depth: 1, blooms: 1 }));
@@ -405,13 +405,13 @@ export function covered(c) { // everything tucked in for the night
   wash(c, rect(-70, -40, 140, 40), '#a98762', { blooms: 4 }); wash(c, [[-78, -34], [-70, -54], [-34, -62], [6, -55], [44, -63], [70, -53], [78, -34], [40, -30], [0, -35], [-40, -30]], '#b9a27c', { blooms: 5 }); for (const q of [-40, 0, 40]) ink(c, curve([q - 12, -56], [q, -46], [q - 4, -34], 5), 1.200, 0.35);
 }
 // What the village gains between the second week and the first month.
-function keepsakes(c, day) {
+function keepsakes(c, day, surface) {
   if (day >= 8) { // the red post box
     const x = 1392, g = G + 32; wash(c, rect(x - 5, g - 34, 10, 34), '#5b4a42', { depth: 1, blooms: 0 }); wash(c, [...curve([x - 15, g - 72], [x, g - 90], [x + 15, g - 72], 8), [x + 15, g - 30], [x - 15, g - 30]], '#c8402f', { depth: 3, blooms: 2 });
     wash(c, rect(x - 18, g - 74, 36, 5), '#9c2f24', { depth: 1, blooms: 0 }); wash(c, rect(x - 9, g - 64, 18, 4), '#2f2422', { depth: 1, blooms: 0 }); wash(c, rect(x - 8, g - 55, 16, 13), '#fbf5e6', { depth: 1, blooms: 0 }); for (let i = 0; i < 3; i++) ink(c, [[x - 5, g - 52 + i * 4], [x + 5, g - 52 + i * 4]], 0.9, 0.6);
   }
   if (day >= 15) for (const [d, e, z] of [[-48, 4, 1], [-8, 13, 0.85], [92, 13, 0.75]]) { // paper boats
-    const x = POND + d, y = G + e; wash(c, [[x - 13 * z, y - 6 * z], [x + 13 * z, y - 6 * z], [x + 8 * z, y + 1], [x - 8 * z, y + 1]], '#f6efdc', { depth: 1, blooms: 0, rim: 0.7 }); wash(c, [[x - 6 * z, y - 6 * z], [x, y - 17 * z], [x + 6 * z, y - 6 * z]], '#fffaf0', { depth: 1, blooms: 0, rim: 0.7 }); ink(c, [[x - 7 * z, y - 3 * z], [x + 7 * z, y - 3 * z]], 0.9, 0.5);
+    const x = POND + d, y = G + e; wash(surface, [[x - 13 * z, y - 6 * z], [x + 13 * z, y - 6 * z], [x + 8 * z, y + 1], [x - 8 * z, y + 1]], '#f6efdc', { depth: 1, blooms: 0, rim: 0.7 }); wash(surface, [[x - 6 * z, y - 6 * z], [x, y - 17 * z], [x + 6 * z, y - 6 * z]], '#fffaf0', { depth: 1, blooms: 0, rim: 0.7 }); ink(surface, [[x - 7 * z, y - 3 * z], [x + 7 * z, y - 3 * z]], 0.9, 0.5);
   }
   if (day >= 18) { // a swing on a bamboo frame
     const x = 712, g = G + 18; for (const d of [-34, 34]) for (const q of [-9, 9]) ink(c, [[x + d + q, g], [x + d * 0.82, g - 112]], 4, 0.85, '#a98a56'); ink(c, [[x - 36, g - 110], [x + 36, g - 111]], 5, 0.9, '#a98a56');
