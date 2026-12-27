@@ -11,6 +11,7 @@ Preview any moment: `?day=4&time=17&weather=rain` (weather: clear, cloudy, fog, 
 - `js/content.js` story text and newspaper ads
 - `js/paint.js`, `js/people.js` artwork and characters
 - `js/puzzle.js` the One Round puzzle
+- `js/torn.js` the Torn Page puzzle
 - `js/words.js` the word of the day, in English and Bengali
 - `js/earn.js` ads (off until an AdSense id is set; preview with `?ads=test`)
 - `tools/news.mjs` collects real headlines into `news.json`

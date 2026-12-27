@@ -115,6 +115,24 @@ h1{font-size:50px}
 #witems a:hover,#witems a:active{text-decoration:underline;text-underline-offset:3px}
 .src{font-size:14px;margin-top:4px}.src a{color:inherit}
 @media(max-height:620px){#mine{display:none}}
+/* torn page: pieces of newsprint on a wooden table */
+#torn{position:relative;width:min(100%,52vh);min-width:210px;aspect-ratio:1;margin:14px auto 14px;touch-action:none;border-radius:4px;background:#b98f63;box-shadow:0 0 0 7px #b98f63,inset 0 0 0 1px rgb(74 59 50/.18)}
+#torn[hidden],#map[hidden]{display:none}
+.piece{position:absolute;padding:0;border:0;background:none;rotate:var(--r);cursor:grab;pointer-events:none;transition:left .34s cubic-bezier(.3,.9,.3,1),top .34s cubic-bezier(.3,.9,.3,1),rotate .3s,scale .2s,translate .2s}
+.piece canvas,.whole{display:block;width:100%;height:100%}
+.piece.home{rotate:0deg;z-index:0}
+.piece:not(.home){z-index:1}
+.piece.picked{z-index:3;scale:1.07;rotate:0deg}
+.piece.held{z-index:4;scale:1.09;rotate:0deg;transition:scale .2s,rotate .2s}
+.piece.target{scale:.93}
+.piece:focus-visible{outline:3px solid #2f5f5a;outline-offset:-10px}
+.whole{position:absolute;inset:0;animation:fade .7s .15s backwards}
+#torn.won{animation:hop .5s .2s var(--spring)}
+/* a phone held sideways: the board on the left, words and buttons beside it */
+@media(orientation:landscape) and (max-height:480px){
+#puzzle .sheet{width:min(620px,100%);display:grid;grid-template-columns:minmax(0,1.15fr) 1fr;grid-template-rows:auto auto 1fr auto;column-gap:22px}
+#puzzle .sheet>*{grid-column:2}#puzzle #map,#puzzle #torn{grid-column:1;grid-row:1/5;align-self:center;max-height:calc(100vh - 80px)}#puzzle #torn{width:min(100%,calc(100vh - 88px));max-height:none}
+}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
 .credit{font-size:14px}.credit a{color:inherit}
 #witems small{font-size:14px;font-style:italic;white-space:nowrap}

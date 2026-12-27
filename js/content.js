@@ -230,6 +230,11 @@ export const QUIET = [
   { s: 3, t: 'Mishti ate the calendar. As far as she is concerned, it is still Monday.' },
   { s: 4, by: '', t: 'A brush is drying on the window sill.' },
 ];
+// Why the bundle arrived in pieces, on Torn Page mornings.
+export const TORN = [
+  'Mishti reached the bundle first. She has read most of it.', 'Bhulu wanted the paper. So did Putu.', 'The wind opened the bundle before you did.', 'Two crows had a dispute over the front page.',
+  'The calf was only being curious.', 'The string was tight. The paper was not.', 'Bablu wanted to make a boat. He is very sorry.', 'Kalu the buffalo sat down. The bundle was already there.',
+];
 export const QUIET_PAPER = { h: 'ALL QUIET IN THE LANE', b: 'Tea was hot, papers were dry, and the goat was where she should be.' };
 
 // Small ads printed inside the newspaper. Replace or add a real local sponsor here.

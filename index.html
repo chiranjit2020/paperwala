@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname))location.replace("https:"+location.href.slice(5))</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Paperwala</title>
 <meta name="description" content="A calm morning paper round in a small Bengal village. One puzzle a day.">
@@ -33,11 +34,12 @@
   </article>
 </section>
 
-<section id="puzzle" class="veil" hidden role="dialog" tabindex="-1" aria-modal="true" aria-label="One Round puzzle">
+<section id="puzzle" class="veil" hidden role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="pname">
   <div class="sheet">
-    <h2>One Round</h2>
+    <h2 id="pname">One Round</h2>
     <p id="rule">Start at the red depot. Pass every house once.</p>
     <svg id="map"></svg>
+    <div id="torn" hidden></div>
     <p id="status" aria-live="polite"></p>
     <div class="row"><button id="reset" class="btn quiet" type="button">Start over</button><button id="hint" class="btn quiet" type="button">Hint</button></div>
   </div>
@@ -57,7 +59,7 @@
   <div class="sheet"><h2>Rini's notebook</h2><p id="bcount"></p><ul id="blist"></ul><div class="row"><button id="bclose" class="btn" type="button">Close</button></div></div>
 </section>
 <section id="offer" class="veil" hidden role="dialog" tabindex="-1" aria-modal="true" aria-label="Watch an ad for a hint">
-  <div class="sheet"><h2>One more hint?</h2><p>Watch a short ad and the next house will be shown.</p><div class="row"><button id="nowatch" class="btn quiet" type="button">No, thanks</button><button id="watch" class="btn" type="button">Watch the ad</button></div></div>
+  <div class="sheet"><h2>One more hint?</h2><p>Watch a short ad and the next step will be shown.</p><div class="row"><button id="nowatch" class="btn quiet" type="button">No, thanks</button><button id="watch" class="btn" type="button">Watch the ad</button></div></div>
 </section>
 <script type="module" src="js/game.js"></script>
 </body>

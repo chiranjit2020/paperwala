@@ -1,9 +1,10 @@
-import { W, H, G, AT, POND, STALLS, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, freeze, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
+import { W, H, G, AT, POND, STALLS, BAJAR, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, freeze, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
-import { DAYS, QUIET, QUIET_PAPER, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS } from './content.js';
+import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS } from './content.js';
 import { buildPets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
 import { buildTown, stepTown, drawTown, drawTraffic, townAt, vendorGreets, drawLoad, rickAt, drawNirupama } from './town.js';
 import { makePuzzle, mount } from './puzzle.js';
+import { mount as mountTorn, gridFor } from './torn.js';
 import { requestHint, between, setup } from './earn.js';
 import { WORDS, WRONG, RIGHT } from './words.js';
 import { sky, hour, refresh, useMyPlace } from './weather.js';
@@ -429,8 +430,9 @@ function openBundle() {
   $('phead').textContent = save.paper.h; $('pbody').textContent = save.paper.b;
   const c = save.lit && save.lit !== nightKey() ? LAMP_THANKS : CLASSIFIEDS[(day - 1) % CLASSIFIEDS.length]; $('cad').textContent = c.t; $('cadb').textContent = c.b; $('cadl').hidden = !c.url;
   if (c.url) { $('cadl').href = c.url; $('cadl').textContent = 'Advertisement'; }
-  const [n0, nw, n1] = WORDS[wordNo()].note.split(/[[\]]/), wb = document.createElement('button'); wb.type = 'button'; wb.className = 'word'; wb.textContent = nw; wb.setAttribute('aria-label', `${nw}, word of the day. Tap to hear it.`); wb.onclick = () => { speak(nw); buzz(8); }; $('note').replaceChildren(n0, wb, n1); show('paper'); setTimeout(thud, 330); setTimeout(rustle, 480);
+  const [n0, nw, n1] = WORDS[wordNo()].note.split(/[[\]]/), wb = document.createElement('button'); wb.type = 'button'; wb.className = 'word'; wb.textContent = nw; wb.setAttribute('aria-label', `${nw}, word of the day. Tap to hear it.`); wb.onclick = () => { speak(nw); buzz(8); }; $('note').replaceChildren(n0, wb, n1); mended = false; $('start').textContent = 'Plan the round'; if (isTorn()) return openPuzzle(); showPaper();
 }
+const showPaper = () => { show('paper'); setTimeout(thud, 330); setTimeout(rustle, 480); };
 // real headlines, printed under the village news once they arrive
 today().then(n => {
   if (!n) return; $('wkind').textContent = n.kind;
@@ -438,9 +440,39 @@ today().then(n => {
   $('wsrc').hidden = !n.wiki;
   $('world').hidden = false;
 });
-$('start').onclick = () => { tap(); openPuzzle(); };
+$('start').onclick = () => { tap(); if (mended) ride(); else openPuzzle(); };
 const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
+// One Round and Torn Page take turns, from the third morning. A torn paper is mended first, and then read.
+let mended = false; const isTorn = () => day + extra > 2 && (day + extra) % 2 === 1;
+// The picture on the page: a sepia print of the place the story is about.
+const SPOTS = [[/goat|mishti/i, GOAT, 1], [/nirupama|locked|padlock|door\b|curtain|bell/i, AT.lock], [/letter|post|chair|exhibition|painting/i, LAMP + 60], [/doctor|clock|sen\b/i, AT.doctor], [/teacher|mastermoshai|school|book/i, AT.master], [/fish|fruit|banana|bajar/i, BAJAR], [/tea|haru|biscuit/i, AT.tea], [/pond|buffalo/i, POND], [/mashima|tulsi|rice/i, AT.mashi]];
+function photo(text) {
+  const [, x, g] = SPOTS.find(([re]) => re.test(text)) || [0, LAMP];
+  return (c, w, h) => {
+    const im = L.lane.c, r = im.width / W, tall = Math.min(290, Math.max(g ? 120 : 210, h * 1.5)), wide = (tall * w) / h, y = G + 48 - tall, x0 = clamp(x - wide / 2, 0, W - wide);
+    const sky = c.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#c3c3c3'); sky.addColorStop(0.7, '#f4f4f4'); c.fillStyle = sky; c.fillRect(0, 0, w, h); c.strokeStyle = '#777'; c.lineWidth = 1.2; for (const [a, b, z] of [[0.1, 0.2, 5], [0.17, 0.32, 4], [0.83, 0.16, 5], [0.9, 0.3, 4]]) { c.beginPath(); c.moveTo(a * w - z, b * h - 2); c.quadraticCurveTo(a * w - z / 2, b * h - 4, a * w, b * h); c.quadraticCurveTo(a * w + z / 2, b * h - 4, a * w + z, b * h - 2); c.stroke(); }
+    c.drawImage(im, x0 * r, Math.max(0, y - LANE_Y) * r, wide * r, tall * r, 0, 0, w, h); if (g) { const k = h / tall; c.drawImage(S.goat.c, (GOAT - 48 - x0) * k, (G - 50 - y) * k, 110 * k, 90 * k); }
+    c.globalCompositeOperation = 'color'; c.fillStyle = '#857361'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#f6ead0'; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over';
+  };
+}
+// Extra puzzles mend an old issue: the ones this player lived through, never a day still to come.
+function oldPaper() {
+  const d = 1 + ((extra * 5 + day * 3) % Math.max(1, day - 1)), o = DAYS[d - 2]?.talk.flatMap(t => t.o || []).find(q => q.h);
+  return { d, ...(save.past?.[d] || (d === 1 ? FIRST_PAPER : o || QUIET_PAPER)) };
+}
+function openTorn(free) {
+  const p = free ? oldPaper() : { d: day, ...save.paper }, size = gridFor(day); hints = 0; let last = 0;
+  $('pname').textContent = 'Torn Page'; $('rule').textContent = free ? 'An old Patrika from Mastermoshai\'s shelf. Slide the pieces into place.' : `${TORN[Math.floor(day / 2) % TORN.length]} Slide the pieces into place.`;
+  $('map').toggleAttribute('hidden', true); $('torn').hidden = false; show('puzzle'); setTimeout(rustle, 200);
+  play = mountTorn($('torn'), { h: p.h, b: p.b, grid: size, seed: seedOf(new Date()) + day * 11 + extra * 7919, strap: [free ? 'From the shelf' : $('pdate').textContent, `No. ${p.d}`], photo: photo(`${p.h} ${p.b}`) }, {
+    onStep(n, of, moved) { $('status').textContent = n ? `${n} of ${of} pieces in place` : 'Drag a piece on to another to swap them.'; if (n > last) { tone(SCALE[Math.min(n, SCALE.length - 1)], 0.5, 0.06); buzz(10); } else if (moved) { pip(); buzz(5); } last = n; },
+    onDone() { $('status').textContent = 'Good as new. Nearly.'; buzz([10, 50, 10, 50, 20]); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.9, 0.045, 0.2 + i * 0.12)); extra++;
+      setTimeout(() => { if (free) return finish(true); mended = true; $('start').textContent = 'Start the round'; showPaper(); }, 1900); },
+  });
+}
 function openPuzzle() {
+  if (isTorn()) return openTorn(finished());
+  $('pname').textContent = 'One Round'; $('rule').textContent = 'Start at the red depot. Pass every house once.'; $('map').removeAttribute('hidden'); $('torn').hidden = true;
   const free = finished(), p = (hints = 0, makePuzzle(seedOf(new Date()) + day * 7 + extra * 7919, Math.min(13, 6 + Math.floor((day + extra) / 2)))); let last = 0;
   show('puzzle');
   play = mount($('map'), p, {
@@ -508,7 +540,7 @@ function step(dt) {
 }
 function finish(freePlay) {
   const d = DAYS[day - 1];
-  if (!freePlay) { save.done = day; save.last = key(new Date()); save.paper = tomorrow || QUIET_PAPER; if (save.lit !== nightKey()) save.lit = ''; keep(); }
+  if (!freePlay) { save.done = day; save.last = key(new Date()); (save.past ||= {})[day] = { h: save.paper.h, b: save.paper.b }; save.paper = tomorrow || QUIET_PAPER; if (save.lit !== nightKey()) save.lit = ''; keep(); }
   $('eback').textContent = 'The next bundle comes tomorrow morning.'; $('again').hidden = false; $('close').textContent = 'Sit with a tea';
   $('eline').textContent = freePlay ? 'Nicely ridden.' : d?.end || 'Every house has its paper.'; $('egrow').textContent = freePlay ? '' : d?.grow || '';
   { const w = WORDS[wordNo()]; $('eword').hidden = !!freePlay; $('eword').textContent = `Today's word: "${w.w}" means ${w.en} (${w.bn})`; }
