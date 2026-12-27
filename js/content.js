@@ -219,7 +219,59 @@ export const DAYS = [
     { s: 4, by: 'Nirupama, from the window', t: 'Good morning, paperwala. I\'m a little shy. It\'s been so long since I spoke to anyone here.', o: [
       { l: 'Good morning, Nirupama-di', act: 'bell', r: 'Will you come at the same time tomorrow? I\'ve paid for a year. I\'d like to read every page.', h: 'PAINTER GREETS PAPERWALA FROM HER WINDOW', b: 'Nirupama greeted the paperwala at ten past six. Her door is shut, but nobody calls it the locked house now.' },
       { l: 'You are on the front page', r: 'Am I really? Please fold it just once. I\'d like to keep that page.', h: 'PAINTER GREETS PAPERWALA ON HIS 30TH ROUND', b: 'On his thirtieth morning the paperwala heard Nirupama say good morning from her window.' }] }],
-    end: 'At ten past six, Nirupama said good morning.', grow: '' },
+    end: 'At ten past six, Nirupama said good morning.', grow: 'Nirupama painted the whole lane. Only three people in the painting have shadows.' },
+  /* ---------- week five: the forty-second letter ---------- */
+  { talk: [
+    { s: 2, t: 'Gopal found another letter! It was stuck in the lining of his big bag. That\'s forty-two now.', o: [
+      { l: 'Who is it for?', r: 'It says "To the paperwala". But this letter is eleven years old. You weren\'t here then!', h: 'FORTY-SECOND LETTER FOUND IN POSTMAN\'S BAG', b: 'The letter is eleven years old. It\'s for the paperwala who used to deliver papers in this lane.' },
+      { l: 'Is there a bird on it?', r: 'Yes, the same blue bird. So Nirupama wrote to the old paperwala too. Where is he now?', h: 'OLD LETTER HAS THE SAME BLUE BIRD', b: 'Nirupama wrote to the old paperwala too. No one at the tea stall knows where he went.' }] },
+    { s: 3, t: 'Someone else brought our papers before you, dear. I still remember the sound of his bell. I can\'t remember his face.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'Forty-two? Oh yes, I remember now. Please don\'t open that letter yet. It\'s his.' }],
+    end: 'Who was the paperwala before you?', grow: '' },
+  { talk: [
+    { s: 0, t: 'I remember every child I ever taught. Why can\'t I remember the old paperwala\'s name?', o: [
+      { l: 'What did he look like?', r: 'I think he was tall. Haru says he was short. Dr. Sen remembers a beard. Isn\'t that strange?', h: 'WAS THE OLD PAPERWALA TALL OR SHORT?', b: 'One neighbour says he was tall. Another says he was short. All of them remember his bicycle bell.' },
+      { l: 'When did he stop coming?', r: 'One morning he didn\'t come. We waited for his bell. I suppose we stopped waiting after a while.', h: 'WHEN DID THE OLD PAPERWALA STOP COMING?', b: 'The teacher remembers waiting for the bell one morning. Nobody wrote down the date.' }] },
+    { s: 2, t: 'He never took sugar in his tea. I remember his cup, but I can\'t remember him. Come, have your tea.', o: tea('He used to sit right here on the bench. Sit down. He won\'t mind.', 'He never stayed long either.') },
+    { s: 4, by: 'Nirupama, from the window', t: 'I painted him every morning, just as I paint you now. I\'ll look through my boxes for the painting tonight.' }],
+    end: 'Everyone remembers his bell. Nobody remembers his name.', grow: '' },
+  { talk: [
+    { s: 1, t: 'I checked my father\'s old book of visits. Eleven years ago he wrote, "Paperwala. High fever. Must rest."', o: [
+      { l: 'What day was that?', r: 'It was a Saturday, the day before Nirupama\'s exhibition.', h: 'OLD PAPERWALA FELL ILL BEFORE THE EXHIBITION', b: 'Dr. Sen\'s father saw the paperwala on a Saturday, eleven years ago. The exhibition was the next day.' },
+      { l: 'Did he rest?', r: 'I don\'t think so. My father wrote one more line. "He says the papers can\'t wait."', h: '"THE PAPERS CAN\'T WAIT"', b: 'Dr. Sen\'s father wrote that the paperwala wanted to keep working even with a high fever.' }] },
+    { s: 3, t: 'I still leave a packet of muri on the gate every morning. I never knew why. Now I think it was for him.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'I found the painting! There\'s his bicycle, and there\'s his bell. But look, I never painted his face.' }],
+    end: 'Nirupama painted his bicycle and his bell. She still has to paint his face.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Nirupama says you can read the letter now. Will you read it aloud for us?', o: [
+      { l: 'Read the letter', act: 'read', r: '"Dear paperwala, the post is slow. Could you please deliver my invitations with the papers on Sunday?"', h: 'NIRUPAMA ASKED PAPERWALA TO DELIVER INVITATIONS', b: 'Nirupama asked the paperwala to take her invitations to every house. Her letter never reached him.' },
+      { l: 'Read it softly', act: 'read', r: '"Dear paperwala, you know every door in this lane. Please bring everyone to my house on Sunday." He never got it, son.', h: '"YOU KNOW EVERY DOOR IN THIS LANE"', b: 'Eleven years ago, Nirupama wrote to the paperwala for help. Her letter got lost with all the others.' }] },
+    { s: 2, t: 'So he never knew she\'d asked him! We must tell him. Let\'s have tea first and think what to do.', o: tea('He was lying there ill and knew nothing about the letter. Here, have your tea while it\'s hot.', 'All right. You can think about it as you ride.') },
+    { s: 4, by: 'Nirupama, from the window', t: 'For eleven years I thought he\'d said no. Now I want to finish painting his face.' }],
+    end: 'He never got the letter. Now somebody has to find him.', grow: '' },
+  { talk: [
+    { s: 3, t: 'Look what Mishti pulled out of the reeds by the pond, dear! It\'s an old bicycle bell.', o: [
+      { l: 'Ring the old bell', act: 'bell', r: 'Oh, that\'s his bell! I still hear that sound in my head every morning.', h: 'GOAT FINDS OLD BICYCLE BELL BY THE POND', b: 'Mishti pulled a bicycle bell out of the reeds. It still rings. Everyone in the lane recognised the sound.' },
+      { l: 'Wipe off the mud', r: 'Look at the letters under the mud! S, U, B... I\'ll need my glasses to read the rest.', h: 'LETTERS FOUND ON OLD BICYCLE BELL', b: 'Mashima\'s goat found a bell by the pond. Someone had scratched a name on it long ago.' }] },
+    { s: 1, t: 'I was on my balcony when I heard a bell today. It was exactly ten past six, before you came here. Was that you?' },
+    { s: 4, by: 'Nirupama, from the window', t: 'I heard it too. I ran to get my brush, but when I looked, the lane was empty.' }],
+    end: 'Someone scratched a name on the old bell.', grow: 'Kalu has moved aside. There\'s something else in the reeds.' },
+  { talk: [
+    { s: 0, t: 'Subal! It says Subal on the bell. He never went to school. That\'s why I couldn\'t remember him.', o: [
+      { l: 'Write to Subal', r: 'A man named Subal lives with his daughter in a village Gopal knows. Gopal will take the letter there today.', h: 'THE OLD PAPERWALA\'S NAME WAS SUBAL', b: 'The name Subal was scratched on the bell. Gopal has taken a letter to a village where a man by that name lives.' },
+      { l: 'Send him his bell', r: 'Yes, let\'s send the lost letter with the bell. Gopal will go today.', h: 'BELL AND LETTER SENT TO SUBAL', b: 'Gopal left on the morning bus with an old bell and an old letter. He hopes to find the right Subal.' }] },
+    { s: 2, t: 'The boys pulled his bicycle out of the reeds! I\'ve put it by the post box. Would you like some tea?', o: tea('Subal liked his tea without sugar. I should\'ve asked his name the first day. What\'s your name?', 'Have a look at the bicycle on your way.') },
+    { s: 4, by: 'Nirupama, from the window', t: 'I keep saying "Subal" as I paint. I\'ve finished his eyes. I think he was smiling.' }],
+    end: 'Gopal has gone to find Subal.', grow: 'An old bicycle is standing by the post box.' },
+  { talk: [
+    { s: 2, t: 'Gopal\'s back! He found Subal! He\'s very old now. He held the bell and cried. He sent you a postcard.', o: [
+      { l: 'Read the postcard', act: 'read', r: '"To the new paperwala. Fold the teacher\'s paper once. Ring your bell at ten past six. They like that."', h: 'SUBAL SENDS A POSTCARD TO THE LANE', b: 'Subal is well and lives with his daughter. He told the new paperwala how to fold the teacher\'s paper.' },
+      { l: 'Ask how he is', r: 'He\'s well. He laughed when he heard about the tea. He said, "No sugar for me. Tell Haru."', h: 'OLD PAPERWALA FOUND AFTER ELEVEN YEARS', b: 'Gopal found Subal at his daughter\'s house. Subal remembers every door in the lane and how each person likes the paper.' }] },
+    { s: 0, t: 'Gopal met Subal, son! Even after all this time, Subal knew I like my paper folded once. Ask Haru, he has the whole story.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'I\'ve finished painting his face. Look, he has your smile. Did you turn the postcard over?', o: [
+      { l: 'Turn it over', r: 'His writing on the back is shaky. "It was a lovely lane. Does anyone still live there?"' },
+      { l: 'Read it at home', r: 'That evening, you read the back. "It was a lovely lane. Does anyone still live there?"' }] }],
+    end: 'Subal wrote, "Does anyone still live there?" Why would he ask that?', grow: '' },
 ];
 
 // Used after the written story runs out, so a morning is never empty.
@@ -277,6 +329,10 @@ export const BENCH_TALK = [
   { w: 0, t: 'I\'m lending my chair for the show. I\'ll fix the fourth leg before I bring it.' },
   { w: 2, t: 'Nirupama painted me holding a book. I want to spend more time reading.' },
   { w: 0, t: 'Haru took tea up to her window himself. Two spoons of sugar! He came back grinning.' },
+  { w: 1, t: 'I emptied my bag to clean it. That\'s when I found the letter for the paperwala. I felt awful.' },
+  { w: 0, t: 'I remember the old paperwala. He always rang twice at our door. Or was that the milkman?' },
+  { w: 2, t: 'I was just a baby when he came here. How do I know the sound of his bell?' },
+  { w: 1, t: 'Subal asked about each of you by name. When I said you were all well, he went very quiet.' },
 ];
 
 /* ---------- one small choice at every door ---------- */
@@ -316,7 +372,8 @@ export const NIGHT = [
 export const NIGHT_LOCK = ['You don\'t need to light a lamp here. There\'s already a light upstairs.', 'By the light upstairs, you see someone reading this morning\'s paper.', 'You hear a sleepy bleat near the step. Someone upstairs whispers, "Shh."', 'In the lamplight you see someone fold a blanket neatly three times.', 'There\'s one pithe left on the plate by the window.', 'You see someone dip a brush in water. It taps against the glass.', 'She\'s painting by lamplight. You recognise the lamp you lit in her painting.',
   'She folds a sheet of newspaper into another bird.', 'The window is open just a little. You can smell fresh paint.', 'She looks at a tulsi leaf in a glass beside her lamp.', 'She sits up straight by the lamp, just like a pupil in class.', 'You hear a spoon stirring tea. Does she still take two spoons of sugar?', 'She\'s put a chair by the window for the morning.', 'You watch Nirupama slowly sign her name in the corner of a painting.',
   'You see two shadows by the lamp. One has a tail like Putu\'s.', 'Nirupama walks slowly past a row of paintings turned towards the wall.', 'Nirupama hums the same line of a song over and over.', 'Her lamp is on. She still doesn\'t know her letters got lost.', 'You ride past quietly, thinking about how to tell her about the letters tomorrow.', 'Her lamp is on, but tonight her brush lies still.', 'Nirupama sits by the lamp with the old letter in her lap.',
-  'Nirupama carries a lamp from room to room, looking around.', 'You hear three taps on a glass. She\'s painting again.', 'She holds the notice up to the lamp and reads it twice.', 'You see her kneeling among the boxes in the lamplight.', 'In the evening light she looks out at the empty rope.', 'Nirupama is still up. Lights are on in every house after the exhibition.', 'You count forty-one little marks on the wall. She touches the last one.', 'Tonight you can see light in both upstairs windows.', 'Nirupama calls from her window, "Good night, paperwala. Watch out for Mishti!"'];
+  'Nirupama carries a lamp from room to room, looking around.', 'You hear three taps on a glass. She\'s painting again.', 'She holds the notice up to the lamp and reads it twice.', 'You see her kneeling among the boxes in the lamplight.', 'In the evening light she looks out at the empty rope.', 'Nirupama is still up. Lights are on in every house after the exhibition.', 'You count forty-one little marks on the wall. She touches the last one.', 'Tonight you can see light in both upstairs windows.', 'Nirupama calls from her window, "Good night, paperwala. Watch out for Mishti!"',
+  'She rings a small bell once and listens. The lane is quiet.', 'Nirupama opens one box after another. She\'s looking for a painting.', 'She\'s found it. She holds the painting of a bicycle up to the lamp.', 'She sits facing the painting, brush in hand. She doesn\'t move.', 'She\'s put the old letter beside the painting.', 'You hear her say a name very softly. "Subal."', 'The finished painting is in the window. The man on the bicycle is smiling.'];
 export const NIGHT_FLOWER = 'You spot your marigold in a glass of water on the upstairs windowsill.';
 export const LAMP_THANKS = { t: 'THANK YOU', b: 'Thank you for lighting our lamps last night. Everyone could see the way home.' };
 
@@ -329,3 +386,17 @@ export const ERRANDS = [
   { v: 0, load: 'gourd', t: 'This is the biggest gourd I\'ve seen all winter. Can you take it to Mashima?', l: 'Take the gourd', no: 'I\'ll keep it for her till tomorrow.', thanks: 'Look how big it is! I can cook enough for the whole lane.' },
   { v: 2, load: 'banana', t: 'Mashima asked for six bananas. I\'ve added one extra. Can you take them to her?', l: 'Take the bananas', no: 'I\'ll have the seventh one for breakfast, then.', thanks: 'Seven bananas! He always adds one extra, even if he won\'t admit it.' },
 ];
+
+// Now and then, a touch gives one of these instead of the usual thought.
+export const ASIDES = {
+  plate: ['You haven\'t eaten yet, have you? I\'ve kept a plate for you. Could you water the tulsi first?', 'I can hear your stomach rumbling, dear. I made extra luchi. Will you water the tulsi while I get some?'],
+  stall: 'Haru-da has gone home. A cup on the bench is still warm.',
+  'Gopal the postman': 'has a letter for a house that isn\'t there any more. He\'ll deliver it anyway.',
+  Mastermoshai: 'is reading out the names of the children in his old class. He pauses after each name.',
+  'Dr. Sen': 'has stepped out onto the balcony. Someone must be on the way.',
+  'Haru-da': 'poured his tea an hour ago. It\'s still steaming.',
+  'Bishu-kaka': 'is saying hello to someone. That half of the bench is empty.',
+  'Bula-pishi': 'came to ask for salt again. She can\'t remember when she last cooked.',
+  'Haripada-babu': 'has been coming to the bajar every day for years. He still hasn\'t bought anything.',
+  Putu: 'was inside the locked shop a minute ago. Now she\'s outside.',
+};

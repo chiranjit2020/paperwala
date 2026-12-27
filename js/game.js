@@ -2,7 +2,7 @@ import { W, H, G, AT, POND, STALLS, BAJAR, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPR
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
 import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS } from './content.js';
 import { buildPets, pets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
-import { buildTown, stepTown, drawTown, drawTraffic, townAt, napAt, vendorGreets, drawLoad, rickAt, drawNirupama, touched, strangerAt } from './town.js';
+import { buildTown, stepTown, drawTown, drawTraffic, townAt, napAt, vendorGreets, drawLoad, rickAt, soon, drawNirupama, touched, strangerAt } from './town.js';
 import { buildCinema, stepScene, drawScene, drawFar, drawRails, drawTrain, drawTrainLight, night, drawPosts, drawShutter, sceneLights, hushEyes, actorAt, playing, setStage, SCENES, THOUGHTS, DREAMS, LIGHTS, bench, porch } from './cinema.js';
 import { makePuzzle, mount } from './puzzle.js';
 import { mount as mountTorn, gridFor } from './torn.js';
@@ -13,7 +13,8 @@ import { edge, paper } from './edges.js';
 import { MOMENTS, WEATHERS, moment, palette, wear, over, blend, hex, heat, chill } from './mood.js';
 import { today } from './news.js';
 import * as counter from './count.js';
-import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, howl, rainSound, ambient } from './sound.js';
+import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, howl, rainSound, ambient, bed, hum } from './sound.js';
+import { stepHabits, newDay, casts, wick, other, warm, plate as keptPlate, drawCup, shine } from './habits.js';
 
 const $ = id => document.getElementById(id), cv = $('scene'), main = cv.getContext('2d', { alpha: false }), back = document.createElement('canvas'); let ctx = main;
 // Quality: the game times its own frames and paints fewer pixels on a phone that cannot keep up. Once a day it tries one step sharper again.
@@ -188,7 +189,7 @@ const basket = { y: 0, to: 0, full: false, gift: false }; let visit = null, seeC
 // lamps: where each hangs. The locked house has none.
 const LAMPS = [[AT.master + 122, G - 84], [AT.doctor + 88, G - 92], [AT.tea - 178, G - 120], [AT.mashi + 39, G - 100]], lit = [0, 0, 0, 0, 0], litTo = [0, 0, 0, 0, 0]; let nightRide = false;
 const nightKey = () => key(new Date(Date.now() - 5 * 36e5)), late = () => env && (env.h > sky.sunset + 0.6 || env.h < 4);
-const lampK = i => nightRide ? lit[i] : late() ? (save.night === nightKey() ? 1 : 0) : 1, asleep = () => late() && (nightRide || !document.body.classList.contains('riding'));
+const lampK = i => nightRide ? Math.max(lit[i], wick(i, clock, target === i)) : late() ? (save.night === nightKey() ? 1 : 0) : 1, asleep = () => late() && (nightRide || !document.body.classList.contains('riding'));
 const errand = { done: false, load: '', job: ERRANDS[0] }; // something from the bajar for Mashima
 let mode = 'idle', target = 0, goatAt = false, goatHop = 0, curtain = 0, gust = 0, lampOn = true, scatter = 0, flash = 0, bolt = null, talkEnd = 0, clock = 0;
 const Z = rng(5), birds = Array.from({ length: 5 }, (_, i) => ({ x: Z() * 900, y: 170 + Z() * 90, p: i * 1.3 })), drops = Array.from({ length: 110 }, () => [Z(), Z(), Z()]);
@@ -320,6 +321,7 @@ function frame() {
     if (air.wet > 0.05 && S.water) { // wet earth, and puddles that hold the sky
       c.fillStyle = `rgba(52,40,66,${0.17 * air.wet})`; c.fillRect(cam, G + 76, vw, 64);
       for (let i = 0; i < 30; i++) { const x = 90 + i * 163 + (i * 71) % 90, y = G + (i % 2 ? 84 : 128) + (i * 37) % 9, rx = 24 + (i * 29) % 30; if (x < cam - 60 || x > cam + vw + 60) continue; c.globalAlpha = air.wet; c.fillStyle = S.water; c.beginPath(); c.ellipse(x, y, rx, rx * 0.17, 0, 0, 7); c.fill(); c.globalAlpha = 1;
+        if (qual < 2) shine(c, x, y, rx, air.wet, pets);
         if (Math.abs(x - me.x) < rx + 74) {
           c.save(); c.clip(); c.globalAlpha = air.wet * 0.62;
           const dx = qual > 1 || calm ? 0 : Math.sin(t * 2 + i) * 1.4;
@@ -330,10 +332,10 @@ function frame() {
     for (const [x, d, n] of VERGE) { const y = G + 152 + d * 46, q = mid + (x - mid) * (1 + (y - G - 142) * 0.0055), z = 0.8 + d * 0.5; if (q > cam - 40 && q < cam + vw + 40) c.drawImage(S.tuft[n].c, q - 20 * z, y - 26 * z, 40 * z, 30 * z); }
     if (env.sun !== null) { const p = clamp(env.sun), low = 1 - Math.sin(p * Math.PI), a = 0.3 * clear * (1 - air.rain), sunX = sx + cam;
       if (a > 0.03) for (const o of HOUSES) if (o.x > cam - 420 && o.x < cam + vw + 420) castShadow(c, o.x, G + 5, o.x === AT.tea ? 100 : 118, 34 + low * 52, a, clamp((o.x - sunX) / 420, -1.1, 1.1));
-      if (a > 0.03) { folk.forEach((f, i) => { if (f.k > 0.5 && i !== 1) castShadow(c, HOUSES[i].x + 90, G + 21, 15, 20 + low * 34, a * 0.9, clamp((HOUSES[i].x + 90 - sunX) / 300, -1.1, 1.1)); }); if (visit) castShadow(c, visit.x, G + visit.y, 14, 20 + low * 34, a * 0.9, clamp((visit.x - sunX) / 300, -1.1, 1.1));
+      if (a > 0.03) { folk.forEach((f, i) => { if (f.k > 0.5 && i !== 1 && casts(i)) castShadow(c, HOUSES[i].x + 90, G + 21, 15, 20 + low * 34, a * 0.9, clamp((HOUSES[i].x + 90 - sunX) / 300, -1.1, 1.1)); }); if (visit) castShadow(c, visit.x, G + visit.y, 14, 20 + low * 34, a * 0.9, clamp((visit.x - sunX) / 300, -1.1, 1.1));
         const k = clamp((me.x - sunX) / 260, -1.1, 1.1); c.save(); c.translate(me.x, G + 106); c.transform(1, 0, -k * 0.6, -(0.2 + low * 0.24), 0, 0); c.strokeStyle = c.fillStyle = `rgba(62,44,84,${a})`; c.lineWidth = 4; for (const q of [-43, 45]) { c.beginPath(); c.arc(q, -29, 29, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-43, -29); c.lineTo(-14, -72); c.lineTo(33, -74); c.lineTo(0, -28); c.closePath(); c.stroke(); if (!tea && !visit) { c.beginPath(); c.moveTo(-14, -66); c.lineTo(2, -4); c.lineTo(12, -4); c.lineTo(13, -70); c.lineTo(20, -112); c.lineTo(24, -140); c.quadraticCurveTo(12, -166, -2, -140); c.lineTo(-6, -112); c.closePath(); c.fill(); } c.restore(); } }
   }
-  if (day >= 2) drawPosts(c, cam, cam + vw); if (asleep()) drawShutter(c);
+  if (day >= 2) drawPosts(c, cam, cam + vw); if (asleep()) drawShutter(c); if (day >= 3 && warm(asleep() && !nightRide)) drawCup(c, t);
   // sarees on the line
   CLOTHS.forEach(([q], i) => { const im = S.cloth[i], n = 9; for (let r = 0; r < n; r++) { const k = r / n, dx = (Math.sin(t * (1.6 + wd * 2) - k * 2.4 + i) * 3 - 5 * wd) * k * (0.5 + wd * 2.4); c.drawImage(im.c, 0, im.c.height * k, im.c.width, im.c.height / n + 1, AT.mashi + q - 4 + dx, G - 237 + im.h * k, im.w, im.h / n + 0.6); } });
   // the curtain upstairs
@@ -465,7 +467,7 @@ function touch(e) {
   { const n = napAt(x, y); if (n) { buzz(6); if (mode === 'idle') aside(n, 'is fast asleep.'); return; } }
   if (mode === 'idle' && asleep()) {
     if (hushEyes((x - cam - vw / 2) * zoom + vw / 2, y, q => farX(q))) { tone(240, 0.3, 0.03, 0, 'sine', 120); return; }
-    const i = HOUSES.findIndex(h => Math.abs(x - h.x) < 120 && y > G - h.roof && y < G); if (i >= 0) { if (i === 4) curtain = 1; tone(392, 1.2, 0.025); tone(523, 1.4, 0.02, 0.25); aside('', DREAMS[i]); return; }
+    const i = HOUSES.findIndex(h => Math.abs(x - h.x) < 120 && y > G - h.roof && y < G); if (i >= 0) { if (i === 4) curtain = 1; tone(392, 1.2, 0.025); tone(523, 1.4, 0.02, 0.25); aside('', i === 2 && day >= 3 && warm(true) ? other('stall') || DREAMS[i] : DREAMS[i]); return; }
     if (y > G - 130 && !near(LAMP, G - 171, 42)) { Object.assign(lure, { x, y: Math.min(y, G + 120), to: 1, t: 5 }); tone(1568, 0.7, 0.012, 0, 'sine', 2093); return; }
   }
   if (!gone() && Math.abs(x - me.x) < 75 && y > G - 110 && y < G + 120) { me.ring = 1; bell(); buzz([12, 60, 12]); scatter = 1; return; }
@@ -526,17 +528,25 @@ let subAt = 0;
 function subtitle(who, text) { clearTimeout(subAt); const e = $('sub'); if (!text) { e.classList.remove('on'); return; } $('subwho').textContent = who ? who + ': ' : ''; $('subsay').textContent = text; e.classList.toggle('told', !who); e.classList.add('on'); }
 function aside(who, text) { if (playing()) return; subtitle(who, text); subAt = setTimeout(() => subtitle(), 2200 + text.length * 45); } // what somebody is thinking
 const voice = who => who === 'fox' ? howl(1) : who === 'putu' ? meow() : bark(who === 'soshi' ? 1.22 : 1);
-const mind = n => { if (mode === 'idle' && THOUGHTS[n]) aside(n, THOUGHTS[n]); };
+const mind = n => { if (mode === 'idle' && THOUGHTS[n]) aside(n, other(n) || THOUGHTS[n]); };
 setStage({
   sub: subtitle,
   card(bn, en) { const e = $('card'); $('cardbn').textContent = bn; $('carden').textContent = en; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); },
   focus(x, cut) { if (view.user) return; if (x === null) { view.on = false; return; } if (!view.on) { view.x = cut ? x : cam + vw / 2; if (cut) view.k = 1; } Object.assign(view, { on: true, tx: x, tz: calm ? 1 : 1.1 }); },
   done() { if (!save.looked) setTimeout(() => { if (!save.looked && idle()) aside('', 'Drag to look around. Pinch to zoom. Tap anyone.'); }, 900); },
 });
-let wasNight = null;
+let wasNight = null, murmurAt = 0;
+function murmur(dt, n, talk) { // the bajar and the tea stall by day, crickets by night
+  if ((murmurAt -= dt) > 0) return; murmurAt = 0.25;
+  const x = cam + vw / 2, by = (a, r) => clamp(1 - Math.max(0, Math.abs(x - a) - vw * 0.2) / r), sheet = document.querySelector('.veil:not([hidden])') ? 0.35 : 1, dry = 1 - air.rain * 0.6, open = !n && env.h > 5.5 && env.h < sky.sunset + 0.8 ? 1 : 0;
+  bed('bajar', open * sheet * dry * (0.05 + 0.23 * by(BAJAR, 850))); bed('chat', sheet * (open * dry * (0.03 + 0.17 * by(AT.tea - 200, 650)) + (talk ? 0.035 : 0)));
+  bed('night', sheet * (1 - air.rain * 0.75) * 0.17 * clamp((env.dark - 0.45) * 3));
+}
 function stepLife(dt) { // what goes on while nobody is delivering anything
   const n = asleep(), free = mode === 'idle', fresh = wasNight === null; if (n && free && tea) { tea = null; teaCam = 0; if (finished()) me.x = LAMP - 74; } if (!n && free && !tea && wasNight && finished()) rest(); wasNight = n;
   if (free) folk.forEach((f, i) => { const o = i < 4 && !n && !(i === 1 && porch[1] === 0 && playing()) && (porch[i] || Math.sin(clock * 0.07 + i * 2.1) > -0.35 && env.h > 5) ? 1 : 0; if (o !== f.to) f.to = o; });
+  newDay(paperDay()); const h = stepHabits(dt, { night: n, free, day, soon: soon(), cam, vw, lure, pets, still: playing() }); if (free && h.porch && !playing()) { if (!folk[1].to) folk[1].greet = 1; folk[1].to = 1; }
+  murmur(dt, n, h.talk);
   stepScene(dt, { L: cam, R: cam + vw, mid: cam + vw / 2, night: n, h: env.h, rain: air.rain, wind: air.wind, idle: idle(), user: view.user, me: me.x, seen: save.films ||= [], mark(id) { save.films = [...save.films.filter(q => q !== id), id]; keep(); } });
   return { linger: free && n && !nightRide, lamp: day >= 2 ? LAMP : AT.tea, fresh };
 }
@@ -547,7 +557,7 @@ function soundIcon() {
 $('sound').onclick = () => { audio.on = save.sound = !save.sound; soundIcon(); keep(); if (save.sound) bell(); rainSound(sky.rain); };
 
 /* ---------- bubbles ---------- */
-let bub = null, bubAt = 0;
+let bub = null, bubAt = 0; const VOICE = [['Rini', 330], ['Nirupama', 262], ['You', 150]];
 function place(only) {
   const h = HOUSES[bub.s], who = bub.s < 4, b = $('bubble'), w = b.offsetWidth, x = (((bub.at ?? h.x + (bub.s === 1 ? 0 : who ? 90 : 0)) - cam - vw / 2) * zoom + vw / 2) * s, left = clamp(x - w * (who ? 0.62 : 0.5), 16, innerWidth - w - 16);
   b.style.left = left + 'px'; b.style.bottom = Math.min(innerHeight - (GY + (G - (bub.up ?? (bub.s === 1 ? 304 : who ? 154 : h.roof + 4)) - GY) * zoom) * s, innerHeight - b.offsetHeight - 70) + 'px';
@@ -558,7 +568,7 @@ function say(t, done) {
   const words = t.t.split(' '), b = $('bubble'); $('who').textContent = t.by ?? HOUSES[t.s].name;
   $('say').replaceChildren(...words.flatMap((w, i) => { const e = document.createElement('span'); e.textContent = w; e.style.animationDelay = i * 60 + 'ms'; return [e, ' ']; }));
   talkEnd = bubAt + words.length * 60 + 250; $('opts').style.animationDelay = Math.min(900, words.length * 40) + 'ms';
-  $('opts').replaceChildren(); b.hidden = false; for (const e of [b, $('opts')]) { e.style.animationName = 'none'; void e.offsetWidth; e.style.animationName = ''; } tone(523, 0.35, 0.035); tone(659, 0.4, 0.03, 0.09);
+  $('opts').replaceChildren(); b.hidden = false; for (const e of [b, $('opts')]) { e.style.animationName = 'none'; void e.offsetWidth; e.style.animationName = ''; } { const k = VOICE.find(([w]) => $('who').textContent.startsWith(w)); if (k) hum(k[1], words.length); else { tone(523, 0.35, 0.035); tone(659, 0.4, 0.03, 0.09); } }
   const close = cb => { b.onclick = null; b.classList.add('out'); setTimeout(() => { b.classList.remove('out'); b.hidden = true; bub = null; cb(); }, 170); };
   const add = (label, fn) => { const k = document.createElement('button'); k.className = 'btn quiet'; k.type = 'button'; k.textContent = label; k.onclick = e => { e.stopPropagation(); if (b.classList.contains('out')) return; tap(); buzz(8); fn(); }; $('opts').append(k); paper(k); };
   if (t.o) { b.onclick = null; for (const o of t.o) add(o.l, () => { if (o.next) return close(o.next); if (o.h) tomorrow = { h: o.h, b: o.b }; close(() => { act(o.act); say({ s: t.s, by: t.by, t: o.r, go: o.act === 'tea' ? 'Take a seat' : undefined }, o.act === 'tea' ? () => sitForTea(done) : done); }); }); }
@@ -770,7 +780,7 @@ function ride() {
   show(null); document.body.classList.add('riding'); bell(); me.ring = 1;
   const d = DAYS[day - 1]; script = d ? d.talk : [0, 2].map(k => QUIET[(day + k) % QUIET.length]).sort((a, b) => a.s - b.s);
   if (!script.some(t => t.s === 2)) script = [...script, TEA_OFFERS[day % TEA_OFFERS.length]];
-  for (const i of [0, 1, 3, 4]) if (!script.some(t => t.s === i)) script = [...script, { s: i, t: turn(DOOR[i]), ...(i === 4 ? { by: '' } : {}) }]; // everyone has something to say
+  for (const i of [0, 1, 3, 4]) if (!script.some(t => t.s === i)) script = [...script, { s: i, t: (i === 3 && keptPlate(day)) || turn(DOOR[i]), ...(i === 4 ? { by: '' } : {}) }]; // everyone has something to say
   Object.assign(errand, { done: false, load: '', job: DAYS[day - 1]?.job || ERRANDS[(day - 1) % ERRANDS.length] });
   nightRide = flower = false; visit = null; seeCam = 0; Object.assign(basket, { y: 0, to: 0, full: false, gift: false });
   tea = null; teaCam = haruGo = 0; goatWalk = false; plate = '';

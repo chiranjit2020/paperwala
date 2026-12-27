@@ -192,6 +192,7 @@ export function townAt(x, y, night) {
 export function drawNirupama(c, x, y, t, talk) {
   if (!P) return; const f = P.nirupama, n = Math.sin(t * 0.9) * 0.04 + (talk ? Math.sin(t * 9) * 0.03 : 0); c.save(); c.beginPath(); c.rect(x - 45, y - 90, 90, 90); c.clip(); c.translate(x, y); c.scale(-0.8, 0.8); put(c, f.torso, 0, 22); put(c, f.hd, 1, -20, n, HEAD, HEAD); face(c, 1, -20, n, { blink: (t + 2) % 4.4 < 0.13, brow: f.brow, lash: true, mouth: talk ? Math.abs(Math.sin(t * 11)) : 0 }); c.restore();
 }
+export const soon = () => Math.min(rick.on ? 99 : rick.next, passers.length ? 99 : nextTrip); // seconds until somebody turns into the lane
 export const rickAt = () => rick.on ? rick.x + rick.dir * 90 : null;
 export const vendorGreets = i => { vendors[i].hi = 1; };
 // what he carries on the back for somebody

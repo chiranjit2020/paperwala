@@ -31,6 +31,13 @@ export const WORDS = [
   { w: 'meticulous', p: 'adjective', en: 'careful about every detail', bn: 'খুঁটিনাটি বিষয়ে যত্নশীল', no: ['careless and quick', 'full of ideas'], note: 'Dr. Sen was [meticulous] and checked every name and number on his list twice.' },
   { w: 'feasible', p: 'adjective', en: 'possible to do', bn: 'সম্ভবপর', no: ['good to eat', 'against the rules'], note: 'With enough rope and six helpers, hanging all the paintings in one day was [feasible].' },
   { w: 'perseverance', p: 'noun', en: 'continuing in spite of difficulty', bn: 'অধ্যবসায়', no: ['a sudden change of plan', 'a sweet smell'], note: 'It took [perseverance] to finish thirty rounds even on days when rain made cycling hard.' },
+  { w: 'recollect', p: 'verb', en: 'to remember something', bn: 'স্মরণ করা', no: ['to gather flowers', 'to pay again'], note: 'Haru-da could [recollect] the cup, but not the face of the man who drank from it.' },
+  { w: 'predecessor', p: 'noun', en: 'the person who did the job before', bn: 'পূর্বসূরি', no: ['a person who sells cloth', 'the youngest in a family'], note: 'My [predecessor] rode this same lane every morning, long before I came.' },
+  { w: 'conscientious', p: 'adjective', en: 'careful to do your duty well', bn: 'কর্তব্যপরায়ণ', no: ['often forgetful', 'afraid of work'], note: 'He was so [conscientious] that he went to work even when he had a fever.' },
+  { w: 'sincere', p: 'adjective', en: 'honest, meaning what you say', bn: 'আন্তরিক', no: ['pretending to care', 'hard to please'], note: 'Her letter was short but [sincere], and everyone who heard it believed her.' },
+  { w: 'recognise', p: 'verb', en: 'to know something you have met before', bn: 'চিনতে পারা', no: ['to break into pieces', 'to forget completely'], note: 'I could [recognise] his bell from the far end of the lane.' },
+  { w: 'authentic', p: 'adjective', en: 'real, not a copy', bn: 'খাঁটি', no: ['badly made', 'easy to copy'], note: 'The name scratched under the mud proved that the old bell was [authentic].' },
+  { w: 'enigma', p: 'noun', en: 'something hard to explain, a mystery', bn: 'রহস্য', no: ['a simple answer', 'a kind of medicine'], note: 'The last line on the postcard is still an [enigma] to me.' },
 ];
 export const WRONG = ['Not quite. Here is the meaning.', 'Good try. Let us check the meaning.', 'That means something else. Here is the right meaning.', 'Not this time. Say the word with me.'];
 export const RIGHT = ['Correct. Well done!', 'Yes! That is the right answer.', 'Quite right. You know this word well.', 'Exactly right. Full marks!'];

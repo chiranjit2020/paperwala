@@ -5,7 +5,9 @@ const allowed = () => navigator.userActivation?.hasBeenActive ?? true; // before
 function ready() { if (!ac) { ac = new AudioContext(); load(); } if (ac.state === 'suspended') ac.resume(); return ac; }
 // Every clip is fetched once, after the first tap. Until it is here, or if it never comes, the old synthesised voice is used.
 const CLIPS = { cat: 3, dog: 2, owl: 2, fox: 2, cricket: 2, cow: 1, goat: 3 }, clips = {};
+const BEDS = { bajar: 15, chat: 13, night: 20 }, beds = {}; // long recordings that go round and round, and how many seconds each round lasts
 function load() {
+  for (const k in BEDS) fetch(`sounds/${k}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { clips[k] = b; }).catch(() => {});
   for (const [k, n] of Object.entries(CLIPS)) for (let i = 1; i <= n; i++) fetch(`sounds/${k}-${i}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { clips[`${k}-${i}`] = b; }).catch(() => {});
 }
 function clip(name, vol, rate = 1) { // true if it could be played
@@ -15,6 +17,18 @@ function clip(name, vol, rate = 1) { // true if it could be played
     const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g).connect(ac.destination);
     live.add(s); s.onended = () => live.delete(s); s.start(); return true;
   } catch { return false; }
+}
+// The murmur of the bajar, people chatting, crickets after dark. v: how loud it should be now.
+export function bed(name, v) {
+  if (!ac) return; if (!on) v = 0; let b = beds[name];
+  if (!b) { if (v < 0.003 || !clips[name]) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = clips[name]; s.loop = true; s.loopStart = 0.2; s.loopEnd = 0.2 + BEDS[name]; g.gain.value = 0; s.connect(g).connect(ac.destination); s.start(0, 0.2 + Math.random() * (BEDS[name] - 1)); b = beds[name] = { g, v: 0 }; }
+  if (Math.abs(b.v - v) > 0.002 || (!v && b.v)) { b.v = v; b.g.gain.setTargetAtTime(v, ac.currentTime, v ? 0.9 : 0.25); }
+}
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : on && ac.resume(); }); // silent while the page is out of sight
+// a soft, wordless voice. k: pitch
+export function hum(k, words) {
+  const n = Math.min(13, Math.max(3, Math.round(words * 1.3))); let d = 0.05;
+  for (let i = 0; i < n; i++) { const f = k * (1 + Math.sin(i * 1.7) * 0.09 + (Math.random() - 0.5) * 0.08 - i / n * 0.1), l = 0.09 + Math.random() * 0.07; tone(f, l + 0.05, 0.034, d, 'triangle', f * (i % 3 ? 0.95 : 1.07)); tone(f * 3.1, l, 0.006, d, 'sine', f * 2.7); d += l + 0.03 + (i % 5 === 4 ? 0.13 : 0); }
 }
 const any = n => 1 + Math.floor(Math.random() * n), near = (k, w = 0.06) => k + (Math.random() - 0.5) * w; // no two calls are quite the same
 export function tone(f, len = 0.5, vol = 0.07, delay = 0, type = 'sine', to = f) {
