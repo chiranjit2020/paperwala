@@ -3,7 +3,7 @@ export const PAPER = '#f6efe0', INK = '#4a3b32';
 export const H = 800, G = 600; // world height, ground line
 // Where each house stands. The gaps are about 800 wide on purpose: a new house fits in the middle of any of them.
 export const AT = { master: 460, doctor: 1260, tea: 2060, mashi: 2880, lock: 3700 };
-export const W = AT.lock + 440, POND = 2475, PUMP = 1590, LAMP = AT.tea - 199, GOAT = AT.mashi + 136;
+export const W = AT.lock + 440, POND = 2475, PUMP = 1530, LAMP = AT.tea + 262, GOAT = AT.mashi + 136;
 
 const M = new Date().getMonth();
 export const SEASON = M > 9 || M < 2 ? 'winter' : M < 5 ? 'summer' : M < 8 ? 'monsoon' : 'autumn';
@@ -211,7 +211,12 @@ function tea(c, x, g) {
   wash(c, [[x + 62, g], [x + 60, g - 48], [x + 96, g - 48], [x + 98, g]], '#a9674a');
   wash(c, ell(x + 78, g - 60, 20, 14), '#6f7478'); ink(c, curve([x + 60, g - 64], [x + 78, g - 92], [x + 96, g - 64]), 2.4, 0.7); ink(c, [[x + 96, g - 60], [x + 110, g - 70]], 4, 0.7, '#6f7478');
   for (let i = 0; i < 4; i++) wash(c, [[x - 66 + i * 16, g - 82], [x - 56 + i * 16, g - 82], [x - 58 + i * 16, g - 70], [x - 64 + i * 16, g - 70]], '#c0714c', { depth: 1, blooms: 1 });
-  wash(c, rect(x - 212, g - 34, 92, 8), '#a98359', { depth: 2 }); for (const q of [-204, -132]) wash(c, rect(x + q, g - 27, 6, 29), '#8d6b48', { depth: 1, blooms: 1 });
+  // tarpaulin awning and the long bench where the regulars sit
+  for (const q of [-330, -226]) wash(c, rect(x + q, g - 136, 7, 146), '#a98a56', { depth: 1, blooms: 2 });
+  wash(c, [[x - 344, g - 118], [x - 336, g - 136], [x - 124, g - 158], [x - 126, g - 132], ...[-162, -198, -234, -270, -306].flatMap((q, i) => [[x + q + 18, g - 129 + i * 2.4], [x + q, g - 124 + i * 2.4]])], '#4f8a94', { blooms: 5 });
+  for (let i = 0; i < 6; i++) ink(c, [[x - 318 + i * 36, g - 137 + -i * 3.6], [x - 324 + i * 36, g - 121 - i * 2]], 5, 0.28, '#f3ead6');
+  c.save(); c.globalAlpha = 0.2; c.fillStyle = '#4a4a58'; trace(c, ell(x - 226, g + 12, 108, 6)); c.fill(); c.restore();
+  wash(c, rect(x - 326, g - 26, 200, 9), '#a98359', { depth: 2 }); for (const q of [-316, -228, -142]) wash(c, rect(x + q, g - 18, 7, 29), '#8d6b48', { depth: 1, blooms: 1 });
   wash(c, rect(x - 62, g - 156, 86, 20), '#f3e6c4', { depth: 1, blooms: 1 });
   c.fillStyle = '#8c3a30'; c.font = 'bold 13px Georgia,serif'; c.textAlign = 'center'; c.fillText("HARU'S TEA", x - 19, g - 141);
 }
@@ -299,7 +304,7 @@ export function paintLane(c, day) {
   reseed(99);
   // field and ground
   wash(c, [...Array.from({ length: 9 }, (_, i) => [-30 + (i * (W + 60)) / 8, G - 29 + (i % 2 ? -5 : 4)]), [W + 30, H + 30], [-30, H + 30]], SEASON === 'monsoon' ? '#7fae5c' : '#9db25a', { blooms: 80, a: 0.86 });
-  haystack(c, 224, G + 4); haystack(c, 1690, G + 4, 1.05); haystack(c, 1772, G + 10, 0.72);
+  haystack(c, 224, G + 4); haystack(c, 1630, G + 4, 1.0); haystack(c, 1694, G + 10, 0.66);
   fence(c, 800, 1000, G + 22); milestone(c, 912, G + 34); pump(c, PUMP, G + 18); scarecrow(c, 3292, G + 8); fence(c, 3170, 3250, G + 24); fence(c, 3336, 3420, G + 24);
   // pond
   wash(c, ell(POND, G + 14, 118, 18, 22), '#7fa9ae', { blooms: 6 });

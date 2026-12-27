@@ -37,8 +37,8 @@ const KINDS = {
   // Speech bubble: one smooth scissor cut, with the tail part of the same piece.
   bubble(w, h, R, el) {
     const a = noise(R, 2 * (w + h), 60), t = parseFloat(el.style.getPropertyValue('--tail')) || w / 2;
-    const f = (side, s, x) => { const k = side === 'b' ? Math.max(0, 1 - Math.abs(x - t) / 12) : 0; return a(s) * 0.8 + k * 15; };
-    return { r: 15, step: 2, face: f, paint: '#f8f2e4', hi: '#fffdf6', lo: '#f0e4ca' };
+    const f = (side, s, x) => { const k = side === 'b' ? Math.max(0, 1 - Math.abs(x - t) / 9) : 0; return a(s) * 0.7 + k * 11; };
+    return { r: 12, step: 2, face: f, paint: '#f8f2e4', hi: '#fffdf6', lo: '#f0e4ca' };
   },
   btn(w, h, R) { const a = noise(R, 2 * (w + h), 44); return { r: 8, step: 3, face: (q, s) => a(s) * 1, paint: '#a93f2b', hi: '#bd4e34', lo: '#94331f', flat: true }; },
   quiet(w, h, R) { const a = noise(R, 2 * (w + h), 44); return { r: 8, step: 3, face: (q, s) => a(s) * 1, paint: '#f0dfc4', hi: '#f5e8d1', lo: '#e8d2b0', line: '#a88467', flat: true }; },

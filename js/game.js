@@ -1,12 +1,12 @@
 import { W, H, G, AT, POND, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, wash, ell, paintSky, paintFar, paintLane, goat } from './paint.js';
-import { buildPeople, rider, neighbour } from './people.js';
-import { DAYS, QUIET, QUIET_PAPER, FIRST_PAPER, CLASSIFIEDS } from './content.js';
+import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
+import { DAYS, QUIET, QUIET_PAPER, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK } from './content.js';
 import { makePuzzle, mount } from './puzzle.js';
 import { requestHint } from './earn.js';
 import { sky, hour, refresh, useMyPlace } from './weather.js';
 import { edge, paper } from './edges.js';
 import { today } from './news.js';
-import { audio, tone, bell, thud, bleat, plop, rustle, tap, rainSound, ambient } from './sound.js';
+import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, rainSound, ambient } from './sound.js';
 
 const $ = id => document.getElementById(id), cv = $('scene'), ctx = cv.getContext('2d', { alpha: false });
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, DPR = () => Math.min(devicePixelRatio || 1, 2);
@@ -20,7 +20,7 @@ try { save = { ...save, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const keep = () => { if (!test) try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
 // ?day=4 previews any day without touching the save
 const test = Math.max(0, parseInt(new URLSearchParams(location.search).get('day')) || 0);
-if (test) { const o = DAYS[test - 2]?.talk.find(t => t.o)?.o[0]; save = { ...save, done: test - 1, last: '', paper: test === 1 ? FIRST_PAPER : o || QUIET_PAPER }; }
+if (test) { const o = DAYS[test - 2]?.talk.flatMap(t => t.o || []).find(o => o.h); save = { ...save, done: test - 1, last: '', paper: test === 1 ? FIRST_PAPER : o || QUIET_PAPER }; }
 audio.on = save.sound;
 const opened = key(new Date()), finished = () => save.last === key(new Date());
 let day = save.done + (finished() ? 0 : 1);
@@ -70,8 +70,9 @@ function light() {
 }
 
 /* ---------- live state ---------- */
-const me = { x: 130, v: 0, roll: 0, pedal: 0.6, papers: 5, stop: 1, toss: 0, ring: 0, wave: 0, look: 0, umb: 0 };
+const me = { x: 130, v: 0, roll: 0, pedal: 0.6, papers: 5, stop: 1, toss: 0, ring: 0, wave: 0, look: 0, umb: 0, read: 0 };
 const folk = HOUSES.map(() => ({ k: 0, to: 0, greet: 0 })), throws = [], bits = [], rings = [];
+let tea = null, teaCam = 0, haruGo = 0, goatWalk = false, plate = ''; const benchGreet = [0, 0, 0];
 let mode = 'idle', target = 0, goatAt = false, goatHop = 0, curtain = 0, gust = 0, lampOn = true, scatter = 0, flash = 0, talkEnd = 0, clock = 0;
 const Z = rng(5), birds = Array.from({ length: 5 }, (_, i) => ({ x: Z() * 900, y: 170 + Z() * 90, p: i * 1.3 })), drops = Array.from({ length: 110 }, () => [Z(), Z(), Z()]);
 const stars = Array.from({ length: 46 }, () => [Z(), Z() * 380, 0.7 + Z() * 1.3, Z() * 6]), flies = Array.from({ length: 26 }, () => [Z() * W, G - 90 + Z() * 150, Z() * 6]);
@@ -118,11 +119,16 @@ function frame() {
   for (let i = 0; i < 6; i++) { const a = (t * 0.14 + i / 6) % 1; c.fillStyle = `rgba(250,245,236,${0.4 * (1 - a) * Math.min(1, a * 6)})`; c.beginPath(); c.arc(AT.tea + 78 - wd * a * 60 + Math.sin(a * 6 + i) * 9 * a, G - 78 - a * 130, 5 + a * 19, 0, 7); c.fill(); }
   for (const r of rings) { c.strokeStyle = `rgba(250,250,244,${0.8 * (1 - r.a)})`; c.lineWidth = 1.6; c.beginPath(); c.ellipse(r.x, r.y, 6 + r.a * 50, 2 + r.a * 10, 0, 0, 7); c.stroke(); }
   if (goatAt) { const b = 1 + Math.sin(t * 1.7) * 0.02; c.drawImage(S.goatZ.c, AT.lock + 20, G + 28 - 84 * b, 120, 84 * b); c.fillStyle = 'rgba(74,59,50,.7)'; c.font = '15px Vesper,serif'; const z = (t * 0.4) % 1; c.globalAlpha = 1 - z; c.fillText('z', AT.lock + 110 + z * 10, G - 46 - z * 22); c.globalAlpha = 1; }
+  else if (goatWalk) { const j = Math.abs(Math.sin(me.roll * 1.5)) * 5 * clamp(me.v / 80) + Math.abs(Math.sin(goatHop * Math.PI * 2)) * 24 * goatHop; c.save(); c.translate(Math.min(AT.lock + 80 + (me.x - AT.lock + 46) * 0.9, W - 40), G + 40 - j); c.rotate(Math.sin(me.roll * 1.5) * 0.04); c.drawImage(S.goat.c, -48, -84, 110, 90); c.restore(); }
   else if (day >= 5) { const j = Math.abs(Math.sin(goatHop * Math.PI * 2)) * 24 * goatHop; c.save(); c.translate(GOAT, G + 34 - j); c.rotate(Math.sin(t * 0.9) * 0.012 - goatHop * 0.12); c.drawImage(S.goat.c, -48, -84, 110, 90); c.restore(); }
   const talk = performance.now() < talkEnd ? 1 : 0;
-  folk.forEach((f, i) => { if (f.k > 0) neighbour(c, i, HOUSES[i].x + mix(6, 90, f.k), G + mix(2, 20, f.k), f.k, t, bub?.s === i ? talk : 0, (t + i) % 3.7 < 0.13, f.greet); });
+  if (plate && me.x > AT.lock - 60 && !me.toss) { c.save(); c.translate(AT.lock + 28, G - 14); c.fillStyle = '#c9ced0'; c.strokeStyle = 'rgba(60,60,70,.7)'; c.lineWidth = 1.1; c.beginPath(); c.ellipse(0, 0, 21, 5, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#f2e3c0'; for (const z of [-10, 0, 10]) { c.beginPath(); c.ellipse(z, -4, 6, 4, 0.2, 0, 7); c.fill(); c.stroke(); } if (plate === 'note') { c.rotate(-0.15); c.fillStyle = '#fffaf0'; c.fillRect(20, -19, 22, 17); c.strokeRect(20, -19, 22, 17); c.beginPath(); c.moveTo(24, -13); c.lineTo(38, -13); c.moveTo(24, -8); c.lineTo(34, -8); c.stroke(); } c.restore(); }
+  BENCH.forEach((b, i) => sitter(c, i, AT.tea + b.x, G + 12, t, { talk: bub?.w === i ? talk : 0, greet: benchGreet[i], blink: (t + i * 1.3) % 4.3 < 0.13 }));
+  if (tea && (tea.sit > 0 || tea.y < 60)) walker(c, t);
+  folk.forEach((f, i) => { if (f.k > 0) neighbour(c, i, HOUSES[i].x + mix(6, 90, f.k) - (i === 2 ? haruGo * 196 : 0), G + mix(2, 20, f.k) - (i === 2 && haruGo > 0 && haruGo < 1 ? Math.abs(Math.sin(haruGo * 20)) * 3 : 0), f.k, t, bub?.s === i && bub.w === undefined ? talk : 0, (t + i) % 3.7 < 0.13, f.greet); });
   for (const p of throws) { const e = Math.min(1, p.t), x = mix(p.a, p.b, e), y = mix(G - 62, G + 4, e) - Math.sin(e * Math.PI) * 62; c.save(); c.translate(x, y); c.rotate(e < 1 ? e * 11 : 0.06); c.scale(1, e < 1 ? 1 : 1 - Math.sin(clamp(p.t - 1, 0, 0.3) * 10.5) * 0.35); c.fillStyle = '#fbf4e2'; c.strokeStyle = 'rgba(74,59,50,.75)'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-15, -4, 30, 8, 3); c.fill(); c.stroke(); c.fillStyle = '#c8402f'; c.fillRect(-1.5, -4, 3, 8); c.restore(); }
-  rider(c, me.x, G + 106, { ...me, move: clamp(me.v / 120), blink: t % 4.1 < 0.12 || (t % 4.1 > 0.3 && t % 4.1 < 0.38), wind: clamp(me.v / 150 + wd * 0.5, 0, 1.3) }, t);
+  rider(c, me.x, G + 106, { ...me, off: !!tea, move: clamp(me.v / 120), blink: t % 4.1 < 0.12 || (t % 4.1 > 0.3 && t % 4.1 < 0.38), wind: clamp(me.v / 150 + wd * 0.5, 0, 1.3) }, t);
+  if (tea && !(tea.sit > 0 || tea.y < 60)) walker(c, t);
   for (const b of bits) { const a = 1 - b.age / b.life; if (b.kind === 'leaf') { c.save(); c.translate(b.x + Math.sin(b.age * 4 + b.r) * 10, b.y); c.rotate(b.age * 3 + b.r); c.fillStyle = rgba(b.r > 3 ? '#86a04e' : '#d9a23e', a); c.beginPath(); c.ellipse(0, 0, 6, 2.6, 0, 0, 7); c.fill(); c.restore(); } else { c.fillStyle = b.kind === 'dust' ? `rgba(214,150,108,${a * 0.42})` : `rgba(252,248,240,${a * 0.6})`; c.beginPath(); c.arc(b.x, b.y, 4 + b.age * 15, 0, 7); c.fill(); } }
   c.restore();
   // close grass sliding past
@@ -140,6 +146,7 @@ function frame() {
   if (sky.rain) rain(t);
   if (flash > 0) { c.fillStyle = `rgba(236,238,255,${flash * 0.22})`; c.fillRect(0, 0, vw, H); }
 }
+const walker = (c, t) => onFoot(c, tea.x, G + tea.y, { ...tea, blink: t % 4.1 < 0.12 }, t);
 function rain(t) {
   const n = Math.floor(drops.length * sky.rain), sl = 5 + sky.wind * 16; ctx.strokeStyle = 'rgba(238,244,248,.62)'; ctx.lineWidth = 1.3; ctx.beginPath();
   for (let i = 0; i < n; i++) { const [a, b, q] = drops[i], y = ((b + t * (1 + q * 0.5)) % 1) * (H + 60) - 30, x = (a * 1.3 * vw - y * sl / 40 + vw * 2) % (vw * 1.3); ctx.moveTo(x, y); ctx.lineTo(x - sl * 0.5, y + 15 + q * 9); } ctx.stroke();
@@ -160,6 +167,7 @@ cv.addEventListener('pointerdown', e => {
   if (day >= 2 && near(LAMP, G - 171, 42)) { lampOn = !lampOn; tap(); return; }
   if (Math.abs(x - POND) < 110 && Math.abs(y - G - 14) < 30) { rings.push({ x, y: G + 14, a: 0 }, { x, y: G + 14, a: -0.25 }); plop(); return; }
   if (near(PUMP, G - 25, 48)) { puff('steam', PUMP - 26, G - 6, 8, 12); plop(); setTimeout(plop, 180); return; }
+  { const i = BENCH.findIndex(b => near(AT.tea + b.x + b.face * 8, G - 45, 34) || near(AT.tea + b.x, G - 75, 26)); if (i >= 0) { benchGreet[i] = 1; buzz(8); if (i) tone(1250, 0.25, 0.03); else rustle(); return; } }
   if (near(AT.tea + 78, G - 50, 50)) { puff('steam', AT.tea + 78, G - 80, 12); tone(1500, 0.6, 0.02, 0, 'sine', 2300); return; }
   if (Math.abs(x - AT.mashi) < 110 && y > G - 250 && y < G - 170) { gust = 1; rustle(); return; }
   if (Math.abs(x - AT.lock) < 115 && y > G - 265 && y < G) { curtain = 1; thud(); buzz(10); return; }
@@ -176,7 +184,7 @@ $('sound').onclick = () => { audio.on = save.sound = !save.sound; soundIcon(); k
 /* ---------- bubbles ---------- */
 let bub = null, bubAt = 0;
 function place() {
-  const h = HOUSES[bub.s], who = bub.s < 4, b = $('bubble'), w = b.offsetWidth, x = (h.x + (who ? 90 : 0) - cam) * s, left = clamp(x - w * (who ? 0.62 : 0.5), 16, innerWidth - w - 16);
+  const h = HOUSES[bub.s], who = bub.s < 4, b = $('bubble'), w = b.offsetWidth, x = ((bub.at ?? h.x + (who ? 90 : 0)) - cam) * s, left = clamp(x - w * (who ? 0.62 : 0.5), 16, innerWidth - w - 16);
   b.style.left = left + 'px'; b.style.bottom = Math.min(innerHeight - (G - (who ? 146 : h.roof + 4)) * s, innerHeight - b.offsetHeight - 70) + 'px';
   b.style.setProperty('--tail', clamp(x - left, 30, w - 30) + 'px'); edge(b);
 }
@@ -188,9 +196,33 @@ function say(t, done) {
   $('opts').replaceChildren(); b.hidden = false; for (const e of [b, $('opts')]) { e.style.animationName = 'none'; void e.offsetWidth; e.style.animationName = ''; } tone(523, 0.35, 0.035); tone(659, 0.4, 0.03, 0.09);
   const close = cb => { b.onclick = null; b.classList.add('out'); setTimeout(() => { b.classList.remove('out'); b.hidden = true; bub = null; cb(); }, 170); };
   const add = (label, fn) => { const k = document.createElement('button'); k.className = 'btn quiet'; k.type = 'button'; k.textContent = label; k.onclick = e => { e.stopPropagation(); if (b.classList.contains('out')) return; tap(); buzz(8); fn(); }; $('opts').append(k); paper(k); };
-  if (t.o) { b.onclick = null; for (const o of t.o) add(o.l, () => { tomorrow = { h: o.h, b: o.b }; const home = o.h.startsWith('GOAT FOUND, '); close(() => { if (home) goatAt = false; say({ s: t.s, by: t.by, t: o.r }, done); }); }); }
-  else { add('Ride on', () => close(done)); b.onclick = () => { if (performance.now() - bubAt > 450 && !b.classList.contains('out')) close(done); }; }
+  if (t.o) { b.onclick = null; for (const o of t.o) add(o.l, () => { if (o.h) tomorrow = { h: o.h, b: o.b }; close(() => { act(o.act); say({ s: t.s, by: t.by, t: o.r, go: o.act === 'tea' ? 'Take a seat' : undefined }, o.act === 'tea' ? () => sitForTea(done) : done); }); }); }
+  else { add(t.go || 'Ride on', () => close(done)); b.onclick = () => { if (performance.now() - bubAt > 450 && !b.classList.contains('out')) close(done); }; }
   place();
+}
+
+/* ---------- choices that play out on screen ---------- */
+function act(a) {
+  if (a === 'read') me.read = 0.001;
+  if (a === 'goat') { goatAt = false; goatWalk = true; goatHop = 1; bleat(); }
+  if (a === 'knock') { knock(); setTimeout(() => { curtain = 1; }, 1100); }
+  if (a === 'plate' || a === 'note') plate = a;
+  if (a === 'bell') { bell(); me.ring = 1; setTimeout(() => { curtain = 1; [0, 0.16].forEach(d => tone(1568, 1.1, 0.02, d)); }, 1500); }
+}
+const seated = (ph, done) => ({ ph, done, x: AT.tea + SEAT, y: 14, dir: 1, step: 0, walk: 0, sit: 1, cup: true, sip: 0, t: 0 });
+function sitForTea(done) { mode = 'tea'; tea = { ...seated('walk', done), x: me.x - 8, y: 104, dir: -1, sit: 0, cup: false }; }
+function stepTea(dt) {
+  const T = tea; T.t += dt; const to = (x, y) => { const d = x - T.x, m = 100 * dt, k = Math.min(1, m / (Math.abs(d) || 1)); T.x += d * k; T.y = mix(T.y, y, k); T.step += dt * 8.5; T.walk = Math.min(1, T.walk + dt * 5); return k === 1; };
+  haruGo = clamp(haruGo + (['walk', 'sit', 'pour', 'drink'].includes(T.ph) && T.done ? dt : -dt) * 0.65);
+  T.sip = T.ph === 'drink' || T.ph === 'stay' ? clamp(((T.t * 0.2) % 1 - 0.3) / 0.36) : 0;
+  const next = ph => { T.ph = ph; T.t = 0; };
+  if (T.ph === 'walk' && to(AT.tea + SEAT, 14)) { T.dir = 1; T.walk = 0; next('sit'); }
+  else if (T.ph === 'sit') { T.sit = clamp(T.sit + dt * 2.2); if (T.sit === 1 && haruGo === 1) { next('pour'); pour(); } }
+  else if (T.ph === 'pour' && T.t > 1.2) { T.cup = true; tone(1250, 0.3, 0.04); buzz(10); next('drink'); }
+  else if (T.ph === 'drink' && !T.said && T.t > 3.4 && teaCam === 1) { T.said = true; const b = BENCH_TALK[(day - 1) % BENCH_TALK.length]; benchGreet[b.w] = 1; say({ s: 2, w: b.w, by: BENCH[b.w].name, at: AT.tea + BENCH[b.w].x, t: b.t, go: 'Finish the tea' }, () => next('last')); }
+  else if (T.ph === 'last') { T.sip = clamp(T.t / 1.3); if (T.t > 1.4) { T.cup = false; T.sip = 0; smash(); buzz([6, 20, 6]); puff('dust', T.x + 30, G + 14, 6, 14); next('rise'); } }
+  else if (T.ph === 'rise') { T.sit = clamp(T.sit - dt * 2.2); if (!T.sit) next('back'); }
+  else if (T.ph === 'back' && to(me.x - 8, 104)) { const d = T.done; tea = null; mode = 'stop'; d(); }
 }
 
 /* ---------- the morning ---------- */
@@ -234,11 +266,17 @@ $('hint').onclick = async () => { if (await requestHint()) play.hint(); };
 function ride() {
   show(null); document.body.classList.add('riding'); bell(); me.ring = 1;
   const d = DAYS[day - 1]; script = d ? d.talk : [0, 2].map(k => QUIET[(day + k) % QUIET.length]).sort((a, b) => a.s - b.s);
+  if (!script.some(t => t.s === 2)) script = [...script, TEA_OFFERS[day % TEA_OFFERS.length]];
+  tea = null; teaCam = haruGo = 0; goatWalk = false; plate = '';
   goatAt = script.some(t => t.goat); Object.assign(me, { x: 130, papers: 5, v: 0 }); throws.length = 0; target = 0; mode = 'ride';
 }
 function step(dt) {
   clock += dt; const fade = (o, k, r) => { o[k] = Math.max(0, o[k] - dt * r); };
   for (const p of throws) { const was = p.t; p.t += dt * 1.9; if (was < 1 && p.t >= 1) { thud(); buzz(12); puff('dust', p.b, G + 8, 6, 30); } }
+  if (tea) stepTea(dt); else haruGo = clamp(haruGo - dt * 0.65);
+  teaCam = clamp(teaCam + (tea && !['rise', 'back'].includes(tea.ph) ? dt : -dt) * 0.7);
+  if (me.read > 0) { me.read += dt * 0.3; if (me.read >= 1) me.read = 0; }
+  benchGreet.forEach((v, i) => { benchGreet[i] = Math.max(0, v - dt * 0.6); });
   fade(me, 'ring', 1.1); fade(me, 'wave', 0.7); for (const p of PLANTS) fade(p, 'kick', 0.8);
   goatHop = Math.max(0, goatHop - dt * 1.3); curtain = Math.max(0, curtain - dt * 0.5); gust = Math.max(0, gust - dt * 0.5); scatter = Math.max(0, scatter - dt * 0.22); flash = Math.max(0, flash - dt * 1.6);
   for (const f of folk) { f.k = clamp(f.k + Math.sign(f.to - f.k) * Math.min(dt * 1.5, Math.abs(f.to - f.k))); fade(f, 'greet', 0.6); }
@@ -271,7 +309,9 @@ function finish(freePlay) {
   $('stamp').hidden = !!freePlay; $('sday').textContent = `Day ${day}`; show('end'); if (!freePlay) setTimeout(() => { thud(); buzz(25); }, 780);
 }
 $('again').onclick = () => { tap(); openPuzzle(); };
-$('close').onclick = () => { tap(); show(null); document.body.classList.remove('riding'); home(); };
+// round done: he is back on Haru's bench with a cup
+function rest() { me.x = AT.tea - 46; me.papers = 0; throws.length = 0; goatWalk = false; tea = seated('stay'); teaCam = 1; }
+$('close').onclick = () => { tap(); show(null); if (finished()) rest(); document.body.classList.remove('riding'); home(); };
 
 /* ---------- loop ---------- */
 let prev = 0;
@@ -280,11 +320,11 @@ function loop(now) {
   const covered = !$('puzzle').hidden || !$('paper').hidden || !$('end').hidden;
   if (now - prev < (mode !== 'idle' ? 15 : covered ? 90 : 31)) return; // slower behind a sheet, to save battery
   const dt = Math.min(0.05, (now - prev) / 1000); prev = now; step(dt); light();
-  cam = clamp(me.x - vw * 0.36, 0, W - vw); frame();
+  const e = teaCam * teaCam * (3 - 2 * teaCam); cam = mix(clamp(me.x - vw * 0.36, 0, W - vw), clamp(AT.tea - 185 - vw / 2, 0, W - vw), e); frame();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (key(new Date()) !== opened && mode === 'idle') location.reload(); else refresh(newSky); });
 setInterval(() => { if (!document.hidden) refresh(newSky); }, 10 * 60e3);
 addEventListener('resize', size);
-if (finished()) { me.x = HOUSES[2].x - 190; me.papers = 0; }
+if (finished()) rest();
 soundIcon(); size(); light(); home(); refresh(newSky); requestAnimationFrame(loop);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

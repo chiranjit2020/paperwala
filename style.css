@@ -120,3 +120,37 @@ h1{font-size:50px}
 #witems small{font-size:14px;font-style:italic;white-space:nowrap}
 #witems small:after{content:")"}
 #witems small:before{content:"("}
+
+/* ---- compact scale ---- */
+html,body{font-size:15px;line-height:1.4}
+#title{top:calc(16px + env(safe-area-inset-top));left:18px}
+h1{font-size:31px}
+#title p{margin-top:3px;font-size:14px}
+#mine{font-size:14px;padding:8px 0;min-height:36px}
+#sound{top:calc(6px + env(safe-area-inset-top));right:6px;width:44px;height:44px;padding:12px}
+#sound svg{width:20px;height:20px}
+.btn{min-height:44px;padding:9px 16px 7px;font-size:15px}
+#go{min-width:164px;bottom:calc(20px + env(safe-area-inset-bottom))}
+#bubble{width:min(244px,calc(100vw - 24px));padding:9px 11px 10px}
+#who{font-size:15px}
+#say{line-height:1.35}
+#opts{gap:6px;margin-top:7px}
+#opts .btn{min-height:40px;padding:8px 10px 6px;font-size:14.5px}
+.sheet,.news{width:min(350px,100%);padding:15px 16px 16px}
+.sheet h2{font-size:20px}
+.sheet>p{margin-top:3px}
+.row{gap:8px;margin-top:10px}
+#map{margin-top:8px;max-height:50vh}
+.mast{font-size:clamp(23px,6.8vw,28px)}
+.strap{font-size:13px;padding:1px 0;margin:6px 0 9px}
+.news h2{font-size:clamp(23px,6.9vw,28px)}
+.cols{gap:12px;margin:8px 0 12px}
+.cols aside{font-size:13px;padding:5px 8px}
+#world{padding-top:7px;margin:0 0 12px}
+#world h3{font-size:16px}
+#witems{margin-top:1px;gap:2px}
+#witems a{font-size:14px;line-height:1.32;padding:4px 0}
+#witems small,.src,.credit{font-size:13px}
+#stamp{width:74px;height:74px;right:10px;top:-28px}
+#stamp b{font-size:16px}#stamp span{font-size:12px}
+#eline{padding-right:74px}

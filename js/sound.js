@@ -15,6 +15,9 @@ export const thud = () => tone(150, 0.16, 0.16, 0, 'triangle', 80);
 export const bleat = () => [0, 0.09, 0.18, 0.27].forEach(d => tone(430, 0.11, 0.035, d, 'sawtooth', 380));
 export const plop = () => tone(320, 0.2, 0.09, 0, 'sine', 760);
 export const rustle = () => noise(0.5, 0.035, 2600);
+export const pour = () => { noise(1.1, 0.03, 900); tone(420, 1.1, 0.018, 0, 'sine', 980); };
+export const smash = () => { noise(0.18, 0.09, 3400); tone(900, 0.09, 0.05, 0.02, 'triangle', 300); };
+export const knock = () => [0, 0.22, 0.44].forEach(d => tone(190, 0.1, 0.17, d, 'triangle', 110));
 export const tap = () => tone(620, 0.08, 0.03);
 function noise(len, vol, freq, loop) {
   if (!audio.on) return; ready();
