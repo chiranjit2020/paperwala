@@ -3,7 +3,7 @@ import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './pe
 import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS } from './content.js';
 import { buildPets, pets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
 import { buildTown, stepTown, drawTown, drawTraffic, townAt, vendorGreets, drawLoad, rickAt, drawNirupama, touched, strangerAt } from './town.js';
-import { buildCinema, stepScene, drawScene, drawFar, drawPosts, drawShutter, sceneLights, hushEyes, actorAt, playing, setStage, SCENES, THOUGHTS, DREAMS, LIGHTS, bench, porch } from './cinema.js';
+import { buildCinema, stepScene, drawScene, drawFar, drawRails, drawTrain, drawTrainLight, night, drawPosts, drawShutter, sceneLights, hushEyes, actorAt, playing, setStage, SCENES, THOUGHTS, DREAMS, LIGHTS, bench, porch } from './cinema.js';
 import { makePuzzle, mount } from './puzzle.js';
 import { mount as mountTorn, gridFor } from './torn.js';
 import { requestHint, between, setup } from './earn.js';
@@ -79,6 +79,8 @@ function build() {
   S.puff = [0, 1, 2].map(i => sprite(330, 120, 0.8, c => { for (let n = 0; n < 7; n++) wash(c, ell(56 + n * 36, 74 - Math.sin((n + 0.6) / 7 * Math.PI) * (20 + i * 9) + (n % 2) * 6, 42, 24 + ((n * 7 + i * 5) % 11), 14), '#ffffff', { a: 0.5, amt: 0.14, under: false, rim: 0, blooms: 2 }); }));
   const soft = (rgb, stops) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [k, a] of stops) g.addColorStop(k, `rgba(${rgb},${a})`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return freeze(c); };
   S.glow = soft('255,200,106', [[0, 0.62], [0.4, 0.24], [1, 0]]); S.fly = soft('196,236,84', [[0, 0.95], [0.12, 0.5], [0.4, 0.15], [1, 0]]); S.fog = soft('244,240,232', [[0, 1], [1, 0]]); S.beam = soft('255,206,120', [[0, 1], [1, 0]]);
+  S.light = soft('255,226,178', [[0, 1], [0.3, 0.72], [0.65, 0.24], [1, 0]]);
+  S.cone = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const x = c.getContext('2d'); for (let y = 0; y < 128; y++) { const w = 7 + y * 0.44, a = 0.95 - y * 0.0035, g = x.createLinearGradient(64 - w, 0, 64 + w, 0); for (const [k, v] of [[0, 0], [0.25, 0.55], [0.5, 1], [0.75, 0.55], [1, 0]]) g.addColorStop(k, `rgba(255,226,178,${a * v})`); x.fillStyle = g; x.fillRect(64 - w, y, w * 2, 1); } return freeze(c); })();
   S.tuft = [0, 1, 2].map(() => sprite(40, 30, 2, tuftSprite));
   S.trunk = sprite(90, H + 20, 0.16, nearTrunk); // painted tiny and stretched, so it is out of focus
   S.streak = sprite(96, 96, 0.36, x => { // painted small, so it stays soft when stretched
@@ -228,6 +230,43 @@ function backdrop(t, clear, sx, sy, mist) {
   { const g = c.createLinearGradient(0, G - 190, 0, G - 6), k = 0.34 * (1 - env.dark * 0.95); g.addColorStop(0, 'rgba(250,240,220,0)'); g.addColorStop(0.75, `rgba(250,240,220,${k})`); g.addColorStop(1, `rgba(250,240,220,${k * 0.5})`); c.fillStyle = g; c.fillRect(0, G - 190, vw, 184); } // morning haze
   if (mist > 0.03) fog(t, mist * 0.75, G - 80);
 }
+// Night is a dark sheet laid over the painting, and every lamp makes a hole in it: whatever stands in the light keeps its own colours.
+const shade = document.createElement('canvas');
+function nightfall(c, rgb) {
+  const k = 1 / 3, w = Math.ceil(vw * k), h = Math.ceil((VH + 1) * k), x = shade.x ||= shade.getContext('2d', { alpha: false }); if (shade.width !== w || shade.height !== h) { shade.width = w; shade.height = h; }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.fillStyle = `rgb(${rgb.map(Math.round)})`; x.fillRect(0, 0, w, h);
+  const f = clamp((env.dark - 0.15) * 1.5) * (1 - air.fog * 0.3);
+  if (f > 0.02) {
+    x.setTransform(k * zoom, 0, 0, k * zoom, (vw / 2) * (1 - zoom) * k, (oy + GY * (1 - zoom)) * k); x.globalCompositeOperation = 'lighter';
+    const pool = (px, y, rx, ry, a) => { px -= cam; if (a < 0.02 || px < -rx - 40 || px > vw + rx + 40) return; x.globalAlpha = Math.min(1, a * f); x.drawImage(S.light, px - rx, y - ry, rx * 2, ry * 2); };
+    if (day >= 2) for (const p of LIGHTS) if (p !== LAMP || lampOn) { if (p > cam - 220 && p < cam + vw + 220) { x.globalAlpha = f * 0.85; x.drawImage(S.cone, p - cam - 150, G - 176, 300, 262); } pool(p, G + 76, 215, 58, 0.8); pool(p, G - 150, 120, 110, 0.55); }
+    if (night.train !== null) { x.globalAlpha = f * 0.62; x.drawImage(glim, 0, BANK, vw, 64); }
+    LAMPS.forEach(([p, y], i) => { const v = lampK(i); pool(p, y + 26, 190, 150, 0.85 * v); pool(p, G + 70, 170, 46, 0.55 * v); });
+    if (!asleep()) { pool(AT.tea - 20, G - 60, 230, 150, 0.8); pool(AT.tea - 20, G + 70, 200, 50, 0.5); } // the stall is open
+    pool(AT.lock + 26, G - 198, 90, 90, 0.7 * (0.4 + 0.6 * lampK(4)));
+    for (const [p, y] of sceneLights()) { pool(p, y, 130, 120, 0.9); pool(p, G + 74, 120, 36, 0.5); }
+    if (!gone()) { if (!tea && !visit) pool(me.x + 78, G + 88, 150, 62, 0.85); pool(me.x + 8, G + 40, 105, 120, 0.5); } // his own lamp, and enough light to see his face
+  }
+  c.globalCompositeOperation = 'multiply'; c.drawImage(shade, 0, -oy, w / k, h / k); c.globalCompositeOperation = 'source-over';
+}
+// The railway runs behind everything. The village is painted in thin colour, so its shapes are cut out of the train, or it would show through the walls.
+const BANK = G - 92, bank = document.createElement('canvas'), glim = document.createElement('canvas'); let bankFor = '';
+function plant(c, p, t, wd) { // plants lean from the root
+  const q = S[p.sp], w = q.w * p.k, h = q.h * p.k, px = nearer(p); if (px + w / 2 < cam || px - w / 2 > cam + vw) return;
+  const lean = Math.sin(t * 1.1 + p.ph) * 0.012 * (0.5 + wd * 2.4) + wd * 0.02 + air.storm * (0.075 + Math.sin(t * 3.1 + p.ph) * 0.02) * (calm ? 0 : 1) + Math.sin(t * 15) * p.kick * 0.045;
+  c.save(); c.translate(px, G - 6); c.transform(1, 0, -lean, 1, 0, 0); c.drawImage(S.live[p.sp] || q.c, -w / 2, -h, w, h); c.restore();
+}
+function strip(o, t, wd, paint) {
+  const q = Math.min(1.5, DPR() * s), w = Math.ceil(vw * q), h = Math.ceil(64 * q), x = o.x ||= o.getContext('2d'); if (o.width !== w || o.height !== h) { o.width = w; o.height = h; }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, w, h); x.setTransform(w / vw, 0, 0, q, 0, -BANK * q); paint(x);
+  x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 1; const im = L.lane.c, r = im.width / W;
+  for (let i = 0; i < 4; i++) { x.drawImage(im, cam * r, (BANK - LANE_Y) * r, vw * r, 64 * r, 0, BANK, vw, 64); x.save(); x.translate(-cam, 0); for (const p of PLANTS) plant(x, p, t, wd); x.restore(); }
+}
+function railway(c, t) {
+  const on = night.train !== null && env.dark > 0.5, y = G - 48, wd = calm ? 0 : wind(), now = [cam.toFixed(1), vw, s, qual, leafKey, day].join(); // without a train the picture is kept until the view moves
+  if (on || now !== bankFor) { bankFor = on ? '' : now; strip(bank, t, wd, x => { drawRails(x, vw, farX(0), y); if (on) drawTrain(x, vw, y); }); if (on) strip(glim, t, wd, x => drawTrainLight(x, vw, y)); }
+  c.drawImage(bank, 0, BANK, vw, 64);
+}
 function spill(c, x, strength, width, cycle = false) {
   if (strength < 0.03 || x < cam - width || x > cam + vw + width) return;
   const wet = air.wet, y = G + (cycle ? 109 : 74), h = cycle ? 18 : 42;
@@ -267,13 +306,9 @@ function frame() {
   }
   c.setTransform(d, 0, 0, d, 0, oy * d); c.globalAlpha = 1; c.drawImage(back, 0, -oy, vw, back.height / back.k);
 
-  c.save(); c.translate(vw / 2, GY); c.scale(zoom, zoom); c.translate(-vw / 2, -GY); c.translate(-cam, 0);
+  c.save(); c.translate(vw / 2, GY); c.scale(zoom, zoom); c.translate(-vw / 2, -GY); railway(c, t); c.translate(-cam, 0);
   const wd = calm ? 0 : wind();
-  for (const p of PLANTS) { // plants lean from the root
-    const q = S[p.sp], w = q.w * p.k, h = q.h * p.k, px = nearer(p); if (px + w / 2 < cam || px - w / 2 > cam + vw) continue;
-    const lean = Math.sin(t * 1.1 + p.ph) * 0.012 * (0.5 + wd * 2.4) + wd * 0.02 + air.storm * (0.075 + Math.sin(t * 3.1 + p.ph) * 0.02) * (calm ? 0 : 1) + Math.sin(t * 15) * p.kick * 0.045;
-    c.save(); c.translate(px, G - 6); c.transform(1, 0, -lean, 1, 0, 0); c.drawImage(S.live[p.sp] || q.c, -w / 2, -h, w, h); c.restore();
-  }
+  for (const p of PLANTS) plant(c, p, t, wd);
   { const im = L.lane.c, r = im.width / W, x0 = Math.max(0, Math.floor(cam) - 2), w = Math.min(W - x0, Math.ceil(vw) + 4), h = G + 144 - LANE_Y; c.drawImage(im, x0 * r, 0, w * r, h * r, x0, LANE_Y, w, h); }
   pond(c, t);
   if (env.sun > 0 && env.sun < 1 && air.rain < 0.05 && air.storm < 0.05 && air.cloud < 0.72) { // sunbeams through the mist
@@ -334,7 +369,7 @@ function frame() {
   if (air.fog > 0.02) { c.fillStyle = `rgba(232,232,226,${0.2 * air.fog * (1 - env.dark * 0.7)})`; c.fillRect(0, -oy, vw, VH + 1); }
   if (air.hot > 0.02 && env.dark < 0.4) { c.fillStyle = `rgba(255,206,110,${0.13 * air.hot})`; c.fillRect(0, -oy, vw, VH + 1); c.strokeStyle = `rgba(255,240,196,${0.11 * air.hot})`; c.lineWidth = 9; for (let j = 0; j < 3; j++) { c.beginPath(); for (let x = -10; x <= vw + 14; x += 14) c.lineTo(x, G + 44 - j * 26 + Math.sin(x * 0.045 + t * (2 + j * 0.5) + j) * 3.2); c.stroke(); } } // the air trembling
   { const rgb = [255, 255, 255]; for (const [col, a] of env.tints) for (let i = 0; i < 3; i++) rgb[i] *= 1 - a + a * parseInt(col.slice(1 + i * 2, 3 + i * 2), 16) / 255; // both tints in one pass
-    if (Math.min(...rgb) < 253) { c.globalCompositeOperation = 'multiply'; c.fillStyle = `rgb(${rgb.map(Math.round)})`; c.fillRect(0, -oy, vw, VH + 1); c.globalCompositeOperation = 'source-over'; } }
+    if (env.dark > 0.15) nightfall(c, rgb); else if (Math.min(...rgb) < 253) { c.globalCompositeOperation = 'multiply'; c.fillStyle = `rgb(${rgb.map(Math.round)})`; c.fillRect(0, -oy, vw, VH + 1); c.globalCompositeOperation = 'source-over'; } }
   if (env.sun !== null && clear > 0.4 && qual < 2) { c.globalAlpha = 0.2 * clear; c.drawImage(S.beam, sx - 520, sy - 520, 1040, 1040); c.globalAlpha = 1; }
   if (env.dark > 0.55) {
     const a = clamp((env.dark - 0.55) * 2.6) * clear, x = vw * 0.8, y = 178, g = c.createRadialGradient(x, y, 8, x, y, 90); g.addColorStop(0, `rgba(255,240,200,${0.34 * a})`); g.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = g; c.fillRect(x - 90, y - 90, 180, 180);
@@ -345,14 +380,14 @@ function frame() {
   if (env.dark > 0.5) drawFar(c, t, farX, hid, vw);
   if (env.dark > 0.15) { // light on the ground
     const a = clamp((env.dark - 0.15) * 1.35) * (1 - air.fog * 0.45); c.save(); c.translate(-cam, 0); c.globalCompositeOperation = 'lighter';
-    for (let i = 0; i < LAMPS.length; i++) spill(c, LAMPS[i][0], a * lampK(i), 96);
-    if (!asleep()) spill(c, AT.tea - 12, a * 0.8, 120);
-    if (day >= 2) for (const x of LIGHTS) if (x !== LAMP || lampOn) spill(c, x, a, 104);
+    for (let i = 0; i < LAMPS.length; i++) spill(c, LAMPS[i][0], a * lampK(i) * 0.4, 96);
+    if (!asleep()) spill(c, AT.tea - 12, a * 0.35, 120);
+    if (day >= 2) for (const x of LIGHTS) if (x !== LAMP || lampOn) spill(c, x, a * 0.4, 104);
     for (const [x] of sceneLights()) spill(c, x, a, 70);
     if (!tea && !visit && !gone()) spill(c, me.x + 66, a, nightRide ? 85 : 58, true);
     c.restore();
   }
-  if (env.dark > 0.15) { const f = clamp(env.dark * 1.3) * (0.92 + Math.sin(t * 9) * 0.03); const q = i => f * (0.4 + 0.6 * lampK(i)); glow(AT.master - 70, G - 76, 80, q(0)); if (!asleep()) { glow(AT.tea - 40, G - 104, 120, f); glow(AT.tea + 78, G - 40, 50, f); } if (asleep()) upstairs(c, t); glow(AT.lock + 26, G - 198, asleep() ? 100 : 62, q(4) * (0.8 + curtain * 0.5)); glow(AT.doctor - 59, G - 200, 60, q(1) * 0.8); glow(AT.mashi + 78, G - 60, 50, q(3) * 0.6); LAMPS.forEach(([x, y], i) => { const k = lampK(i); if (k > 0) { glow(x, y, 150 * k, f * k); glow(x, y, 26, f * k * 1.5); } }); if (day >= 2) for (const x of LIGHTS) if (x !== LAMP || lampOn) glow(x, G - 171, 130, f); for (const [x, y] of sceneLights()) { glow(x, y, 110, f); glow(x, y, 24, f * 1.4); } petEyes(c, cam, env.dark); if (!tea && !visit && !gone()) glow(me.x + 42, G + 30, nightRide ? 110 : 60, f * 0.9); }
+  if (env.dark > 0.15) { const f = clamp(env.dark * 1.3) * (0.92 + Math.sin(t * 9) * 0.03); const q = i => f * (0.4 + 0.6 * lampK(i)); glow(AT.master - 70, G - 76, 80, q(0)); if (!asleep()) { glow(AT.tea - 40, G - 104, 120, f); glow(AT.tea + 78, G - 40, 50, f); } if (asleep()) upstairs(c, t); glow(AT.lock + 26, G - 198, asleep() ? 100 : 62, q(4) * (0.8 + curtain * 0.5)); glow(AT.doctor - 59, G - 200, 60, q(1) * 0.8); glow(AT.mashi + 78, G - 60, 50, q(3) * 0.6); LAMPS.forEach(([x, y], i) => { const k = lampK(i); if (k > 0) { glow(x, y, 120 * k, f * k * 0.6); glow(x, y, 26, f * k * 1.5); } }); if (day >= 2) for (const x of LIGHTS) if (x !== LAMP || lampOn) { glow(x, G - 171, 100, f * 0.6); glow(x, G - 171, 26, f * 1.5); } for (const [x, y] of sceneLights()) { glow(x, y, 110, f); glow(x, y, 24, f * 1.4); } petEyes(c, cam, env.dark); if (!tea && !visit && !gone()) glow(me.x + 42, G + 30, nightRide ? 110 : 60, f * 0.9); }
   if (env.dark > 0.5 && air.rain < 0.2) fireflies(c, t);
   c.restore();
   if (air.rain) rain(t);

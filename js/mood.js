@@ -10,15 +10,15 @@ export const CREAM = '#fff8ea';
 
 // Ten moments of a day. sky: top to horizon. puff: clouds. tint: colour laid over the scene, its strength, how dark it is. ui: paper, ink, accent.
 export const MOMENTS = {
-  night: { sky: ['#3d4d78', '#566892', '#7c86a8', '#a197a8'], wet: ['#4b5b88', '#6a789c', '#36456e'], puff: '#7683ac', tint: ['#5a6aa4', 0.62, 1], ui: ['#ead5aa', '#2e2746', '#8c3350'] },
-  predawn: { sky: ['#5a6796', '#8d8bb0', '#c79fae', '#eab09a'], wet: ['#a990b4', '#6f7ba6', '#e0a8a4'], puff: '#b7a0be', tint: ['#7f88ba', 0.46, 0.78], ui: ['#e2d6de', '#3a3150', '#8e3b5c'] },
+  night: { sky: ['#3d4d78', '#566892', '#7c86a8', '#a197a8'], wet: ['#4b5b88', '#6a789c', '#36456e'], puff: '#7683ac', tint: ['#28336a', 0.9, 1], ui: ['#ead5aa', '#2e2746', '#8c3350'] },
+  predawn: { sky: ['#5a6796', '#8d8bb0', '#c79fae', '#eab09a'], wet: ['#a990b4', '#6f7ba6', '#e0a8a4'], puff: '#b7a0be', tint: ['#5f6aa6', 0.6, 0.78], ui: ['#e2d6de', '#3a3150', '#8e3b5c'] },
   dawn: { sky: ['#8fb0c6', '#cfc6cf', '#f5c9ae', '#f79f78'], wet: ['#f9d2bc', '#ec9c94', '#a8bfd0'], puff: '#fad3c2', tint: ['#c9b0c4', 0.24, 0.45], ui: ['#fbe2d2', '#4c3038', '#b03d3a'] },
   morning: { sky: ['#8dc3d6', '#bfdcd8', '#f3e6c0', '#fbd38c'], wet: ['#fff0cc', '#a9d3da', '#fbdca4'], puff: '#fff3da', tint: ['#ffdca4', 0.2, 0.06], ui: ['#fcedcc', '#4a3526', '#a8452a'] },
   day: { sky: ['#8fc0d2', '#b4d6da', '#dfe9dc', '#f5e8c8'], wet: ['#f8f4e8', '#a4cdd8', '#fbf6ea'], puff: '#fdfaf0', tint: ['#ffffff', 0, 0], ui: ['#f8f2e4', '#4a3b32', '#a8432f'] },
   noon: { sky: ['#6fb4d2', '#9bcfdd', '#cfe8e4', '#eef0dc'], wet: ['#ffffff', '#8cc6dc', '#e4f4f0'], puff: '#ffffff', tint: ['#ffffff', 0, 0], ui: ['#f5f6e8', '#36403a', '#b0432a'] },
   amber: { sky: ['#8fb3c6', '#d9cfae', '#f8cf86', '#f8a85a'], wet: ['#ffe2a4', '#f4b274', '#b9c8c8'], puff: '#ffe0aa', tint: ['#ffc184', 0.32, 0.16], ui: ['#fce0ae', '#4d2f22', '#a33c1c'] },
   dusk: { sky: ['#6f75ac', '#bd86a8', '#f0906f', '#fbb75f'], wet: ['#ea7f78', '#f8c08e', '#8a78b0'], puff: '#f3a49a', tint: ['#ea9c86', 0.36, 0.5], ui: ['#f6d2c6', '#47284a', '#9c314b'] },
-  blue: { sky: ['#46558e', '#6d73aa', '#a88fb6', '#d9a3a4'], wet: ['#8d83b6', '#5a699e', '#c897ae'], puff: '#9a8fbe', tint: ['#737cba', 0.52, 0.82], ui: ['#d8d6ea', '#2b2c52', '#7c3468'] },
+  blue: { sky: ['#46558e', '#6d73aa', '#a88fb6', '#d9a3a4'], wet: ['#8d83b6', '#5a699e', '#c897ae'], puff: '#9a8fbe', tint: ['#5560a2', 0.64, 0.82], ui: ['#d8d6ea', '#2b2c52', '#7c3468'] },
 };
 // Skies the weather brings, laid over the hour's own sky.
 export const WEATHERS = {

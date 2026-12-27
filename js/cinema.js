@@ -13,6 +13,7 @@ export const bench = [0, 0, 0], porch = [0, 0, 0, 0]; // who is talking on the b
 export const night = { open: 0, hush: 0, train: null }; // the jungle's eyes, and the last train
 
 /* ---------- painting ---------- */
+const wheels = (x, w) => { for (const q of [10, 19, w - 19, w - 10]) wash(x, ell(q, 0.5, 3.4, 3.4, 8), '#4b4450', { depth: 1, blooms: 0 }); };
 let A = null; const soft = { depth: 2, blooms: 2, rim: 0.5 };
 export function buildCinema() {
   reseed(909);
@@ -25,6 +26,8 @@ export function buildCinema() {
     leaf: part(96, 64, 48, 50, x => { wash(x, [[-42, -10], [-28, -32], [0, -44], [28, -34], [43, -10], [20, -16], [0, -9], [-20, -16]], '#5f9a58', { depth: 3, blooms: 4 }); for (const q of [-30, -12, 12, 30]) ink(x, [[0, -40], [q, -16]], 1.300, 0.4, '#33603a'); }),
     branch: part(110, 130, 55, 118, x => { ink(x, [[0, 0], [2, -58], [-3, -96]], 4, 0.9, '#6b4a30'); for (let i = 0; i < 15; i++) { const a = i * 2.4, r = 9 + (i % 5) * 7; wash(x, ell(Math.cos(a) * r, -72 + Math.sin(a) * r * 0.9, 12, 8, 9), i % 3 ? '#6d9a55' : '#86a04e', { depth: 1, blooms: 1 }); } }),
     sack: part(50, 50, 25, 44, x => { wash(x, [[-15, 0], [-19, -14], [-9, -28], [8, -28], [19, -13], [15, 1]], '#c9aa74', { depth: 3, blooms: 3 }); wash(x, [[-8, -28], [-11, -36], [10, -37], [7, -28]], '#c9aa74', { depth: 1, blooms: 0 }); ink(x, [[-9, -28], [8, -28]], 2.400, 0.9, '#8c3a30'); wash(x, ell(3, -38, 6, 8, 9), '#a5c37a', { depth: 1, blooms: 0 }); }),
+    engine: part(72, 42, 4, 34, x => { wheels(x, 60); wash(x, [[1, 0], [1, -12], [5, -23], [14, -27], [60, -27], [60, 0]], '#a8685a', { depth: 2, blooms: 3 }); wash(x, [[7, -15], [10, -22], [20, -22], [20, -15]], '#e6cf9c', { depth: 1, blooms: 0 }); ink(x, [[3, -8], [59, -8]], 2, 0.4, '#e6cf9c'); }),
+    coach: ['#7f93a0', '#8a9684'].map(k => part(82, 42, 4, 34, x => { wheels(x, 70); wash(x, rect(1, -25, 68, 25), k, { depth: 2, blooms: 4 }); ink(x, [[1, -26], [69, -26]], 2.2, 0.35); ink(x, [[2, -6], [68, -6]], 1.6, 0.4, '#e8dcc0'); for (let i = 0; i < 5; i++) wash(x, rect(8 + i * 11.6, -19, 7.4, 8), '#d8c08c', { depth: 1, blooms: 0, under: false }); })),
   };
 }
 export function drawPosts(c, L, R) { if (A) for (const x of POSTS) if (x > L - 60 && x < R + 60) put(c, A.post, x, G); }
@@ -87,11 +90,17 @@ const lantern = (c, x, y) => { c.strokeStyle = '#4a3f3a'; c.lineWidth = 1.4; c.b
 
 /* ---------- far away, at night ---------- */
 const EYES = Array.from({ length: 22 }, (_, i) => ({ x: 60 + i * 128 + ((i * 53) % 70), y: G - 58 - ((i * 37) % 34), at: ((i * 7) % 22) / 24, ph: i * 1.7, k: i % 3 ? '255,214,96' : '190,240,130' }));
+// The last train: a small painted engine and seven coaches, far behind the village. It crosses any screen in the same time.
+const COACH = 72, TRAIN = 7 * COACH + 62, trainX = vw => vw + 40 - night.train * (vw + TRAIN + 40) / 13.5, away = (x, w, vw) => x > vw + 4 || x < -w - 4;
+export function drawRails(c, vw, slide, y) { c.fillStyle = 'rgba(104,88,92,.5)'; c.fillRect(0, y + 2, vw, 1.3); c.fillStyle = 'rgba(92,76,80,.42)'; for (let x = (slide % 15) - 15; x < vw; x += 15) c.fillRect(x, y + 3.3, 5, 1.6); }
+export function drawTrain(c, vw, y) { const x = trainX(vw); if (!away(x, 62, vw)) put(c, A.engine, x, y); for (let i = 0; i < 7; i++) { const q = x + 62 + i * COACH; if (!away(q, COACH, vw)) put(c, A.coach[i % 2], q, y); } }
+// what shines on it: the windows, and a small headlamp
+export function drawTrainLight(c, vw, y) {
+  const x = trainX(vw); c.fillStyle = 'rgba(255,222,160,.85)'; for (let i = 0; i < 7; i++) for (let k = 0; k < 5; k++) if ((i * 5 + k * 3) % 11 && !away(x + 62 + i * COACH + 8 + k * 11.6, 10, vw)) c.fillRect(x + 62 + i * COACH + 8 + k * 11.6, y - 19, 7.4, 8);
+  const g = c.createRadialGradient(x + 2, y - 9, 1, x + 2, y - 9, 30); g.addColorStop(0, 'rgba(255,228,170,.9)'); g.addColorStop(0.3, 'rgba(255,220,150,.35)'); g.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = g; c.fillRect(x - 30, y - 40, 62, 60);
+}
 // place(x) turns a far x into the screen; hid(x) says how much a house covers it
 export function drawFar(c, t, place, hid, vw) {
-  if (night.train !== null) { // lit windows crossing the edge of the world
-    const y = G - 88; for (let i = 0; i < 9; i++) for (let k = 0; k < 4; k++) { const x = vw + 60 + i * 66 + k * 14 - night.train * 74, a = hid(x); if (x < -20 || x > vw + 20 || a < 0.05) continue; c.fillStyle = `rgba(30,28,48,${0.7 * a})`; c.fillRect(x - 4, y - 5, 14, 18); c.fillStyle = `rgba(255,220,130,${a})`; if ((i * 5 + k * 3) % 7) c.fillRect(x - 1, y - 1, 8, 7); }
-  }
   if (night.open > 0.01) for (const e of EYES) {
     const k = clamp((night.open - e.at) * 7), x = place(e.x), a = k * hid(x); if (a < 0.03 || x < -20 || x > vw + 20) continue;
     const cyc = (t * 0.21 + e.ph) % 1, lid = cyc < 0.025 ? 0.08 : 1, look = Math.sin(t * 0.4 + e.ph) * 1.2;
@@ -158,7 +167,7 @@ export const SCENES = [
     const d = S.pet(bhulu, S.view.L - 50, G + 70); await S.walk(d, x + 10, 62); d.ph = 'sit'; await S.wait(0.5); howl(3); await S.wait(3); d.hi = 1; await S.tell('The foxes start howling.'); howl(1, 0.72); d.hi = 1; await S.wait(1.7); await S.tell('Bhulu howls back.'); howl(4); d.hi = 1; await S.wait(3); thud(); await S.say(null, 'Please be quiet! We\'re trying to sleep!', 'Mastermoshai, from inside'); await S.wait(0.8); howl(1, 0.6); await S.say(null, 'That\'s better. Good night.', 'Mastermoshai'); d.ph = 'sleep'; await S.wait(1);
   } },
   { id: 'train', bn: 'শেষ ট্রেন', en: 'The Last Train', at: AT.lock - 170, when: w => dark(w), async play(S, x) {
-    const p = S.pet(putu, x - 20, G + 46, 1, 'sit'); whistle(); await S.wait(1.4); night.train = 0; await S.tell('The last train passes without stopping here.'); for (let i = 0; i < 12; i++) [0, 0.13].forEach(q => tone(120, 0.06, 0.022, i * 0.62 + q, 'triangle', 90)); await S.wait(2.4); await S.tell('Putu watches four bright windows go by.'); await S.wait(2.6); whistle(0.6); await S.tell('After the train passes, you can hear frogs by the pond.'); p.ph = 'sleep'; await S.wait(1);
+    const p = S.pet(putu, x - 20, G + 46, 1, 'sit'); whistle(1.3); await S.wait(1.4); night.train = 0; await S.tell('The last train passes without stopping here.'); for (let i = 0; i < 20; i++) [0, 0.13].forEach(q => tone(120, 0.06, 0.028, i * 0.62 + q, 'triangle', 90)); await S.wait(2.4); await S.tell('Putu watches four bright windows go by.'); await S.wait(2.6); whistle(0.6); await S.tell('After the train passes, you can hear frogs by the pond.'); p.ph = 'sleep'; await S.wait(1);
   } },
   { id: 'owl', bn: 'পেঁচা ও পুটু', en: 'The Owl and the Cat', at: LAMP - 4, when: w => dark(w) && dry(w), async play(S, x) {
     const o = { x: LAMP - 35, y: G - 176, turn: 0, fly: 0 }, p = S.pet(putu, S.view.R + 50, G + 58, -1); S.prop(G + 40, (c, t) => { const f = o.fly > 0 ? Math.sin(t * 15) : 0; c.translate(o.x, o.y); if (o.fly) for (const d of [-1, 1]) { c.fillStyle = '#d8bd90'; c.beginPath(); c.moveTo(d * 5, -20); c.quadraticCurveTo(d * 26, -30 - f * 16, d * 42, -14 - f * 26); c.quadraticCurveTo(d * 20, -8 - f * 6, d * 5, -8); c.fill(); } put(c, A.owl, 0, 0); put(c, A.face, Math.sin(o.turn) * 4, -31, Math.sin(t * 0.7) * 0.12 + o.turn * 0.25); });
