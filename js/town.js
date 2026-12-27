@@ -82,19 +82,20 @@ function person(c, f, x, y, o, t) {
   else { const e = arm([-1 - sw * (f.carry === 'bag' || f.carry === 'case' ? 0.3 : 1), -43 - bob]); if (f.carry === 'case') { c.save(); c.translate(...e); c.rotate(Math.sin(t * 1.7 + st) * 0.05); c.fillStyle = '#8a4f34'; c.strokeStyle = 'rgba(60,34,24,.8)'; c.lineWidth = 1.3; c.beginPath(); c.arc(0, 5, 5, Math.PI, 0); c.stroke(); c.beginPath(); c.roundRect(-17, 5, 34, 23, 3); c.fill(); c.stroke(); c.fillStyle = '#d8a95a'; for (const q of [-11, 8]) c.fillRect(q, 5, 3, 23); c.restore(); } if (f.carry === 'bag') { c.save(); c.translate(...e); c.rotate(Math.sin(t * 1.7 + st) * 0.07); line(c, [[-5, 10], [0, 0], [6, 10]], 1.6, '#6b4a30'); c.fillStyle = '#c9a25c'; c.strokeStyle = 'rgba(74,48,34,.6)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-9, 9); c.lineTo(10, 9); c.lineTo(12, 30); c.lineTo(-11, 30); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = '#6d9a55'; c.lineWidth = 3; for (const q of [-4, 1, 6]) { c.beginPath(); c.moveTo(q, 9); c.lineTo(q * 1.6, 0); c.stroke(); } c.restore(); } }
   c.restore();
 }
-// o: { dir, step, walk, graze, z, hi, bell }
+// o: { dir, step, walk, graze, z, hi, bell, lie: 0 standing, 1 lying down asleep }
 export const cattle = (c, kind, x, y, o, t) => cow(c, K[kind] || kind, x, y, o, t);
 function cow(c, f, x, y, o, t) {
-  const w = o.walk || 0, st = o.step || 0, z = o.z || 1, bob = Math.abs(Math.sin(st)) * 1.6 * w;
+  const w = o.walk || 0, st = o.step || 0, z = o.z || 1, lie = o.lie || 0, down = lie > 0.5, bob = Math.abs(Math.sin(st)) * 1.6 * w - lie * (31 - Math.sin(t * 1.5 + x) * 0.9);
   c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round'; c.fillStyle = 'rgba(66,44,70,.2)'; c.beginPath(); c.ellipse(0, 1, 50 * z, 5 * z, 0, 0, 7); c.fill(); c.scale(o.dir * z, z);
   const leg = (q, p, col) => { const s = Math.sin(st + p) * 9 * w, up = Math.max(0, Math.cos(st + p)) * 5 * w; outline(c, [[q, -36], [q + s * 0.3, -19], [q + s, -4 - up]], 9, col); line(c, [[q + s - 1, -2 - up], [q + s + 3, -2 - up]], 5, '#4f423c'); };
-  leg(-28, Math.PI, f.leg); leg(29, 0, f.leg);
-  const sw = Math.sin(t * 1.9 + x) * 7; outline(c, [[-46, -62 - bob], [-54, -48], [-53 + sw * 0.6, -30]], 3, f.leg); c.fillStyle = '#4a3f3a'; c.beginPath(); c.ellipse(-53 + sw * 0.8, -25, 3.4, 7, sw * 0.03, 0, 7); c.fill();
-  put(c, f.body, 0, -40 - bob); leg(-37, 0.3, f.col); leg(37, Math.PI + 0.3, f.col);
-  const g = o.graze || 0, hr = g * 0.75 + Math.sin(t * (g > 0.5 ? 5 : 0.9) + x) * 0.04 - (o.hi || 0) * 0.2, hx = mix(47, 50, g), hy = mix(-68, -46, g) - bob;
-  c.save(); c.translate(hx, hy); c.rotate(hr); put(c, f.head, 0, 0); c.strokeStyle = c.fillStyle = '#2b1b16';
-  if (t % 4.7 < 0.16 || o.hi > 0.4) { c.lineWidth = 1.5; c.beginPath(); c.arc(12, -4, 2.8, 0.2, 2.9); c.stroke(); } else { c.beginPath(); c.ellipse(12, -4, 2.5, 3.2, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(13, -5.300, 1.050, 0, 7); c.fill(); }
+  if (!down) { leg(-28, Math.PI, f.leg); leg(29, 0, f.leg); }
+  const sw = Math.sin(t * 1.9 + x) * 7 * (1 - lie); outline(c, [[-46, -62 - bob], [-54 - lie * 4, -48 + lie * 30], [-53 + sw * 0.6 - lie * 8, -30 + lie * 25]], 3, f.leg); c.fillStyle = '#4a3f3a'; c.beginPath(); c.ellipse(-53 + sw * 0.8 - lie * 14, -25 + lie * 21, 3.4, 7, sw * 0.03 + lie * 1.3, 0, 7); c.fill();
+  put(c, f.body, 0, -40 - bob); if (down) for (const p of [[[-33, -13], [-15, -5], [-31, -3]], [[30, -13], [48, -5], [31, -3]]]) { outline(c, p, 8, f.col); line(c, [p[2], [p[2][0] - 4, -3]], 5, '#4f423c'); } else { leg(-37, 0.3, f.col); leg(37, Math.PI + 0.3, f.col); }
+  const g = o.graze || 0, hr = g * 0.75 + Math.sin(t * (g > 0.5 ? 5 : 0.9) + x) * 0.04 - (o.hi || 0) * 0.2, hx = mix(mix(47, 50, g), 49, lie), hy = mix(mix(-68, -46, g) - bob, -23, lie);
+  c.save(); c.translate(hx, hy); c.rotate(mix(hr, 0.3 + Math.sin(t * 1.5 + x) * 0.015 - (o.hi || 0) * 0.12, lie)); put(c, f.head, 0, 0); c.strokeStyle = c.fillStyle = '#2b1b16';
+  if (down || t % 4.7 < 0.16 || o.hi > 0.4) { c.lineWidth = 1.5; c.beginPath(); c.arc(12, -4, 2.8, 0.2, 2.9); c.stroke(); } else { c.beginPath(); c.ellipse(12, -4, 2.5, 3.2, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(13, -5.300, 1.050, 0, 7); c.fill(); }
   if (o.bell) { line(c, [[-10, 6], [-2, 17], [8, 13]], 2.6, '#c8402f'); c.fillStyle = '#e0b04a'; c.strokeStyle = '#7a5416'; c.lineWidth = 1; c.beginPath(); c.arc(-1, 20, 4, 0, 7); c.fill(); c.stroke(); } c.restore(); c.restore();
+  if (lie === 1) { const k = (t * 0.33 + x * 0.01) % 1; c.save(); c.globalAlpha *= 1 - k; c.fillStyle = '#efe6d2'; c.font = '16px Vesper,serif'; c.fillText('z', x + o.dir * 66 * z + k * 9, y - 44 * z - k * 24); c.restore(); }
 }
 export function rickshaw(c, x, y, o, t) {
   c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round'; c.fillStyle = 'rgba(66,44,70,.22)'; c.beginPath(); c.ellipse(8, 1, 84, 5, 0, 0, 7); c.fill(); c.scale(o.dir * 0.96, 0.96);
@@ -121,9 +122,15 @@ export function rickshaw(c, x, y, o, t) {
 const actor = (key, x, y, o = {}) => ({ key, x, y, dir: 1, step: 0, walk: 0, hi: 0, tag: 0, ...o });
 const VENDORS = ['kamala', 'nimai', 'rahim'], vendors = VENDORS.map((k, i) => actor(k, STALLS[i] + 4, G + 6, { dir: i === 1 ? 1 : -1 }));
 const shoppers = [actor('lady', STALLS[0] + 88, G + 30, { dir: -1 }), actor('babu', STALLS[2] - 78, G + 32)];
-const cows = [actor('white', 812, G + 34, { name: 'Lokkhi', bell: true, ph: 0 }), actor('brown', 1016, G + 36, { name: 'Lokkhi\'s calf', z: 0.62, dir: -1, ph: 3 })];
+const cows = [actor('white', 812, G + 34, { name: 'Lokkhi', bell: true, ph: 0 }), actor('brown', 1016, G + 36, { name: 'Lokkhi\'s calf', z: 0.62, dir: -1, ph: 3 })]; cows.forEach((k, i) => { k.home = k.x; k.face = k.dir; k.bed = [950, 1078][i]; k.lie = 0; }); // the calf sleeps beside her mother
 const A = AT.mashi + 230, B = AT.lock - 230, herd = { x: A + 90, dir: 1, v: 0, step: 0, rest: 0, next: 5 }, farmer = actor('kartik', 0, G + 38), bulls = [actor('white', 0, G + 26, { name: 'Raja' }), actor('brown', 0, G + 40, { name: 'Badshah', bell: true })];
-const buffalo = { x: POND + 26, hi: 0, tag: 0 };
+const buffalo = { x: POND + 26, home: POND + 26, bed: POND - 184, face: -1, dir: 1, step: 0, walk: 0, lie: 0, hi: 0, tag: 0 }; let settled = false; // at night he leaves the pond and sleeps on the bank
+// Dusk: walk to bed, then lie down. Morning: get up, then walk back.
+function bedtime(a, dt, dark) {
+  const to = dark ? a.bed : a.home, d = to - a.x; if (!settled) { a.x = to; a.lie = dark ? 1 : 0; return; }
+  if (Math.abs(d) > 0.5) { if (a.lie > 0) { a.lie = Math.max(0, a.lie - dt * 0.6); return; } a.dir = Math.sign(d); a.walk = Math.min(1, a.walk + dt * 3); a.x += Math.sign(d) * Math.min(Math.abs(d), 26 * dt); a.step += dt * 3.4; a.graze = 0; return; }
+  a.x = to; a.walk = Math.max(0, a.walk - dt * 3); if (!a.walk) { a.dir = a.face; a.lie = Math.max(0, Math.min(1, a.lie + (dark ? dt : -dt) * 0.6)); }
+}
 const rick = { on: false, next: 9 + Math.random() * 14, x: 0, dir: 1, roll: 0, ped: 0, hi: 0, tag: 0 };
 const TRIPS = [['stranger'], ['shefali'], ['tuktuki', 'bablu'], ['baul']]; let trip = Math.floor(Math.random() * TRIPS.length), passers = [], nextTrip = 5 + Math.random() * 8;
 const busy = new URLSearchParams(location.search).get('town') === '1'; if (busy) { rick.next = 1; nextTrip = 1; }
@@ -135,7 +142,8 @@ export function stepTown(dt, w) {
   herd.next -= dt; if (herd.next <= 0) { herd.rest = herd.rest ? 0 : 1; herd.next = herd.rest ? 5 + Math.random() * 5 : 7 + Math.random() * 7; }
   herd.v = mix(herd.v, herd.rest ? 0 : 26, Math.min(1, dt * 3)); herd.x += herd.v * herd.dir * dt; herd.step += herd.v * dt * 0.13; if ((herd.dir > 0 && herd.x > B - 110) || (herd.dir < 0 && herd.x < A + 110)) { if (!herd.rest) { herd.rest = 1; herd.next = 3; herd.turn = true; } } if (herd.turn && !herd.rest) { herd.dir *= -1; herd.turn = false; herd.x += herd.dir * 6; }
   const wk = Math.min(1, herd.v / 24); Object.assign(farmer, { x: herd.x - herd.dir * 104, dir: herd.dir, step: herd.step * 1.35, walk: wk }); bulls.forEach((b, i) => Object.assign(b, { x: herd.x + herd.dir * (i ? 0 : 58), dir: herd.dir, step: herd.step + i * 1.3, walk: wk, graze: mix(b.graze || 0, herd.rest && !herd.turn ? 1 : 0, Math.min(1, dt * 1.6)) }));
-  cows.forEach(k => { k.ph += dt; k.graze = mix(k.graze || 0, k.ph % 13 < 8 ? 1 : 0, Math.min(1, dt * 1.6)); });
+  for (const a of [...cows, buffalo]) bedtime(a, dt, w.dark); settled = true;
+  cows.forEach(k => { k.ph += dt; k.graze = mix(k.graze || 0, !w.dark && !k.walk && k.ph % 13 < 8 ? 1 : 0, Math.min(1, dt * 1.6)); });
   if (!rick.on) { if (!w.night && !w.talking) rick.next -= dt; if (rick.next <= 0) { const right = Math.random() < 0.35; Object.assign(rick, { on: true, dir: right ? 1 : -1, x: right ? L : R }); } }
   else { const v = 92 * dt; rick.x += v * rick.dir; rick.roll += v / 27; rick.ped += v / 27 * 0.9; if (rick.x < L - 20 || rick.x > R + 20) { rick.on = false; rick.next = busy ? 2 : 22 + Math.random() * 26; } }
   if (!passers.length) { if (!w.night && w.rain < 0.3 && !w.talking) nextTrip -= dt; if (nextTrip <= 0) { const right = Math.random() < 0.4; trip = (trip + 1) % TRIPS.length; passers = TRIPS[trip].map((k, i) => actor(k, (right ? L : R) - (right ? 1 : -1) * i * 46, G + 60 + i * 5, { dir: right ? 1 : -1, walk: 1, v: P[k].z < 0.8 ? 44 : 38, step: i * 2 })); } }
@@ -155,8 +163,10 @@ export function drawTown(c, t, L, R, night, who, talk) {
   if (!P) return;
   STALLS.forEach((x, i) => { if (!inView(x, L, R)) return; if (night) return put(c, cover, x, G + 12); show(c, vendors[i], t, { hold: true, talk: vendors[i].talk || (who === i ? talk : 0) }); put(c, S[i], x, G + 12); });
   if (!night) for (const a of shoppers) if (inView(a.x, L, R)) show(c, a, t, { talk: a.talk || who < 0 && Math.sin(t * 0.7 + a.x) > 0.55 ? 1 : 0 });
-  for (const k of cows) if (inView(k.x, L, R)) { cattle(c, K[k.key], k.x, k.y, { ...k, graze: night ? 0 : k.graze }, t); label(c, k.x, k.y - 104 * (k.z || 1), k, k.name); }
-  if (inView(buffalo.x, L, R)) { // only his back and his opinions are above the water
+  for (const k of cows) if (inView(k.x, L, R)) { cattle(c, K[k.key], k.x, k.y, k, t); label(c, k.x, k.y - 104 * (k.z || 1), k, k.name); }
+  if (buffalo.x !== buffalo.home && inView(buffalo.x, L, R)) { // on his way out of the water, or asleep on the bank
+    const x = buffalo.x, wade = Math.max(0, Math.min(1, (122 - Math.abs(x - POND)) / 60)); c.save(); if (wade) { c.beginPath(); c.rect(x - 90, G - 110, 190, mix(148, 128, wade)); c.clip(); } cattle(c, K.buff, x, G + 36 + wade * 34, buffalo, t); c.restore(); label(c, x, G - 62, buffalo, 'Kalu');
+  } else if (inView(buffalo.x, L, R)) { // only his back and his opinions are above the water
     const x = buffalo.x, y = G + 15, b = Math.sin(t * 0.9) * 1.2; c.save(); c.beginPath(); c.rect(x - 90, y - 90, 190, 90); c.clip(); put(c, K.buff.body, x, y + 16 + b, 0, 0.9, 0.9); c.translate(x + 40, y - 14 + b - buffalo.hi * 6); c.rotate(-0.12 + Math.sin(t * 0.8) * 0.05); put(c, K.buff.head, 0, 0, 0, 0.95, 0.95); c.fillStyle = c.strokeStyle = '#241a1c'; if (t % 5 < 1.4) { c.lineWidth = 1.5; c.beginPath(); c.arc(11, -4, 2.6, 0.2, 2.9); c.stroke(); } else { c.beginPath(); c.ellipse(11, -4, 2.4, 3, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(12, -5.2, 1, 0, 7); c.fill(); } c.restore();
     c.strokeStyle = 'rgba(244,250,250,.65)'; c.lineWidth = 1.4; for (const q of [0, 0.5]) { const k = (t * 0.3 + q) % 1; c.globalAlpha = 1 - k; c.beginPath(); c.ellipse(x + 4, y, 50 + k * 14, 4 + k * 4, 0, 0, Math.PI); c.stroke(); } c.globalAlpha = 1; label(c, x + 20, y - 60, buffalo, 'Kalu, on holiday');
   }
@@ -167,12 +177,16 @@ export function drawTraffic(c, t, L, R) {
   if (!P) return; for (const p of passers) if (inView(p.x, L, R)) show(c, p, t);
   if (rick.on && inView(rick.x, L, R, 130)) { rickshaw(c, rick.x, G + 78, rick, t); label(c, rick.x, G - 94, rick, 'Madan\'s rickshaw'); }
 }
+// the name of the sleeping animal that was touched, if any
+export function napAt(x, y) {
+  const a = [...cows, buffalo].find(a => a.lie > 0.5 && Math.abs(x - a.x) < 66 * (a.z || 1) && y < G + 42 && y > G + 36 - 62 * (a.z || 1)); if (!a) return ''; a.hi = a.tag = 1; return a.name || 'Kalu';
+}
 // returns what was touched, so the game can make its sound
 export function townAt(x, y, night) {
   const hit = (a, w, h, base = a.y) => Math.abs(x - a.x) < w && y < base + 6 && y > base - h, poke = (a, s) => { a.hi = a.tag = 1; touched = a.name || (a === rick ? 'Madan\'s rickshaw' : a === buffalo ? 'Kalu, on holiday' : P[a.key].name); return s; };
   if (rick.on && hit(rick, 85, 160, G + 78)) return poke(rick, 'ring'); for (const p of passers) if (hit(p, 26, 135 * P[p.key].z)) return poke(p, p.key === 'baul' ? 'song' : 'hello');
   if (!night) { for (const a of [...shoppers, farmer]) if (hit(a, 26, 135)) return poke(a, 'hello'); for (const b of bulls) if (hit(b, 48, 90)) return poke(b, 'moo'); for (const v of vendors) if (hit(v, 60, 135)) return poke(v, 'hello'); }
-  for (const k of cows) if (hit(k, 50 * (k.z || 1), 90 * (k.z || 1))) return poke(k, k.z ? 'calf' : 'moo'); if (hit(buffalo, 66, 60, G + 18)) return poke(buffalo, 'moo'); return null;
+  for (const k of cows) if (hit(k, 50 * (k.z || 1), 90 * (k.z || 1))) return poke(k, k.z ? 'calf' : 'moo'); if (hit(buffalo, 66, 60, G + 18)) return poke(buffalo, 'low'); return null;
 }
 // From the thirtieth morning she leans at her window, a brush still in her hair.
 export function drawNirupama(c, x, y, t, talk) {

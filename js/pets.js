@@ -1,4 +1,4 @@
-// Bhulu, a desi dog, and Putu, a cat. They come and go as they please, and not often.
+// Bhulu and Soshi, two desi dogs, and Putu, a cat. They come and go as they please, and not often.
 import { wash, ell, ink, reseed, grain, freeze, AT, G, BAJAR } from './paint.js';
 
 const Q = 3, soft = { amt: 0.04, depth: 2, blooms: 2, rim: 0.5, a: 0.9 };
@@ -21,21 +21,26 @@ export function buildPets() {
       body: part(70, 40, 35, 20, x => { wash(x, [[-24, -5], [-10, -10], [8, -8], [21, -11], [26, -3], [21, 8], [4, 7], [-14, 7], [-26, 6]], white, soft); wash(x, ell(-9, -4, 11, 7, 9), ginger, { ...soft, under: false }); wash(x, ell(12, -5, 6, 4, 8), '#5a4b44', { ...soft, under: false }); }),
       head: part(46, 44, 16, 26, x => { wash(x, [[-7, -9], [-6, -23], [2, -14]], ginger, soft); wash(x, [[6, -14], [12, -23], [14, -9]], white, soft); wash(x, ell(4, -4, 13, 11.500, 12), white, soft); wash(x, [[-8, -8], [-2, -15], [5, -14], [3, -6], [-5, -2]], ginger, { ...soft, under: false, rim: 0.2 }); x.fillStyle = '#d9776c'; x.beginPath(); x.ellipse(15, -2, 1.8, 1.3, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(74,59,50,.6)'; x.lineWidth = 0.7; for (const q of [-1, 1.5, 4]) { x.beginPath(); x.moveTo(12, 0); x.lineTo(23, q - 1); x.stroke(); } }),
       curl: part(64, 34, 32, 26, x => { wash(x, ell(0, -8, 24, 12, 14), white, soft); wash(x, ell(-6, -10, 12, 8, 10), ginger, { ...soft, under: false }); wash(x, ell(14, -7, 9, 8, 10), white, soft); wash(x, [[7, -12], [8, -20], [14, -14]], ginger, soft); wash(x, [[15, -14], [20, -19], [21, -10]], white, soft); ink(x, [[14, -6], [18, -6]], 1.2, 0.9); ink(x, [[-22, -4], [-6, 2], [12, 0]], 5, 0.8, ginger); }) },
+    soshi: { col: '#f6f1e6', dark: '#d9d0c2', scale: 0.92, leg: 4.6, long: 24, tail: 5.6, name: 'Soshi',
+      body: part(70, 40, 35, 20, x => { wash(x, [[-25, -6], [-14, -10], [6, -10], [22, -13], [27, -4], [22, 9], [8, 6], [-12, 5], [-24, 8], [-28, 1]], '#f6f1e6', soft); for (const [a, b, r, q] of [[-17, -3, 7, 5], [1, -5, 5.5, 3.8], [12, 1, 3.4, 2.8], [-5, 3, 2.6, 2]]) wash(x, ell(a, b, r, q, 10), '#38323a', { ...soft, under: false, amt: 0.1 }); }),
+      head: part(46, 44, 16, 26, x => { wash(x, [[-6, -8], [-9, -21], [1, -14]], '#38323a', soft); wash(x, [[-8, 4], [-9, -8], [-1, -15], [9, -13], [13, -6], [23, -3], [23, 3], [11, 6], [2, 8]], '#f6f1e6', soft); wash(x, [[-9, -7], [-2, -14], [3, -12], [2, -5], [-5, -2]], '#38323a', { ...soft, under: false, rim: 0.2 }); wash(x, [[1, -13], [6, -23], [10, -20], [12, -14], [8, -11]], '#f6f1e6', soft); wash(x, ell(11, 1, 3.4, 2.2, 8), '#ef9a92', { a: 0.4, under: false, rim: 0, blooms: 0, depth: 1 }); x.fillStyle = '#2b1f1c'; x.beginPath(); x.ellipse(23, -2.4, 2.4, 1.9, 0, 0, 7); x.fill(); ink(x, [[-7, 3], [-1, 7], [5, 8]], 3, 0.95, '#c8402f'); x.fillStyle = '#e0b04a'; x.beginPath(); x.arc(2, 10, 2.2, 0, 7); x.fill(); }),
+      curl: part(64, 34, 32, 26, x => { wash(x, ell(0, -8, 26, 13, 14), '#f6f1e6', soft); for (const [a, b, r, q] of [[-12, -11, 8, 5], [0, -5, 4, 3], [-20, -3, 3, 2.4]]) wash(x, ell(a, b, r, q, 10), '#38323a', { ...soft, under: false, amt: 0.1 }); wash(x, ell(14, -5, 11, 8, 10), '#f6f1e6', soft); wash(x, ell(21, -3, 6, 4, 8), '#fbf7ee', soft); wash(x, [[8, -11], [7, -19], [15, -12]], '#38323a', soft); ink(x, [[13, -7], [17, -6]], 1.3, 0.9); ink(x, [[6, -1], [9, 1]], 3, 0.9, '#c8402f'); ink(x, [[-24, -4], [-10, 1], [8, 1]], 5, 0.8, '#d9d0c2'); }) },
   };
 }
 // Where Putu likes to sit: roofs, a wall, a step, the top of the straw.
 const PERCH = [[AT.doctor - 82, G - 266], [AT.mashi - 112, G - 171], [AT.mashi + 112, G - 171], [AT.lock + 88, G - 240], [1630, G - 104], [AT.lock - 96, G - 11], [AT.master - 112, G - 13], [224, G - 104]];
 const quick = new URLSearchParams(location.search).get('pets') === '1', wait = (a, b) => (quick ? 1.5 : a + Math.random() * (b - a));
 export const fox = { who: 'fox', act: true, on: false, x: 0, y: 0, dir: 1, ph: 'walk', step: 0, t: 0, v: 0, hi: 0, tag: 0 };
-export const pets = ['bhulu', 'putu'].map((who, i) => ({ who, on: false, next: i ? wait(22, 70) : wait(14, 50), x: 0, y: 0, dir: 1, ph: 'walk', step: 0, t: 0, v: 0, hi: 0, tag: 0 }));
+export const pets = ['bhulu', 'putu', 'soshi'].map((who, i) => ({ who, on: false, next: i ? wait(22, 70) : wait(14, 50), x: 0, y: 0, dir: 1, ph: 'walk', step: 0, t: 0, v: 0, hi: 0, tag: 0 }));
 
 // At night the lane is theirs: they sleep under one lamp, get up, and go and sleep under another.
-const homes = [[60, 1010, G + 72], [96, 640, G + 62]];
-function linger(p, i, dt, w) {
-  if (!p.on) { p.next = (p.next || 0) - dt; if (p.next > 0 && !w.fresh) return; const x = w.lamp + (i ? 108 : 58); if (!w.fresh && x > w.cam - 40 && x < w.cam + w.vw + 40) Object.assign(p, { x: w.cam + w.vw + 60, ph: 'walk', to: x }); else Object.assign(p, { x, ph: i ? 'sit' : 'sleep' }); return Object.assign(p, { on: true, y: homes[i][2], dir: -1, v: 0, t: 0, out: false, stay: 14 + Math.random() * 20 }); }
-  p.t += dt; let want = 0; if (p.ph === 'perch' || p.ph === 'follow') { p.ph = 'walk'; p.to = w.lamp + 60; p.y = homes[i][2]; }
+const homes = [[58, G + 72], [108, G + 62], [196, G + 76]]; // how far from the lamp, and how near to us
+function linger(p, n, dt, w) {
+  const i = p.who === 'putu', [far, near] = homes[n];
+  if (!p.on) { p.next = (p.next || 0) - dt; if (p.next > 0 && !w.fresh) return; const x = w.lamp + far; if (!w.fresh && x > w.cam - 40 && x < w.cam + w.vw + 40) Object.assign(p, { x: w.cam + w.vw + 60, ph: 'walk', to: x }); else Object.assign(p, { x, ph: i ? 'sit' : 'sleep' }); return Object.assign(p, { on: true, y: near, dir: -1, v: 0, t: 0, out: false, stay: 14 + Math.random() * 20 }); }
+  p.t += dt; let want = 0; if (p.ph === 'perch' || p.ph === 'follow') { p.ph = 'walk'; p.to = w.lamp + far; p.y = near; }
   if (p.ph === 'walk') { p.out = false; const d = p.to - p.x; p.dir = d < 0 ? -1 : 1; want = i ? 44 : 62; if (Math.abs(d) < 4) { p.ph = Math.random() < 0.6 ? 'sleep' : 'sit'; p.t = 0; p.stay = 12 + Math.random() * 22; } }
-  else if (p.t > p.stay) { if (p.ph === 'sleep') { p.ph = 'sit'; p.t = 0; p.stay = 3; } else { p.ph = 'walk'; p.t = 0; p.to = w.lamp + (i ? 40 : -20) + (Math.random() - 0.5) * 300; const o = pets[1 - i]; if (Math.abs(p.to - (o.to ?? o.x)) < 80) p.to += 110; } }
+  else if (p.t > p.stay) { if (p.ph === 'sleep') { p.ph = 'sit'; p.t = 0; p.stay = 3; } else { p.ph = 'walk'; p.t = 0; for (let k = 0; k < 9; k++) { p.to = w.lamp + far - 70 + (Math.random() - 0.5) * 300; if (!pets.some(o => o !== p && o.on && Math.abs(p.to - (o.ph === 'walk' ? o.to : o.x)) < 80)) break; } } }
   p.v += (want - p.v) * Math.min(1, dt * 6); p.x += p.v * p.dir * dt; p.step += p.v * dt * (i ? 0.2 : 0.15);
 }
 // Bhulu knows everybody in Shiulipur. Anybody else is told so, all the way down the lane.
@@ -75,8 +80,8 @@ function arrive(p, w) {
     const spot = PERCH.filter(([x]) => x > w.cam + w.vw + 40 && x < w.cam + w.vw + 800); // never pops up in plain sight
     if (w.riding && spot.length) { const s = spot[Math.floor(Math.random() * spot.length)]; return Object.assign(p, { ph: 'perch', x: s[0], y: s[1], dir: -1, stay: 25 }); }
     p.y = G + 36;
-  } else { p.y = G + 66; if (w.riding && Math.random() < 0.55) return Object.assign(p, { ph: 'follow', side: Math.random() < 0.5 ? -108 : 128, x: w.cam - 70, dir: 1, stay: 9 + Math.random() * 8 }); }
-  p.x = left ? w.cam - 70 : w.cam + w.vw + 70; const o = pets.find(q => q !== p && q.on); for (let i = 0; i < 9; i++) { p.to = w.cam + w.vw * (0.25 + Math.random() * 0.6); if (Math.abs(p.to - w.me) > 95 && !(o && Math.abs(p.to - (o.to ?? o.x)) < 90)) break; }
+  } else { p.y = G + 66; if (w.riding && Math.random() < 0.55) return Object.assign(p, { ph: 'follow', side: (o => o ? (o.side > 0 ? -108 : 128) : Math.random() < 0.5 ? -108 : 128)(pets.find(o => o !== p && o.on && o.ph === 'follow')), x: w.cam - 70, dir: 1, stay: 9 + Math.random() * 8 }); }
+  p.x = left ? w.cam - 70 : w.cam + w.vw + 70; for (let i = 0; i < 9; i++) { p.to = w.cam + w.vw * (0.25 + Math.random() * 0.6); if (Math.abs(p.to - w.me) > 95 && !pets.some(o => o !== p && o.on && Math.abs(p.to - (o.to ?? o.x)) < 90)) break; }
 }
 export function petAt(x, y) { const p = [...pets, fox].find(q => q.on && Math.hypot(x - q.x, y - q.y + 24) < 40); if (p) { p.hi = 1; p.tag = 1; p.word = ''; if (p.ph === 'sleep') { p.ph = 'sit'; p.t = 0; } } return p; }
 
@@ -101,7 +106,8 @@ export function drawPets(c, t) {
     const nod = Math.sin(t * 0.9 + (cat ? 2 : 0)) * 0.07 - p.hi * 0.16; put(c, f.head, hx, hy, nod);
     c.translate(hx, hy); c.rotate(nod); const shut = t % 3.9 < 0.14; c.strokeStyle = c.fillStyle = '#2b1f1c'; c.lineWidth = 1.2;
     if (shut || p.hi > 0.5) { c.beginPath(); c.arc(9, -5, 2, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); } else { c.beginPath(); c.ellipse(9, -5, cat ? 1.7 : 1.6, 2, 0, 0, 7); c.fill(); }
-    if (p.who === 'bhulu' && (p.hi > 0 || p.ph === 'follow')) { c.fillStyle = '#d8685e'; c.beginPath(); c.ellipse(17, 6 + Math.sin(t * 9), 2.4, 4, 0.2, 0, 7); c.fill(); }
+    if (p.who === 'soshi') { c.strokeStyle = '#2b1f1c'; c.lineWidth = 0.9; for (const [a, b] of [[7.4, 5.4], [8.8, 8], [10.4, 10.6]]) { c.beginPath(); c.moveTo(a, -6.8); c.lineTo(b, -9.2); c.stroke(); } } // eyelashes
+    if (!cat && p.who !== 'fox' && (p.hi > 0 || p.ph === 'follow')) { c.fillStyle = '#d8685e'; c.beginPath(); c.ellipse(17, 6 + Math.sin(t * 9), 2.4, 4, 0.2, 0, 7); c.fill(); }
     c.restore();
   }
 }

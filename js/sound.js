@@ -4,7 +4,7 @@ export const audio = { get on() { return on; }, set on(v) { on = v; if (!v) for 
 const allowed = () => navigator.userActivation?.hasBeenActive ?? true; // before the first tap, browsers would only queue the sounds up
 function ready() { if (!ac) { ac = new AudioContext(); load(); } if (ac.state === 'suspended') ac.resume(); return ac; }
 // Every clip is fetched once, after the first tap. Until it is here, or if it never comes, the old synthesised voice is used.
-const CLIPS = { cat: 3, dog: 2, owl: 2, fox: 2, cricket: 2 }, clips = {};
+const CLIPS = { cat: 3, dog: 2, owl: 2, fox: 2, cricket: 2, cow: 1, goat: 3 }, clips = {};
 function load() {
   for (const [k, n] of Object.entries(CLIPS)) for (let i = 1; i <= n; i++) fetch(`sounds/${k}-${i}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).then(b => { clips[`${k}-${i}`] = b; }).catch(() => {});
 }
@@ -28,13 +28,14 @@ export function tone(f, len = 0.5, vol = 0.07, delay = 0, type = 'sine', to = f)
 }
 export const bell = () => [0, 0.13].forEach(d => { tone(2093, 0.8, 0.045, d); tone(3520, 0.45, 0.018, d); });
 export const thud = () => tone(150, 0.16, 0.16, 0, 'triangle', 80);
-export const bleat = () => [0, 0.09, 0.18, 0.27].forEach(d => tone(430, 0.11, 0.035, d, 'sawtooth', 380));
-export const bark = () => clip(`dog-${any(2)}`, 0.22, near(1)) || [0, 0.2].forEach(d => tone(310, 0.12, 0.06, d, 'square', 170));
+export const bleat = () => clip(`goat-${any(3)}`, 0.2, near(1.04)) || [0, 0.09, 0.18, 0.27].forEach(d => tone(430, 0.11, 0.035, d, 'sawtooth', 380));
+export const bark = (k = 1) => clip(`dog-${any(2)}`, 0.22, near(k)) || [0, 0.2].forEach(d => tone(310, 0.12, 0.06, d, 'square', 170));
 export const meow = () => { if (clip(`cat-${any(3)}`, 0.2, near(1.04))) return; tone(620, 0.22, 0.035, 0, 'triangle', 880); tone(880, 0.35, 0.03, 0.2, 'triangle', 520); };
 // the paper leaves his hand, and lands: a little whoop, then pip-pop
 export const whoop = () => { tone(392, 0.24, 0.045, 0, 'sine', 988); tone(784, 0.16, 0.012, 0.05, 'triangle', 1568); };
 export const pip = () => { tone(784, 0.13, 0.06, 0, 'sine', 659); tone(1175, 0.22, 0.045, 0.09, 'sine', 1047); };
-export const moo = (k = 1) => { tone(150 * k, 1.1, 0.05, 0, 'triangle', 118 * k); tone(300 * k, 0.9, 0.018, 0.04, 'sawtooth', 236 * k); };
+// k: 1 a cow, higher for the calf, lower for the buffalo
+export const moo = (k = 1) => { if (clip('cow-1', 0.24, near(k > 1 ? 1.35 : k))) return; tone(150 * k, 1.1, 0.05, 0, 'triangle', 118 * k); tone(300 * k, 0.9, 0.018, 0.04, 'sawtooth', 236 * k); };
 export const kring = () => { for (let i = 0; i < 5; i++) { tone(2100, 0.14, 0.02, i * 0.07); tone(2650, 0.1, 0.012, i * 0.07 + 0.02); } };
 export const caw = n => { for (let i = 0; i < n; i++) { const d = i * 0.27 + Math.random() * 0.05; tone(560, 0.17, 0.022, d, 'sawtooth', 430); tone(840, 0.15, 0.01, d, 'triangle', 640); } };
 // hukka-hua: what a Bengali fox says, and then what all the others say

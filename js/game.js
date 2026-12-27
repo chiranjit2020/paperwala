@@ -2,7 +2,7 @@ import { W, H, G, AT, POND, STALLS, BAJAR, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPR
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
 import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS } from './content.js';
 import { buildPets, pets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
-import { buildTown, stepTown, drawTown, drawTraffic, townAt, vendorGreets, drawLoad, rickAt, drawNirupama, touched, strangerAt } from './town.js';
+import { buildTown, stepTown, drawTown, drawTraffic, townAt, napAt, vendorGreets, drawLoad, rickAt, drawNirupama, touched, strangerAt } from './town.js';
 import { buildCinema, stepScene, drawScene, drawFar, drawRails, drawTrain, drawTrainLight, night, drawPosts, drawShutter, sceneLights, hushEyes, actorAt, playing, setStage, SCENES, THOUGHTS, DREAMS, LIGHTS, bench, porch } from './cinema.js';
 import { makePuzzle, mount } from './puzzle.js';
 import { mount as mountTorn, gridFor } from './torn.js';
@@ -460,15 +460,16 @@ function touch(e) {
   { const i = LAMPS.findIndex(l => near(l[0], l[1], 46)); if (i >= 0 && nightRide && mode === 'stop' && bub?.go === LIGHT && target === i) return $('opts').firstChild.click(); if (i >= 0) { tone(1400, 0.4, 0.02); return; } }
   if (Math.abs(x - AT.doctor - 38) < 26 && y > G - 190 && y < G - 10 && mode !== 'stop') { basket.y = Math.min(1, basket.y + 0.4); tap(); return; }
   if (scare(x, y, 46)) { caw(2); buzz(8); return; }
-  { const p = petAt(x, y); if (p) { if (p.who === 'fox') howl(1); else (p.who === 'putu' ? meow : bark)(); mind({ fox: 'Fox', putu: 'Putu', bhulu: 'Bhulu' }[p.who]); buzz(10); return; } }
+  { const p = petAt(x, y); if (p) { voice(p.who); mind({ fox: 'Fox', putu: 'Putu', bhulu: 'Bhulu', soshi: 'Soshi' }[p.who]); buzz(10); return; } }
   { const a = actorAt(x, y); if (a) { tone(660, 0.18, 0.035, 0, 'sine', 780); return; } }
+  { const n = napAt(x, y); if (n) { buzz(6); if (mode === 'idle') aside(n, 'is fast asleep.'); return; } }
   if (mode === 'idle' && asleep()) {
     if (hushEyes((x - cam - vw / 2) * zoom + vw / 2, y, q => farX(q))) { tone(240, 0.3, 0.03, 0, 'sine', 120); return; }
     const i = HOUSES.findIndex(h => Math.abs(x - h.x) < 120 && y > G - h.roof && y < G); if (i >= 0) { if (i === 4) curtain = 1; tone(392, 1.2, 0.025); tone(523, 1.4, 0.02, 0.25); aside('', DREAMS[i]); return; }
     if (y > G - 130 && !near(LAMP, G - 171, 42)) { Object.assign(lure, { x, y: Math.min(y, G + 120), to: 1, t: 5 }); tone(1568, 0.7, 0.012, 0, 'sine', 2093); return; }
   }
   if (!gone() && Math.abs(x - me.x) < 75 && y > G - 110 && y < G + 120) { me.ring = 1; bell(); buzz([12, 60, 12]); scatter = 1; return; }
-  { const w = townAt(x, y, asleep()); if (w) { buzz(10); mind(touched); if (w === 'ring') kring(); else if (w === 'song') [392, 440, 523, 440, 587, 523, 440, 392].forEach((f, i) => tone(f, 0.5, 0.04, i * 0.22, 'triangle')); else if (w === 'moo') moo(); else if (w === 'calf') moo(1.7); else { tone(660, 0.18, 0.035, 0, 'sine', 780); tone(880, 0.22, 0.03, 0.13); } return; } }
+  { const w = townAt(x, y, asleep()); if (w) { buzz(10); mind(touched); if (w === 'ring') kring(); else if (w === 'song') [392, 440, 523, 440, 587, 523, 440, 392].forEach((f, i) => tone(f, 0.5, 0.04, i * 0.22, 'triangle')); else if (w === 'moo') moo(); else if (w === 'low') moo(0.72); else if (w === 'calf') moo(1.7); else { tone(660, 0.18, 0.035, 0, 'sine', 780); tone(880, 0.22, 0.03, 0.13); } return; } }
   if (goatAt && near(AT.lock + 80, G - 8, 60)) { tone(300, 0.5, 0.03, 0, 'sine', 220); return; }
   if (!goatAt && day >= 5 && near(GOAT, G, 58)) { goatHop = 1; bleat(); buzz(10); return; }
   if (day >= 2 && near(LAMP, G - 171, 42)) { lampOn = !lampOn; tap(); return; }
@@ -524,6 +525,7 @@ function stepView(dt) {
 let subAt = 0;
 function subtitle(who, text) { clearTimeout(subAt); const e = $('sub'); if (!text) { e.classList.remove('on'); return; } $('subwho').textContent = who ? who + ': ' : ''; $('subsay').textContent = text; e.classList.toggle('told', !who); e.classList.add('on'); }
 function aside(who, text) { if (playing()) return; subtitle(who, text); subAt = setTimeout(() => subtitle(), 2200 + text.length * 45); } // what somebody is thinking
+const voice = who => who === 'fox' ? howl(1) : who === 'putu' ? meow() : bark(who === 'soshi' ? 1.22 : 1);
 const mind = n => { if (mode === 'idle' && THOUGHTS[n]) aside(n, THOUGHTS[n]); };
 setStage({
   sub: subtitle,
@@ -781,8 +783,8 @@ function step(dt) {
   stepCrows(dt, { cam, vw, night: asleep(), rain: air.rain }); if (mode === 'ride' && me.v > 20 && scare(me.x + 70, G + 70, 88)) caw(2); else if (!asleep() && air.rain < 0.3 && Math.random() < dt * 0.02) caw(1 + Math.floor(Math.random() * 2));
   { const x = rickAt(); if (x !== null && scare(x, G + 70, 75) && x > cam && x < cam + vw) caw(1); }
   stepView(dt); const life = stepLife(dt);
-  stepTown(dt, { cam, vw, night: asleep(), rain: air.rain, talking: ['stop', 'visit', 'tea'].includes(mode) || playing() });
-  stepPets(dt, { cam, vw, me: me.x, riding: mode === 'ride', night: asleep(), rain: air.rain, ...life, stranger: strangerAt(), cry(who) { if (!document.querySelector('.veil:not([hidden])')) (who === 'putu' ? meow : bark)(); } });
+  stepTown(dt, { cam, vw, dark: !!env && (env.h > sky.sunset + 0.6 || env.h < sky.sunrise - 0.3), night: asleep(), rain: air.rain, talking: ['stop', 'visit', 'tea'].includes(mode) || playing() });
+  stepPets(dt, { cam, vw, me: me.x, riding: mode === 'ride', night: asleep(), rain: air.rain, ...life, stranger: strangerAt(), cry(who) { if (!document.querySelector('.veil:not([hidden])')) voice(who); } });
   lean = clamp(lean + (['stop', 'visit', 'tea'].includes(mode) ? dt : -dt) * 0.9);
   if (visit) stepVisit(dt); seeCam = clamp(seeCam + (panTo || (visit && visit.ph !== 'back') ? dt : -dt) * 1.1); sprout = Math.min(1, sprout + dt * 0.6);
   basket.y = clamp(basket.y + Math.sign(basket.to - basket.y) * Math.min(dt * 0.9, Math.abs(basket.to - basket.y))); lit.forEach((v, i) => { lit[i] = clamp(v + Math.sign(litTo[i] - v) * Math.min(dt * 1.1, Math.abs(litTo[i] - v))); });
