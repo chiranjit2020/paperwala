@@ -254,7 +254,7 @@ $('sound').onclick = () => { audio.on = save.sound = !save.sound; soundIcon(); k
 let bub = null, bubAt = 0;
 function place(only) {
   const h = HOUSES[bub.s], who = bub.s < 4, b = $('bubble'), w = b.offsetWidth, x = (((bub.at ?? h.x + (bub.s === 1 ? 0 : who ? 90 : 0)) - cam - vw / 2) * zoom + vw / 2) * s, left = clamp(x - w * (who ? 0.62 : 0.5), 16, innerWidth - w - 16);
-  b.style.left = left + 'px'; b.style.bottom = Math.min(innerHeight - (GY + (G - (bub.up ?? (bub.s === 1 ? 262 : who ? 146 : h.roof + 4)) - GY) * zoom) * s, innerHeight - b.offsetHeight - 70) + 'px';
+  b.style.left = left + 'px'; b.style.bottom = Math.min(innerHeight - (GY + (G - (bub.up ?? (bub.s === 1 ? 304 : who ? 154 : h.roof + 4)) - GY) * zoom) * s, innerHeight - b.offsetHeight - 70) + 'px';
   b.style.setProperty('--tail', clamp(x - left, 30, w - 30) + 'px'); if (only !== true) edge(b);
 }
 function say(t, done) {
