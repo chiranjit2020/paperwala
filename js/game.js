@@ -9,6 +9,7 @@ import { requestHint, between, setup } from './earn.js';
 import { WORDS, WRONG, RIGHT } from './words.js';
 import { sky, hour, refresh, useMyPlace } from './weather.js';
 import { edge, paper } from './edges.js';
+import { MOMENTS, WEATHERS, moment, palette, wear, over, blend, hex, heat, chill } from './mood.js';
 import { today } from './news.js';
 import * as counter from './count.js';
 import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, rainSound, ambient } from './sound.js';
@@ -57,13 +58,9 @@ function build() {
   S.goat = sprite(110, 90, 2, c => goat(c, 48, 84)); S.goatZ = sprite(120, 84, 2, c => goat(c, 54, 78, true)); S.clump = sprite(290, 160, 1, clump);
   S.sun = sprite(120, 120, 2, c => wash(c, ell(60, 60, 34, 34, 20), '#f2904a', { under: false, a: 0.85, blooms: 3, rim: 0.25, amt: 0.05 }));
   const paintedSky = (stops, clouds) => { const c = document.createElement('canvas'); c.width = 560; c.height = 480; paintSky(c.getContext('2d'), 560, 480, stops, clouds); return c; };
-  S.sky = {
-    night: paintedSky(['#3d4d78', '#566892', '#7c86a8', '#a197a8'], ['#4b5b88', '#6a789c', '#36456e']),
-    dawn: paintedSky(['#8fb0c6', '#c4cbcf', '#f2d3b0', '#f5ab7c'], ['#f7dcc0', '#e9a894', '#a8bfd0']),
-    day: paintedSky(['#8fc0d2', '#b4d6da', '#dfe9dc', '#f5e8c8'], ['#f8f4e8', '#a4cdd8', '#fbf6ea']),
-    dusk: paintedSky(['#7d86b4', '#c295ac', '#ee9f7c', '#f7bd72'], ['#e58a7c', '#f4c49a', '#8a7fae']),
-    grey: paintedSky(['#93a1ac', '#aab4ba', '#c3c8c6', '#d6d2c6'], ['#7f8d9a', '#c9cdcb', '#96a2ab']),
-  };
+  S.live = {}; leafKey = ''; const skies = {}, order = Object.keys({ ...MOMENTS, ...WEATHERS }); // each sky is painted the first time it is needed
+  S.sky = k => skies[k] ||= (reseed(40 + order.indexOf(k)), (q => freeze(paintedSky(q.sky, q.wet)))(MOMENTS[k] || WEATHERS[k]));
+  S.puff = [0, 1, 2].map(i => sprite(330, 120, 0.8, c => { for (let n = 0; n < 7; n++) wash(c, ell(56 + n * 36, 74 - Math.sin((n + 0.6) / 7 * Math.PI) * (20 + i * 9) + (n % 2) * 6, 42, 24 + ((n * 7 + i * 5) % 11), 14), '#ffffff', { a: 0.5, amt: 0.14, under: false, rim: 0, blooms: 2 }); }));
   const soft = (rgb, stops) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [k, a] of stops) g.addColorStop(k, `rgba(${rgb},${a})`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return freeze(c); };
   S.glow = soft('255,200,106', [[0, 0.62], [0.4, 0.24], [1, 0]]); S.fog = soft('244,240,232', [[0, 1], [1, 0]]); S.beam = soft('255,206,120', [[0, 1], [1, 0]]);
   S.tuft = [0, 1, 2].map(() => sprite(40, 30, 2, tuftSprite));
@@ -78,26 +75,45 @@ function size() {
 }
 
 /* ---------- light: device clock, real sunrise and sunset ---------- */
-const TINT = { night: ['#5a6aa4', 0.62, 1], dawn: ['#a9aecb', 0.26, 0.45], day: ['#ffffff', 0, 0], dusk: ['#eba486', 0.34, 0.5] };
 let env = null, rideShift = 0;
+// What is in the air right now. It drifts towards the real weather, so rain rolls in instead of switching on.
+const now0 = () => ({ cloud: sky.cloud, rain: sky.rain, fog: sky.fog, wind: sky.wind, storm: sky.storm ? 1 : 0, hot: heat(sky), cold: chill(sky), wet: sky.rain > 0 ? 1 : wetFor(100) ? 0.75 : 0, bow: 0 });
+const wetFor = min => !!sky.wetAt && Date.now() - sky.wetAt < min * 6e4, air = now0();
+function drift(dt) {
+  const to = now0(); if (sky.rain < 0.1 && wetFor(45) && env?.sun > 0.02 && env.sun < 0.98) to.bow = 1;
+  for (const k in to) { const d = to[k] - air[k], v = dt * (k === 'bow' ? 0.12 : 0.22); air[k] = Math.abs(d) <= v ? to[k] : air[k] + Math.sign(d) * v; }
+}
+const phase = (p => p >= 0 && p <= 1 ? p : ((((Date.now() / 864e5 - 10962.76) / 29.530588) % 1) + 1) % 1)(parseFloat(new URLSearchParams(location.search).get('moon'))), full = (1 - Math.cos(phase * 2 * Math.PI)) / 2; // tonight's real moon
 function light() {
-  let h = hour() + rideShift; const r = sky.sunrise, z = sky.sunset;
-  const K = [[-9, 'night'], [r - 1.4, 'night'], [r, 'dawn'], [r + 1.7, 'day'], [z - 1.7, 'day'], [z, 'dusk'], [z + 1.2, 'night'], [40, 'night']];
-  const i = K.findIndex(k => h < k[0]), a = K[i - 1], b = K[i], k = clamp((h - a[0]) / (b[0] - a[0])), A = TINT[a[1]], B = TINT[b[1]];
-  const p = (h - r) / (z - r);
-  env = { a: a[1], b: b[1], k, tints: [[A[0], A[1] * (1 - k)], [B[0], B[1] * k]], dark: mix(A[2], B[2], k), sun: p > -0.06 && p < 1.06 ? p : null, h };
-  document.body.classList.toggle('night', env.dark > 0.62);
+  const h = hour() + rideShift, r = sky.sunrise, z = sky.sunset, m = moment(h, r, z), A = MOMENTS[m.a].tint, B = MOMENTS[m.b].tint, p = (h - r) / (z - r), moonlit = t => t[1] - (t[2] === 1 ? full * 0.1 : 0);
+  env = { ...m, tints: [[A[0], moonlit(A) * (1 - m.k)], [B[0], moonlit(B) * m.k]], dark: mix(A[2], B[2], m.k), sun: p > -0.06 && p < 1.06 ? p : null, h };
+}
+// Leaves and clouds are repainted by the weather: deep and shining in rain, slate in a storm, milky in fog, dusty in heat.
+let leafKey = '';
+function season() {
+  const low = env.sun === null ? 0 : (1 - Math.sin(clamp(env.sun) * Math.PI)) * (1 - air.cloud * 0.8), key = [air.rain, air.storm, air.fog, air.hot, air.cold, air.cloud, low].map(v => Math.round(v * 6)).join('') + env.a + Math.round(env.k * 4) + (env.sun > 0.5); if (key === leafKey || !S.sky) return; leafKey = key;
+  const dip = (im, washes) => { const w = im.width, h = im.height, o = document.createElement('canvas'); o.width = w; o.height = h; const x = o.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-atop'; washes(x, w, h); return freeze(o); }, keep2 = (name, im) => { S.live[name]?.close?.(); S.live[name] = im; };
+  const wet = (x, w, h, k) => {
+    const lay = (c, a, a2 = a) => { if (a * k < 0.01 && a2 * k < 0.01) return; const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, `rgba(${c},${a * k})`); g.addColorStop(1, `rgba(${c},${a2 * k})`); x.fillStyle = g; x.fillRect(0, 0, w, h); };
+    lay('96,116,120', 0.2 * air.cloud); lay('16,84,62', 0.42 * air.rain); lay('226,246,238', 0.3 * air.rain, 0); lay('34,44,86', 0.4 * air.storm); lay('232,196,96', 0.42 * air.hot, 0.3 * air.hot); lay('196,214,224', 0.36 * air.cold, 0.1 * air.cold); lay('228,230,224', 0.62 * air.fog, 0.42 * air.fog);
+    if (low > 0.08) { const L = env.sun > 0.5, g = x.createLinearGradient(L ? 0 : w, 0, L ? w * 0.75 : w * 0.25, h * 0.5); g.addColorStop(0, `rgba(255,158,70,${0.55 * low * k})`); g.addColorStop(1, 'rgba(255,158,70,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+  };
+  for (const k in SPRITES) keep2(k, dip(S[k].c, (x, w, h) => wet(x, w, h, 1))); keep2('mid', dip(L.mid.c, (x, w, h) => wet(x, w, h, 0.8)));
+  let c = blend(MOMENTS[env.a].puff, MOMENTS[env.b].puff, env.k); c = blend(blend(c, '#aeb6bc', air.cloud * 0.5 * (1 - env.dark * 0.6)), '#454d66', Math.max(air.storm * 0.85, air.rain * 0.45));
+  S.puff.forEach((q, i) => keep2('puff' + i, dip(q.c, (x, w, h) => { x.fillStyle = rgba(c, 0.9); x.fillRect(0, 0, w, h); const g = x.createLinearGradient(0, h * 0.2, 0, h); g.addColorStop(0, 'rgba(255,252,240,.35)'); g.addColorStop(1, `rgba(60,58,96,${0.2 + air.storm * 0.25})`); x.fillStyle = g; x.fillRect(0, 0, w, h); })));
+  stale = true;
 }
 
-// The phone's own bars take the painting's colours: sky behind the clock, grass behind the bottom bar.
-const swatch = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); swatch.canvas.width = 8; swatch.canvas.height = 2;
-let barsAt = 0, barsFor = '';
+// Cards, buttons, ink and the phone's own bars all take their colours from the painting.
+const swatch = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); swatch.canvas.width = 8; swatch.canvas.height = 3;
+let barsAt = 0, barsFor = '', easing = false;
 function bars(now) {
   const veil = document.querySelector('.veil:not([hidden])'), state = `${!!veil}${mode}${env.a}${cv.height}`;
-  if (now - barsAt < (state === barsFor ? 6000 : 250)) return; barsAt = now; barsFor = state;
-  const w = cv.width, h = cv.height, n = Math.max(2, Math.round(h * 0.012)); swatch.drawImage(cv, 0, 0, w, n, 0, 0, 8, 1); swatch.drawImage(cv, 0, h - n, w, n, 0, 1, 8, 1);
-  const d = swatch.getImageData(0, 0, 8, 2).data, hex = y => '#' + [0, 1, 2].map(k => { let v = 0; for (let x = 0; x < 8; x++) v += d[(y * 8 + x) * 4 + k] / 8; if (veil) v = v * 0.66 + [74, 66, 66][k] * 0.34; return Math.round(v).toString(16).padStart(2, '0'); }).join('');
-  document.querySelector('meta[name=theme-color]').content = hex(0); document.documentElement.style.background = document.body.style.background = hex(1);
+  if (now - barsAt < (state === barsFor && !easing ? 5000 : 400)) return; barsAt = now; barsFor = state; const to = now0(); easing = ['cloud', 'rain', 'fog', 'storm', 'hot', 'cold'].some(k => Math.abs(to[k] - air[k]) > 0.01);
+  season(); const p = palette(env, air); if (wear(p)) document.querySelectorAll('.sheet,.news,.btn,#bubble').forEach(edge);
+  const w = cv.width, h = cv.height, n = Math.max(2, Math.round(h * 0.012)); swatch.drawImage(cv, 0, 0, w, n, 0, 0, 8, 1); swatch.drawImage(cv, 0, h - n, w, n, 0, 1, 8, 1); swatch.drawImage(cv, 0, h * 0.02, Math.min(w, h * 0.3), h * 0.15, 0, 2, 8, 1);
+  const d = swatch.getImageData(0, 0, 8, 3).data, row = (y, dim) => { const v = [0, 1, 2].map(k => { let q = 0; for (let x = 0; x < 8; x++) q += d[(y * 8 + x) * 4 + k] / 8; return q; }); return dim ? blend(hex(v), p.ink, 0.36) : hex(v); };
+  document.querySelector('meta[name=theme-color]').content = row(0, veil); document.documentElement.style.background = document.body.style.background = row(1, veil); over(row(2), p);
 }
 
 /* ---------- live state ---------- */
@@ -111,13 +127,13 @@ const LAMPS = [[AT.master + 122, G - 84], [AT.doctor + 88, G - 92], [AT.tea - 17
 const nightKey = () => key(new Date(Date.now() - 5 * 36e5)), late = () => env && (env.h > sky.sunset + 0.6 || env.h < 4);
 const lampK = i => nightRide ? lit[i] : late() ? (save.night === nightKey() ? 1 : 0) : 1, asleep = () => late() && (nightRide || !document.body.classList.contains('riding'));
 const errand = { done: false, load: '', job: ERRANDS[0] }; // something from the bajar for Mashima
-let mode = 'idle', target = 0, goatAt = false, goatHop = 0, curtain = 0, gust = 0, lampOn = true, scatter = 0, flash = 0, talkEnd = 0, clock = 0;
+let mode = 'idle', target = 0, goatAt = false, goatHop = 0, curtain = 0, gust = 0, lampOn = true, scatter = 0, flash = 0, bolt = null, talkEnd = 0, clock = 0;
 const Z = rng(5), birds = Array.from({ length: 5 }, (_, i) => ({ x: Z() * 900, y: 170 + Z() * 90, p: i * 1.3 })), drops = Array.from({ length: 110 }, () => [Z(), Z(), Z()]);
 const stars = Array.from({ length: 46 }, () => [Z(), Z() * 380, 0.7 + Z() * 1.3, Z() * 6]), flies = Array.from({ length: 26 }, () => [Z() * W, G - 90 + Z() * 150, Z() * 6]);
 function puff(kind, x, y, n, spread = 20) {
   for (let i = 0; i < n && bits.length < 90; i++) bits.push({ kind, x: x + (Math.random() - 0.5) * spread, y: y + (Math.random() - 0.5) * spread * 0.4, vx: (Math.random() - 0.5) * 40 + (kind === 'leaf' ? -20 : 0), vy: kind === 'dust' ? -14 - Math.random() * 18 : kind === 'steam' ? -40 : 12 + Math.random() * 24, r: Math.random() * 6, age: 0, life: kind === 'leaf' ? 3 : 0.9 });
 }
-const wind = () => sky.wind * (0.8 + 0.2 * Math.sin(clock * 0.37)) + gust;
+const wind = () => air.wind * (0.8 + 0.2 * Math.sin(clock * 0.37)) + gust;
 
 /* ---------- depth: flat paintings standing at different distances ---------- */
 const GY = G + 60, TRUNKS = [0, 1, 2, 3].map(i => i === 2 ? POND - 150 : (HOUSES[i].x + HOUSES[i + 1].x) / 2); const VERGE = (Q => Array.from({ length: 90 }, (_, i) => [Q() * W, Q(), i % 3]).sort((a, b) => a[1] - b[1]))(rng(31)); let lean = 0, zoom = 1, panTo = 0;
@@ -128,8 +144,9 @@ function castShadow(c, x, y, w, len, a, sk) { const g = c.createLinearGradient(0
 // Everything far away is painted at half size: cheaper, and softer like real distance.
 function backdrop(t, clear, sx, sy, mist) {
   const c = ctx;
-  const paintSkyIn = (k, a) => { if (a > 0.01) { c.globalAlpha = a; c.drawImage(S.sky[k], 0, 0, vw, G + 40); } };
-  paintSkyIn(env.a, 1); paintSkyIn(env.b, env.k); paintSkyIn('grey', clamp(sky.cloud - 0.15) * 0.9 * (1 - env.dark * 0.55)); c.globalAlpha = 1;
+  const paintSkyIn = (k, a) => { if (a > 0.01) { c.globalAlpha = a; c.drawImage(S.sky(k), 0, 0, vw, G + 40); } };
+  paintSkyIn(env.a, 1); paintSkyIn(env.b, env.k); { const lit = 1 - env.dark * 0.55; paintSkyIn('grey', clamp(air.cloud - 0.3) * 1.05 * lit * (1 - air.storm)); paintSkyIn('heat', air.hot * 0.75 * lit * (1 - air.cloud)); paintSkyIn('storm', air.storm * 0.94 * lit); paintSkyIn('mist', air.fog * 0.8 * lit); } c.globalAlpha = 1;
+  if (air.bow > 0.02) { const x = vw - sx, r = Math.min(vw * 0.82, 400); c.lineWidth = 8; ['#d9574a', '#ea9a4c', '#f2d469', '#7fb27a', '#6a9cc4', '#8b74b4'].forEach((k, i) => { c.strokeStyle = rgba(k, 0.42 * air.bow); c.beginPath(); c.arc(x, G + 10, r - i * 7.5, Math.PI, 0); c.stroke(); }); } // after the rain
   if (env.dark > 0.55) { // stars and moon
     const a = clamp((env.dark - 0.55) * 2.6) * clear;
     c.fillStyle = '#fff6dc'; for (const [x, y, r, p] of stars) { c.globalAlpha = a * (0.55 + 0.45 * Math.sin(t * 1.3 + p)); c.beginPath(); c.arc(x * vw, y, r, 0, 7); c.fill(); }
@@ -137,21 +154,23 @@ function backdrop(t, clear, sx, sy, mist) {
   }
   if (env.sun !== null) {
     const a = 0.25 + clear * 0.75, g = c.createRadialGradient(sx, sy, 10, sx, sy, 190);
-    g.addColorStop(0, `rgba(255,214,140,${0.6 * a})`); g.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = g; c.fillRect(sx - 190, sy - 190, 380, 380); c.globalAlpha = clamp(1.15 - sky.cloud - sky.rain) * mix(1, 0.6, Math.sin(clamp(env.sun) * Math.PI)); c.drawImage(S.sun.c, sx - 60, sy - 60, 120, 120); c.globalAlpha = 1;
+    g.addColorStop(0, `rgba(255,214,140,${0.6 * a})`); g.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = g; c.fillRect(sx - 190, sy - 190, 380, 380); c.globalAlpha = clamp(1.15 - air.cloud - air.rain) * mix(1, 0.6, Math.sin(clamp(env.sun) * Math.PI)); { const q = 60 * (1 + air.hot * 0.35); c.drawImage(S.sun.c, sx - q, sy - q, q * 2, q * 2); }; c.globalAlpha = 1;
   }
-  if (sky.rain < 0.2 && env.dark < 0.75) {
+  { const n = Math.min(9, 1 + Math.round(air.cloud * 8)), span = vw + 760; for (let i = 0; i < n; i++) { const im = S.live['puff' + i % 3]; if (!im) break; const z = 0.75 + (i * 5 % 7) * 0.13 + air.storm * 0.35, x = (i * 397 + t * (3 + air.wind * 20) * (0.7 + z * 0.4)) % span - 380; c.globalAlpha = clamp(0.5 + air.cloud * 0.4) * (1 - air.fog * 0.75); c.drawImage(im, x, 34 + (i * 83) % 250, 330 * z, 120 * z); } c.globalAlpha = 1; }
+  if (bolt && flash > 0.45) for (const [q, a] of [[9, 0.25], [3, 0.95]]) { c.strokeStyle = `rgba(255,250,226,${a})`; c.lineWidth = q; c.lineJoin = 'round'; c.beginPath(); bolt.forEach(([x, y], i) => i ? c.lineTo(x * vw, y) : c.moveTo(x * vw, y)); c.stroke(); }
+  if (air.rain < 0.2 && env.dark < 0.75) {
     c.strokeStyle = 'rgba(66,52,62,.65)'; c.lineWidth = 1.7; c.lineCap = 'round';
     for (const b of birds) { const x = (b.x + t * 15 + scatter * 160) % (vw + 100) - 50, y = b.y - scatter * 60 + Math.sin(t * 0.7 + b.p) * 6, gl = Math.sin(t * 0.8 + b.p) > 0.2 ? 1 : 0.25, f = Math.sin(t * 8 + b.p) * 4.5 * gl; c.beginPath(); c.moveTo(x - 10, y - f); c.quadraticCurveTo(x - 4, y - 4 - f * 0.4, x, y); c.quadraticCurveTo(x + 4, y - 4 - f * 0.4, x + 10, y - f); c.stroke(); }
   }
   const far = L.far, room = clamp(cam / Math.max(1, W - vw)); depth(c, 0.2, () => c.drawImage(far.c, -room * Math.max(0, far.w - vw), FAR_Y, Math.max(far.w, vw), far.h));
-  depth(c, 0.5, () => { const mw = Math.max(MID_W, vw); c.globalAlpha = 1 - env.dark * 0.5; c.drawImage(L.mid.c, -room * (mw - vw), G - 140, mw, 150); c.globalAlpha = 1; });
+  depth(c, 0.5, () => { const mw = Math.max(MID_W, vw); c.globalAlpha = 1 - env.dark * 0.5; c.drawImage(S.live.mid || L.mid.c, -room * (mw - vw), G - 140, mw, 150); c.globalAlpha = 1; });
   { const g = c.createLinearGradient(0, G - 190, 0, G - 6), k = 0.34 * (1 - env.dark * 0.95); g.addColorStop(0, 'rgba(250,240,220,0)'); g.addColorStop(0.75, `rgba(250,240,220,${k})`); g.addColorStop(1, `rgba(250,240,220,${k * 0.5})`); c.fillStyle = g; c.fillRect(0, G - 190, vw, 184); } // morning haze
   if (mist > 0.03) fog(t, mist * 0.75, G - 80);
 }
 function frame() {
-  const t = calm ? 0 : clock, c = main, d = DPR() * s, clear = 1 - sky.cloud * 0.85; let sx = 0, sy = 0;
+  const t = calm ? 0 : clock, c = main, d = DPR() * s, clear = 1 - air.cloud * 0.85; let sx = 0, sy = 0;
   if (env.sun !== null) { sx = vw * mix(0.8, 0.22, env.sun); sy = 418 - Math.sin(clamp(env.sun) * Math.PI) * 168; }
-  const mist = Math.max(sky.fog, SEASON === 'winter' ? clamp(env.dark * 1.2) * 0.45 + 0.08 : 0);
+  const mist = Math.max(air.fog, SEASON === 'winter' ? clamp(env.dark * 1.2) * 0.45 + 0.08 : 0);
   { // standing still, the distance needs repainting only now and then
     const k = Math.max(0.6, d * 0.5), bw = Math.ceil(vw * k), bh = Math.ceil((G + 40) * k), rest = Math.abs(cam - back.cam) < 0.4 && zoom === back.zoom; if (back.width !== bw || back.height !== bh) { back.width = bw; back.height = bh; stale = true; }
     if (stale || tick++ % (rest ? 4 : qual > 1 ? 2 : 1) === 0) { ctx = back.x ||= back.getContext('2d', { alpha: false }); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = 1; backdrop(t, clear, sx, sy, mist); ctx = main; back.cam = cam; back.zoom = zoom; stale = false; }
@@ -162,14 +181,17 @@ function frame() {
   const wd = calm ? 0 : wind();
   for (const p of PLANTS) { // plants lean from the root
     const q = S[p.sp], w = q.w * p.k, h = q.h * p.k, px = nearer(p); if (px + w / 2 < cam || px - w / 2 > cam + vw) continue;
-    const lean = Math.sin(t * 1.1 + p.ph) * 0.012 * (0.5 + wd * 2.4) + wd * 0.02 + Math.sin(t * 15) * p.kick * 0.045;
-    c.save(); c.translate(px, G - 6); c.transform(1, 0, -lean, 1, 0, 0); c.drawImage(q.c, -w / 2, -h, w, h); c.restore();
+    const lean = Math.sin(t * 1.1 + p.ph) * 0.012 * (0.5 + wd * 2.4) + wd * 0.02 + air.storm * (0.075 + Math.sin(t * 3.1 + p.ph) * 0.02) * (calm ? 0 : 1) + Math.sin(t * 15) * p.kick * 0.045;
+    c.save(); c.translate(px, G - 6); c.transform(1, 0, -lean, 1, 0, 0); c.drawImage(S.live[p.sp] || q.c, -w / 2, -h, w, h); c.restore();
   }
   { const im = L.lane.c, r = im.width / W, x0 = Math.max(0, Math.floor(cam) - 2), w = Math.min(W - x0, Math.ceil(vw) + 4), h = G + 144 - LANE_Y; c.drawImage(im, x0 * r, 0, w * r, h * r, x0, LANE_Y, w, h); }
   { // the near verge moves faster than the lane, row by row
     const im = L.lane.c, r = im.width / W, mid = cam + vw / 2; for (let y = G + 142, dy = qual > 1 ? 5 : 2; y < H; y += dy) { const h = dy + 0.6, f = 1 + (y - G - 142) * 0.0055, sw = vw / f, x0 = clamp(mid - sw / 2, 0, W - sw); c.drawImage(im, x0 * r, (y - LANE_Y) * r, sw * r, h * r, cam, y, vw, h); }
+    if (air.wet > 0.05) { // wet earth, and puddles that hold the sky
+      c.fillStyle = `rgba(52,40,66,${0.17 * air.wet})`; c.fillRect(cam, G + 76, vw, 64); const top = blend(MOMENTS[env.a].sky[1], MOMENTS[env.b].sky[1], env.k), im = blend(top, air.storm > 0.5 ? '#59667a' : '#aab4ba', clamp(air.cloud) * 0.7);
+      for (let i = 0; i < 30; i++) { const x = 90 + i * 163 + (i * 71) % 90, y = G + (i % 2 ? 84 : 128) + (i * 37) % 9, rx = 24 + (i * 29) % 30; if (x < cam - 60 || x > cam + vw + 60) continue; c.fillStyle = rgba(im, 0.8 * air.wet); c.beginPath(); c.ellipse(x, y, rx, rx * 0.17, 0, 0, 7); c.fill(); c.strokeStyle = `rgba(255,252,240,${0.5 * air.wet})`; c.lineWidth = 1.2; c.beginPath(); c.ellipse(x, y, rx * 0.8, rx * 0.11, 0, 3.4, 5.2); c.stroke(); } }
     for (const [x, d, n] of VERGE) { const y = G + 152 + d * 46, q = mid + (x - mid) * (1 + (y - G - 142) * 0.0055), z = 0.8 + d * 0.5; if (q > cam - 40 && q < cam + vw + 40) c.drawImage(S.tuft[n].c, q - 20 * z, y - 26 * z, 40 * z, 30 * z); }
-    if (env.sun !== null) { const p = clamp(env.sun), low = 1 - Math.sin(p * Math.PI), a = 0.3 * clear * (1 - sky.rain), sunX = sx + cam;
+    if (env.sun !== null) { const p = clamp(env.sun), low = 1 - Math.sin(p * Math.PI), a = 0.3 * clear * (1 - air.rain), sunX = sx + cam;
       if (a > 0.03) for (const o of HOUSES) if (o.x > cam - 420 && o.x < cam + vw + 420) castShadow(c, o.x, G + 5, o.x === AT.tea ? 100 : 118, 34 + low * 52, a, clamp((o.x - sunX) / 420, -1.1, 1.1));
       if (a > 0.03) { folk.forEach((f, i) => { if (f.k > 0.5 && i !== 1) castShadow(c, HOUSES[i].x + 90, G + 21, 15, 20 + low * 34, a * 0.9, clamp((HOUSES[i].x + 90 - sunX) / 300, -1.1, 1.1)); }); if (visit) castShadow(c, visit.x, G + visit.y, 14, 20 + low * 34, a * 0.9, clamp((visit.x - sunX) / 300, -1.1, 1.1));
         const k = clamp((me.x - sunX) / 260, -1.1, 1.1); c.save(); c.translate(me.x, G + 106); c.transform(1, 0, -k * 0.6, -(0.2 + low * 0.24), 0, 0); c.strokeStyle = c.fillStyle = `rgba(62,44,84,${a})`; c.lineWidth = 4; for (const q of [-43, 45]) { c.beginPath(); c.arc(q, -29, 29, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-43, -29); c.lineTo(-14, -72); c.lineTo(33, -74); c.lineTo(0, -28); c.closePath(); c.stroke(); if (!tea && !visit) { c.beginPath(); c.moveTo(-14, -66); c.lineTo(2, -4); c.lineTo(12, -4); c.lineTo(13, -70); c.lineTo(20, -112); c.lineTo(24, -140); c.quadraticCurveTo(12, -166, -2, -140); c.lineTo(-6, -112); c.closePath(); c.fill(); } c.restore(); } }
@@ -204,19 +226,23 @@ function frame() {
   depth(c, 1.8, () => { for (let i = 0; i < 17; i++) { const x = i * 470 + 330 - cam * 1.45; if (x > -290 && x < vw) { c.save(); c.translate(x, H + 34); c.transform(1, 0, -(Math.sin(t * 1.3 + i) * 0.03 + wd * 0.05), 1, 0, 0); c.drawImage(S.clump.c, 0, -160, 290, 160); c.restore(); } } });
   if (qual < 2) for (const m of TRUNKS) { const x = (m - cam - vw / 2) * 2.3 + vw / 2; if (x > -190 && x < vw + 100) { c.globalAlpha = 0.86; c.drawImage(S.trunk.c, x - 45, -10, 96, H + 20); c.globalAlpha = 1; } } // passes close to the eye
   if (mist * 0.42 > 0.05) fog(t + 40, mist * 0.42, G + 30);
-  if (sky.rain) { c.fillStyle = `rgba(96,116,138,${0.14 * sky.rain})`; c.fillRect(0, 0, vw, H); }
+  if (air.rain) { c.fillStyle = `rgba(96,116,138,${0.14 * air.rain})`; c.fillRect(0, 0, vw, H); }
+  if (air.storm > 0.02) { c.fillStyle = `rgba(38,42,78,${0.24 * air.storm * (1 - env.dark * 0.8)})`; c.fillRect(0, 0, vw, H); }
+  if (air.fog > 0.02) { c.fillStyle = `rgba(232,232,226,${0.2 * air.fog * (1 - env.dark * 0.7)})`; c.fillRect(0, 0, vw, H); }
+  if (air.hot > 0.02 && env.dark < 0.4) { c.fillStyle = `rgba(255,206,110,${0.13 * air.hot})`; c.fillRect(0, 0, vw, H); c.strokeStyle = `rgba(255,240,196,${0.11 * air.hot})`; c.lineWidth = 9; for (let j = 0; j < 3; j++) { c.beginPath(); for (let x = -10; x <= vw + 14; x += 14) c.lineTo(x, G + 44 - j * 26 + Math.sin(x * 0.045 + t * (2 + j * 0.5) + j) * 3.2); c.stroke(); } } // the air trembling
   { const rgb = [255, 255, 255]; for (const [col, a] of env.tints) for (let i = 0; i < 3; i++) rgb[i] *= 1 - a + a * parseInt(col.slice(1 + i * 2, 3 + i * 2), 16) / 255; // both tints in one pass
     if (Math.min(...rgb) < 253) { c.globalCompositeOperation = 'multiply'; c.fillStyle = `rgb(${rgb.map(Math.round)})`; c.fillRect(0, 0, vw, H); c.globalCompositeOperation = 'source-over'; } }
   if (env.sun !== null && clear > 0.4 && qual < 2) { c.globalAlpha = 0.2 * clear; c.drawImage(S.beam, sx - 520, sy - 520, 1040, 1040); c.globalAlpha = 1; }
   if (env.dark > 0.55) {
     const a = clamp((env.dark - 0.55) * 2.6) * clear, x = vw * 0.8, y = 178, g = c.createRadialGradient(x, y, 8, x, y, 90); g.addColorStop(0, `rgba(255,240,200,${0.34 * a})`); g.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = g; c.fillRect(x - 90, y - 90, 180, 180);
-    c.fillStyle = `rgba(255,244,214,${a})`; c.beginPath(); c.arc(x, y, 23, -1.25, 2.35); c.arc(x - 9, y - 4, 20.5, 2.05, -0.95, true); c.fill();
+    const q = Math.cos(phase * 2 * Math.PI); c.save(); c.translate(x, y); c.rotate(0.35); if (phase > 0.5) c.scale(-1, 1); c.fillStyle = `rgba(255,244,214,${a * 0.13})`; c.beginPath(); c.arc(0, 0, 23, 0, 7); c.fill();
+    c.fillStyle = `rgba(255,244,214,${a})`; c.beginPath(); c.arc(0, 0, 23, -Math.PI / 2, Math.PI / 2); c.ellipse(0, 0, Math.abs(q) * 23, 23, 0, Math.PI / 2, -Math.PI / 2, q > 0); c.fill(); c.fillStyle = `rgba(214,190,150,${a * 0.35 * full})`; for (const [u, v, w] of [[7, -7, 4.5], [11, 5, 3], [3, 9, 2.4]]) { c.beginPath(); c.arc(u, v, w, 0, 7); c.fill(); } c.restore();
   }
   c.save(); c.translate(vw / 2, GY); c.scale(zoom, zoom); c.translate(-vw / 2, -GY);
   if (env.dark > 0.15) { const f = clamp(env.dark * 1.3) * (0.92 + Math.sin(t * 9) * 0.03); const q = i => f * (0.4 + 0.6 * lampK(i)); glow(AT.master - 70, G - 76, 80, q(0)); if (!asleep()) { glow(AT.tea - 40, G - 104, 120, f); glow(AT.tea + 78, G - 40, 50, f); } if (asleep()) upstairs(c, t); glow(AT.lock + 26, G - 198, asleep() ? 100 : 62, q(4) * (0.8 + curtain * 0.5)); glow(AT.doctor - 59, G - 200, 60, q(1) * 0.8); glow(AT.mashi + 78, G - 60, 50, q(3) * 0.6); LAMPS.forEach(([x, y], i) => { const k = lampK(i); if (k > 0) { glow(x, y, 150 * k, f * k); glow(x, y, 26, f * k * 1.5); } }); if (day >= 2 && lampOn) glow(LAMP, G - 171, 130, f); petEyes(c, cam, env.dark); if (!tea && !visit) glow(me.x + 42, G + 30, nightRide ? 110 : 60, f * 0.9); }
-  if (env.dark > 0.5 && sky.rain < 0.2) for (const [x, y, p] of flies) { const a = Math.max(0, Math.sin(t * 1.4 + p * 3)) * (env.dark - 0.4), X = x - cam + Math.sin(t * 0.5 + p) * 26, Y = y + Math.cos(t * 0.7 + p) * 14; if (a > 0.05 && X > -10 && X < vw + 10) { c.fillStyle = `rgba(236,246,140,${a * 0.3})`; c.beginPath(); c.arc(X, Y, 8, 0, 7); c.fill(); c.fillStyle = `rgba(250,252,190,${a})`; c.beginPath(); c.arc(X, Y, 2, 0, 7); c.fill(); } }
+  if (env.dark > 0.5 && air.rain < 0.2) for (const [x, y, p] of flies) { const a = Math.max(0, Math.sin(t * 1.4 + p * 3)) * (env.dark - 0.4), X = x - cam + Math.sin(t * 0.5 + p) * 26, Y = y + Math.cos(t * 0.7 + p) * 14; if (a > 0.05 && X > -10 && X < vw + 10) { c.fillStyle = `rgba(236,246,140,${a * 0.3})`; c.beginPath(); c.arc(X, Y, 8, 0, 7); c.fill(); c.fillStyle = `rgba(250,252,190,${a})`; c.beginPath(); c.arc(X, Y, 2, 0, 7); c.fill(); } }
   c.restore();
-  if (sky.rain) rain(t);
+  if (air.rain) rain(t);
   if (flash > 0) { c.fillStyle = `rgba(236,238,255,${flash * 0.22})`; c.fillRect(0, 0, vw, H); }
 }
 // the basket, the lamps, the tulsi and the marigold
@@ -249,12 +275,12 @@ function upstairs(c, t) {
 }
 const walker = (c, t) => onFoot(c, tea.x, G + tea.y, { ...tea, blink: t % 4.1 < 0.12 }, t);
 function rain(t) {
-  const n = Math.floor(drops.length * sky.rain * (qual > 1 ? 0.6 : 1)), sl = 5 + sky.wind * 16; ctx.strokeStyle = 'rgba(238,244,248,.62)'; ctx.lineWidth = 1.3; ctx.beginPath();
+  const n = Math.floor(drops.length * air.rain * (qual > 1 ? 0.6 : 1)), sl = 5 + air.wind * 16; ctx.strokeStyle = 'rgba(238,244,248,.62)'; ctx.lineWidth = 1.3; ctx.beginPath();
   for (let i = 0; i < n; i++) { const [a, b, q] = drops[i], y = ((b + t * (1 + q * 0.5)) % 1) * (H + 60) - 30, x = (a * 1.3 * vw - y * sl / 40 + vw * 2) % (vw * 1.3); ctx.moveTo(x, y); ctx.lineTo(x - sl * 0.5, y + 15 + q * 9); } ctx.stroke();
   ctx.lineWidth = 1.1; for (let i = 0; i < n / 3; i++) { const [a, b, q] = drops[i], k = (t * 1.6 + q * 7 + b) % 1, j = Math.floor(t * 1.6 + q * 7 + b); ctx.strokeStyle = `rgba(244,248,250,${0.6 * (1 - k)})`; ctx.beginPath(); ctx.ellipse(((a + j * 0.37) % 1) * vw, G + 52 + ((b + j * 0.61) % 1) * 130, 2 + k * 9, 0.8 + k * 2.6, 0, 0, 7); ctx.stroke(); }
 }
 function fog(t, a, y) {
-  ctx.globalAlpha = Math.min(1, a); for (let i = 0; i < 4; i++) { const x = ((i * 420 + t * (6 + sky.wind * 14)) % (vw + 700)) - 350; if (x > -330 && x < vw + 330) ctx.drawImage(S.fog, x - 330, y + (i % 2) * 34 - 79, 660, 158); } ctx.globalAlpha = 1;
+  ctx.globalAlpha = Math.min(1, a); for (let i = 0; i < 4; i++) { const x = ((i * 420 + t * (6 + air.wind * 14)) % (vw + 700)) - 350; if (x > -330 && x < vw + 330) ctx.drawImage(S.fog, x - 330, y + (i % 2) * 34 - 79, 660, 158); } ctx.globalAlpha = 1;
 }
 function glow(x, y, r, a) { x -= cam; if (x < -r || x > vw + r || a <= 0.01) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(S.glow, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; }
 
@@ -513,10 +539,10 @@ function step(dt) {
   clock += dt; const fade = (o, k, r) => { o[k] = Math.max(0, o[k] - dt * r); };
   for (const p of throws) { const was = p.t; p.t += dt * 1.9; if (was < 1 && p.t >= 1) { pip(); buzz(12); if (!p.y) puff('dust', p.b, G + 8, 6, 30); else if (p.y > G - 100) { basket.full = true; p.gone = true; } } }
   if (throws.some(p => p.gone)) throws.splice(0, throws.length, ...throws.filter(p => !p.gone));
-  stepCrows(dt, { cam, vw, night: asleep(), rain: sky.rain }); if (mode === 'ride' && me.v > 20 && scare(me.x + 70, G + 70, 88)) caw(2); else if (!asleep() && sky.rain < 0.3 && Math.random() < dt * 0.02) caw(1 + Math.floor(Math.random() * 2));
+  stepCrows(dt, { cam, vw, night: asleep(), rain: air.rain }); if (mode === 'ride' && me.v > 20 && scare(me.x + 70, G + 70, 88)) caw(2); else if (!asleep() && air.rain < 0.3 && Math.random() < dt * 0.02) caw(1 + Math.floor(Math.random() * 2));
   { const x = rickAt(); if (x !== null && scare(x, G + 70, 75) && x > cam && x < cam + vw) caw(1); }
-  stepTown(dt, { cam, vw, night: asleep(), rain: sky.rain, talking: ['stop', 'visit', 'tea'].includes(mode) });
-  stepPets(dt, { cam, vw, me: me.x, riding: mode === 'ride', night: asleep(), rain: sky.rain });
+  stepTown(dt, { cam, vw, night: asleep(), rain: air.rain, talking: ['stop', 'visit', 'tea'].includes(mode) });
+  stepPets(dt, { cam, vw, me: me.x, riding: mode === 'ride', night: asleep(), rain: air.rain });
   lean = clamp(lean + (['stop', 'visit', 'tea'].includes(mode) ? dt : -dt) * 0.9);
   if (visit) stepVisit(dt); seeCam = clamp(seeCam + (panTo || (visit && visit.ph !== 'back') ? dt : -dt) * 1.1); sprout = Math.min(1, sprout + dt * 0.6);
   basket.y = clamp(basket.y + Math.sign(basket.to - basket.y) * Math.min(dt * 0.9, Math.abs(basket.to - basket.y))); lit.forEach((v, i) => { lit[i] = clamp(v + Math.sign(litTo[i] - v) * Math.min(dt * 1.1, Math.abs(litTo[i] - v))); });
@@ -529,19 +555,22 @@ function step(dt) {
   for (const f of folk) { f.k = clamp(f.k + Math.sign(f.to - f.k) * Math.min(dt * 1.5, Math.abs(f.to - f.k))); fade(f, 'greet', 0.6); }
   for (let i = rings.length; i--;) if ((rings[i].a += dt * 0.8) > 1) rings.splice(i, 1); 
   for (let i = bits.length; i--;) { const b = bits[i]; b.age += dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.kind === 'leaf' && b.y > G + 30) b.vy = 0; if (b.age > b.life) bits.splice(i, 1); }
-  me.umb = clamp(me.umb + (sky.rain > 0.2 ? dt : -dt) * 2); me.stop = clamp(me.stop + (mode === 'ride' ? -dt * 3 : dt * 2.4)); me.look = mix(me.look, mode === 'stop' ? 1 : 0, dt * 4);
+  me.umb = clamp(me.umb + (air.rain > 0.2 ? dt : -dt) * 2); me.stop = clamp(me.stop + (mode === 'ride' ? -dt * 3 : dt * 2.4)); me.look = mix(me.look, mode === 'stop' ? 1 : 0, dt * 4);
   if (me.toss > 0 || me.throwTo !== undefined) {
     const was = me.toss; me.toss = Math.min(1, me.toss + dt * 1.05);
     if (was < 0.3 && me.toss >= 0.3) me.papers--;
     if (was < 0.64 && me.toss >= 0.64) { throws.push({ a: me.x + 50, b: me.throwTo, y: me.throwY, t: 0 }); whoop(); }
     if (me.toss >= 1) { me.toss = 0; delete me.throwTo; delete me.throwY; }
   }
-  if (sky.storm && !calm && Math.random() < dt * 0.07) { flash = 1; tone(62, 2.6, 0.12, 0.7, 'triangle', 38); }
-  if (Math.random() < dt * 0.22) ambient(env.dark > 0.6, sky.rain);
+  drift(dt);
+  if (!calm && air.wind > 0.55 && Math.random() < dt * air.wind * 2.2) { const p = PLANTS[Math.floor(Math.random() * PLANTS.length)]; if (nearer(p) > cam - 60 && nearer(p) < cam + vw + 60) { puff('leaf', nearer(p), G - S[p.sp].h * p.k * 0.7, 2, 90); for (const b of bits.slice(-2)) b.vx = -90 - air.wind * 120; } }
+  if (!calm && air.cold > 0.3 && !tea && !visit && Math.random() < dt * 0.4) puff('steam', me.x + 24, G - 27, 2, 5); // his breath in the cold
+  if (sky.storm && !calm && Math.random() < dt * 0.07) { flash = 1; stale = true; { let x = 0.15 + Math.random() * 0.7; bolt = Array.from({ length: 9 }, (_, i) => [x += (Math.random() - 0.5) * 0.09, 20 + i * 58]); } tone(62, 2.6, 0.12, 0.7, 'triangle', 38); }
+  if (Math.random() < dt * 0.22) ambient(env.dark > 0.6, air.rain);
   if (mode !== 'ride') { me.v = 0; return; }
   const mart = !nightRide && target === 3 && !errand.done, h = HOUSES[target], stop = mart ? STALLS[errand.job.v] - 104 : h ? h.x - 46 : W - 150, left = stop - me.x, want = clamp(left * 1.6, 22, 240); me.v += (want - me.v) * Math.min(1, dt * (want > me.v ? 1.7 : 7));
   const v = Math.min(left, me.v * dt); me.x += v; me.roll += v / 29.5; if (left > 95) me.pedal += v / 29.5 * 0.5; rideShift = clamp((me.x - 130) / (W - 300)) * 0.7;
-  if (Math.random() < dt * me.v * 0.04 && !sky.rain) puff('dust', me.x - 44, G + 104, 1, 8);
+  if (Math.random() < dt * me.v * 0.04 && !air.rain) puff('dust', me.x - 44, G + 104, 1, 8);
   const t = h && script.find(q => q.s === target); if (t && !mart && target < 4 && left < 230 && !folk[target].to) { folk[target].to = 1; folk[target].greet = 1; if (target === 1) basket.to = 1; }
   if (left > 1) return;
   if (mart) { mode = 'stop'; errand.done = true; vendorGreets(errand.job.v); return after(450, () => atBajar(() => { mode = 'ride'; })); }

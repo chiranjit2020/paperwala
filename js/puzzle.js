@@ -55,14 +55,14 @@ export function mount(svg, p, { onStep, onDone }) {
   const R = rng(p.n * 31 + p.w), path = [0]; let done = false, drag = false;
   const defs = el('defs', {}, svg); defs.innerHTML = '<filter id="wc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter>';
   const mw = p.w - 8, mh = p.h - 8, wob = noise(R, 2 * (mw + mh), 38);
-  el('path', { d: outline(mw, mh, 12, 3, (q, s) => wob(s) * 1.6), transform: 'translate(4 4)', fill: '#c6cf9c', stroke: '#8c9a5c', 'stroke-opacity': 0.55, 'stroke-width': 1.4 }, svg);
+  el('path', { d: outline(mw, mh, 12, 3, (q, s) => wob(s) * 1.6), transform: 'translate(4 4)', style: 'fill:var(--field,#c6cf9c)', stroke: '#8c9a5c', 'stroke-opacity': 0.55, 'stroke-width': 1.4 }, svg);
   const bg = el('g', { filter: 'url(#wc)' }, svg);
-  for (let i = 0; i < 12; i++) el('ellipse', { cx: 52 + R() * (p.w - 104), cy: 42 + R() * (p.h - 84), rx: 16 + R() * 24, ry: 12 + R() * 18, fill: i % 3 ? '#8fa766' : '#e6dfae', opacity: 0.32 }, bg);
+  for (let i = 0; i < 12; i++) el('ellipse', { cx: 52 + R() * (p.w - 104), cy: 42 + R() * (p.h - 84), rx: 16 + R() * 24, ry: 12 + R() * 18, style: `fill:${i % 3 ? 'var(--glade,#8fa766)' : '#e6dfae'}`, opacity: 0.32 }, bg);
   const road = (a, b, at, g) => el('line', { x1: p.pos[a][0], y1: p.pos[a][1], x2: p.pos[b][0], y2: p.pos[b][1], 'stroke-linecap': 'round', ...at }, g);
   p.adj.forEach((l, a) => l.forEach(b => a < b && road(a, b, { stroke: '#a37a4d', 'stroke-width': 17, opacity: 0.55 }, bg)));
   p.adj.forEach((l, a) => l.forEach(b => a < b && road(a, b, { stroke: '#ecd3a6', 'stroke-width': 13 }, bg)));
-  const trail = el('polyline', { fill: 'none', stroke: '#a8432f', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': '1 9' }, svg);
-  const rubber = el('line', { stroke: '#a8432f', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0 }, svg);
+  const trail = el('polyline', { fill: 'none', style: 'stroke:var(--red)', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': '1 9' }, svg);
+  const rubber = el('line', { style: 'stroke:var(--red)', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: 0 }, svg);
   const nodes = p.pos.map(([x, y], i) => {
     let g = el('g', { transform: `translate(${x} ${y})`, class: 'node', role: 'button', tabindex: 0 }, svg);
     el('circle', { r: 27, fill: 'transparent' }, g);
@@ -74,7 +74,7 @@ export function mount(svg, p, { onStep, onDone }) {
       el('path', { d: 'M-4 1h8v12h-8z', class: 'door' }, g);
       const m = el('g', { class: 'mail' }, g); el('path', { d: 'M8 3l15-4 2 10-15 4z', fill: '#fffdf5', stroke: '#4a3b32' }, m); el('path', { d: 'M11 6l10-2.6M12 9l10-2.6', stroke: '#4a3b32', 'stroke-width': 0.9 }, m);
     } else {
-      el('circle', { r: 19, fill: '#a8432f' }, g); el('path', { d: 'M-10-6h20v13h-20zM-7-2h9M-7 2h14', fill: '#fffdf5', stroke: '#4a3b32', 'stroke-width': 1.1 }, g);
+      el('circle', { r: 19, fill: '#b23c28' }, g); el('path', { d: 'M-10-6h20v13h-20zM-7-2h9M-7 2h14', fill: '#fffdf5', stroke: '#4a3b32', 'stroke-width': 1.1 }, g);
     }
     g = o; g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); visit(i); } });
     return g;
