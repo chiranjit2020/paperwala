@@ -389,7 +389,7 @@ function lightLamps() {
 }
 function atLamp(i, go) {
   const n = nightNo();
-  if (i === 4) { litTo[4] = 1; return after(1300, () => { curtain = 0.6; say({ s: 4, by: '', t: save.flower === nightKey() ? NIGHT_FLOWER : NIGHT_LOCK[n < NIGHT_LOCK.length ? n : [1, 5, 6][n % 3]], go: 'Good night' }, go); }); }
+  if (i === 4) { litTo[4] = 1; return after(1300, () => { curtain = 0.6; say({ s: 4, by: '', t: save.flower === nightKey() && !save.seenFlower ? (save.seenFlower = 1, keep(), NIGHT_FLOWER) : NIGHT_LOCK[n < NIGHT_LOCK.length ? n : [1, 5, 6][n % 3]], go: 'Good night' }, go); }); }
   const [x, y] = LAMPS[i], ask = LAMP_ASK[i], on = go;
   if (i === 2) { panTo = seeAt = AT.tea - 170; go = () => { panTo = 0; on(); }; } // turn to the bench, where Rini is
   after(i === 2 ? 1100 : 0, () => say({ s: i, by: '', at: x, up: G - y + 34, t: ask[n % ask.length], go: LIGHT }, () => {
