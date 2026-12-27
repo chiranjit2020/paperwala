@@ -134,3 +134,13 @@ export const NIGHT = [
 export const NIGHT_LOCK = ['There is no lamp to light here. But upstairs, a window is already glowing.', 'A shadow turns a page. It is this morning\'s paper.', 'Something small bleats in its sleep. Upstairs, somebody says "shh".', 'The shadow is folding a blanket. Three folds, very neat.', 'A plate is on the sill, with one pithe left. Someone is saving it.', 'The shadow dips a brush in water. You can hear it touch the glass.', 'She is painting by lamplight. The lamp in the picture is yours.'];
 export const NIGHT_FLOWER = 'Your marigold is upstairs, in a glass of water, in the window.';
 export const LAMP_THANKS = { t: 'THANK YOU', b: 'To whoever lit our lamps last night. The lane slept well.' };
+
+/* ---------- the bajar: one small errand a day, always for Mashima ---------- */
+// v: whose stall (0 Kamala-di, 1 Nimai, 2 Rahim-chacha). thanks: what Mashima says when it arrives.
+export const ERRANDS = [
+  { v: 0, load: 'gourd', t: 'Mashima paid for this gourd, then forgot it. You are going that way, no?', l: 'Take the gourd', no: 'Then I will shout until she hears me.', thanks: 'My gourd! I went for a gourd and came home with only gossip.' },
+  { v: 2, load: 'banana', t: 'These bananas are too soft to sell. Mishti the goat is not so particular.', l: 'Take the bananas', no: 'Then I must eat them myself. Again.', thanks: 'Bananas from Rahim-chacha? Mishti, stand up and say thank you.' },
+  { v: 1, load: 'fish', t: 'One small rui for Mashima. Ride fast, before Putu hears about it.', l: 'Take the fish', no: 'Wise. That cat has friends everywhere.', thanks: 'Fresh rui! Come at one o\'clock. Bring your own appetite.' },
+  { v: 0, load: 'gourd', t: 'The biggest gourd of the winter. Mashima will want to show it to people.', l: 'Take the gourd', no: 'Tomorrow it will be even bigger.', thanks: 'Look at the size of it! I will name it before I cook it.' },
+  { v: 2, load: 'banana', t: 'Mashima asked for six bananas. I put seven. Do not count aloud.', l: 'Take the bananas', no: 'Then the seventh is my breakfast.', thanks: 'Seven! He always puts one extra, and always denies it.' },
+];

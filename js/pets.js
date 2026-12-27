@@ -1,8 +1,8 @@
 // Bhulu, a desi dog, and Putu, a cat. They come and go as they please, and not often.
-import { wash, ell, ink, reseed, grain, AT, G } from './paint.js';
+import { wash, ell, ink, reseed, grain, freeze, AT, G, BAJAR } from './paint.js';
 
 const Q = 3, soft = { amt: 0.04, depth: 2, blooms: 2, rim: 0.5, a: 0.9 };
-function part(w, h, ax, ay, fn) { const c = document.createElement('canvas'); c.width = w * Q; c.height = h * Q; const x = c.getContext('2d'); x.scale(Q, Q); x.translate(ax, ay); fn(x); grain(x, c.width, c.height); return { c, w, h, ax, ay }; }
+function part(w, h, ax, ay, fn) { const c = document.createElement('canvas'); c.width = w * Q; c.height = h * Q; const x = c.getContext('2d'); x.scale(Q, Q); x.translate(ax, ay); fn(x); grain(x, c.width, c.height); return { c: freeze(c), w, h, ax, ay }; }
 const put = (c, p, x, y, r = 0, k = 1) => { c.save(); c.translate(x, y); c.rotate(r); c.scale(k, k); c.drawImage(p.c, -p.ax, -p.ay, p.w, p.h); c.restore(); };
 let P = null;
 export function buildPets() {
@@ -83,7 +83,7 @@ export function petEyes(c, cam, dark) {
 }
 
 /* ---------- crows: grey-necked house crows, gone before the bicycle arrives ---------- */
-const SPOTS = [[690, G + 74], [724, G + 62], [756, G + 80], [AT.doctor + 84, G - 288], [AT.doctor - 92, G - 288], [1628, G - 109], [AT.tea + 48, G - 188], [AT.tea + 96, G - 187], [2690, G + 68], [2722, G + 78], [3254, G - 82], [3330, G - 86], [AT.lock - 40, G - 271], [AT.lock + 12, G - 270], [3560, G + 72]];
+const SPOTS = [[690, G + 74], [724, G + 62], [756, G + 80], [AT.doctor + 84, G - 288], [AT.doctor - 92, G - 288], [1628, G - 109], [AT.tea + 48, G - 188], [AT.tea + 96, G - 187], [BAJAR + 54, G - 180], [BAJAR - 150, G - 180], [3490, G + 68], [3522, G + 78], [4054, G - 82], [4130, G - 86], [AT.lock - 40, G - 271], [AT.lock + 12, G - 270], [4360, G + 72]];
 let C = null;
 export function buildCrow() {
   reseed(83); C = part(46, 34, 20, 26, x => {

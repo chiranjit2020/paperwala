@@ -1,20 +1,20 @@
 // Painted puppets. Every limb is painted once as a small watercolor sprite, then posed each frame.
-import { wash, ink, ell, curve, rect, rng, reseed, grain, SEASON, trace } from './paint.js';
+import { wash, ink, ell, curve, rect, rng, reseed, grain, freeze, SEASON, trace } from './paint.js';
 
 const Q = 3;
-function part(w, h, ax, ay, fn) {
+export function part(w, h, ax, ay, fn) {
   const c = document.createElement('canvas'); c.width = w * Q; c.height = h * Q;
   const x = c.getContext('2d'); x.scale(Q, Q); x.translate(ax, ay); fn(x); grain(x, c.width, c.height);
-  return { c, w, h, ax, ay };
+  return { c: freeze(c), w, h, ax, ay };
 }
-function put(c, p, x, y, rot = 0, sx = 1, sy = 1) {
+export function put(c, p, x, y, rot = 0, sx = 1, sy = 1) {
   c.save(); c.translate(x, y); c.rotate(rot); c.scale(sx, sy); c.drawImage(p.c, -p.ax, -p.ay, p.w, p.h); c.restore();
 }
-const soft = { amt: 0.03, depth: 2, blooms: 2, rim: 0.5, a: 0.82 };
-const limb = (len, w0, w1, col) => part(len + 16, 24, 8, 12, x => wash(x, [[-3, -w0 / 2], [len * 0.45, -w0 * 0.56], [len + 2, -w1 / 2], [len + 3, w1 / 2], [len * 0.45, w0 * 0.5], [-3, w0 / 2]], col, soft));
+export const soft = { amt: 0.03, depth: 2, blooms: 2, rim: 0.5, a: 0.82 };
+export const limb = (len, w0, w1, col) => part(len + 16, 24, 8, 12, x => wash(x, [[-3, -w0 / 2], [len * 0.45, -w0 * 0.56], [len + 2, -w1 / 2], [len + 3, w1 / 2], [len * 0.45, w0 * 0.5], [-3, w0 / 2]], col, soft));
 
 // Rounds a rough polygon into a soft closed curve.
-function smooth(p, k = 4) {
+export function smooth(p, k = 4) {
   const n = p.length, out = [];
   for (let i = 0; i < n; i++) { const [a, b, c, d] = [-1, 0, 1, 2].map(q => p[(i + q + n) % n]);
     for (let j = 0; j < k; j++) { const t = j / k, f = q => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t); out.push([f(0), f(1)]); } }
@@ -24,17 +24,17 @@ function smooth(p, k = 4) {
 const trouser = col => part(52, 26, 8, 13, x => { wash(x, [[-3, -6.500], [16, -6.2], [33, -5.800], [34, 5.800], [16, 6.2], [-3, 6.500]], col, soft); ink(x, [[2, -1], [30, -1]], 0.9, 0.28, '#1f2a3c'); wash(x, [[30, -6.2], [35, -6.2], [35, 6.2], [30, 6.2]], col, { ...soft, a: 0.95, blooms: 0 }); });
 // Round, three-quarter heads, facing right. The neck is the origin; eyes, brows and mouth are drawn live in face().
 const SKULL = [[-6, 9], [-6, -1], [-13, -5], [-16, -15], [-13, -26], [-3, -32], [8, -31], [16, -24], [18, -14], [16, -6], [10, -0.6], [5, 0.4], [5, 9]];
-function head(skin, dress) {
+export function head(skin, dress) {
   return part(74, 78, 37, 56, x => {
     wash(x, smooth(SKULL), skin, soft);
     for (const [q, w] of [[-1.500, 4.200], [15, 2.800]]) wash(x, ell(q, -7.500, w, 2.900, 10), '#e0604a', { a: 0.36, under: false, rim: 0, blooms: 0, depth: 1 });
     dress(x);
   });
 }
-const ear = (x, skin) => { wash(x, ell(-10.500, -12, 3.200, 4.200, 9), skin, { ...soft, blooms: 0 }); ink(x, curve([-11.500, -14], [-9, -12.500], [-10.500, -10], 4), 0.8, 0.35, '#5a2c1c'); };
-const hair = (x, col) => wash(x, smooth([[16.500, -23], [10, -24], [4, -22], [-2, -23], [-6, -16], [-10, -16], [-12, -7], [-16.500, -10], [-18, -22], [-11, -33], [2, -37], [13, -33]]), col, { ...soft, a: 0.92 });
-const tache = (x, col, w = 1) => wash(x, smooth([[9.500, -9], [13, -8.800], [9.500 + 6 * w, -6.200], [10, -6.800], [9.500 - 6 * w, -6], [6, -8.800]], 3), col, { ...soft, blooms: 0, a: 0.92 });
-const specs = x => { x.strokeStyle = '#4a3830'; x.lineWidth = 1.1; x.beginPath(); x.arc(4, -14, 5, 0, 7); x.moveTo(17.800, -14); x.arc(13.500, -14, 4.300, 0, 7); x.moveTo(-1, -14.500); x.lineTo(-9, -14); x.stroke(); x.fillStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.arc(4, -14, 4.500, 0, 7); x.fill(); x.beginPath(); x.arc(13.500, -14, 3.800, 0, 7); x.fill(); };
+export const ear = (x, skin) => { wash(x, ell(-10.500, -12, 3.200, 4.200, 9), skin, { ...soft, blooms: 0 }); ink(x, curve([-11.500, -14], [-9, -12.500], [-10.500, -10], 4), 0.8, 0.35, '#5a2c1c'); };
+export const hair = (x, col) => wash(x, smooth([[16.500, -23], [10, -24], [4, -22], [-2, -23], [-6, -16], [-10, -16], [-12, -7], [-16.500, -10], [-18, -22], [-11, -33], [2, -37], [13, -33]]), col, { ...soft, a: 0.92 });
+export const tache = (x, col, w = 1) => wash(x, smooth([[9.500, -9], [13, -8.800], [9.500 + 6 * w, -6.200], [10, -6.800], [9.500 - 6 * w, -6], [6, -8.800]], 3), col, { ...soft, blooms: 0, a: 0.92 });
+export const specs = x => { x.strokeStyle = '#4a3830'; x.lineWidth = 1.1; x.beginPath(); x.arc(4, -14, 5, 0, 7); x.moveTo(17.800, -14); x.arc(13.500, -14, 4.300, 0, 7); x.moveTo(-1, -14.500); x.lineTo(-9, -14); x.stroke(); x.fillStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.arc(4, -14, 4.500, 0, 7); x.fill(); x.beginPath(); x.arc(13.500, -14, 3.800, 0, 7); x.fill(); };
 
 let P = null;
 export function buildPeople() {
@@ -84,7 +84,7 @@ export function buildPeople() {
   };
 }
 
-const palm = skin => part(14, 14, 7, 7, x => wash(x, ell(0, 0, 4.4, 4, 9), skin, soft));
+export const palm = skin => part(14, 14, 7, 7, x => wash(x, ell(0, 0, 4.4, 4, 9), skin, soft));
 function folk() {
   const arm = (a, b) => ({ up: limb(22, 10, 8, a), fo: limb(22, 6.5, 5, b), ha: palm(b) });
   const body = fn => part(110, 130, 55, 122, fn);
@@ -160,14 +160,14 @@ function keys(t, list) {
   for (let i = 1; i < list.length; i++) if (t <= list[i][0]) return v2(list[i - 1][1], list[i][1], ease((t - list[i - 1][0]) / (list[i][0] - list[i - 1][0])));
   return list.at(-1)[1];
 }
-function bend(a, b, l1, l2, dir) { // two-bone reach
+export function bend(a, b, l1, l2, dir) { // two-bone reach
   const dx = b[0] - a[0], dy = b[1] - a[1], D = Math.hypot(dx, dy) || 1, d = Math.min(D, l1 + l2 - 0.2), t = Math.atan2(dy, dx);
   const k = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)))) * dir, m = [a[0] + Math.cos(t + k) * l1, a[1] + Math.sin(t + k) * l1];
   return { m, a1: t + k, a2: Math.atan2(a[1] + Math.sin(t) * d - m[1], a[0] + Math.cos(t) * d - m[0]), end: [a[0] + Math.cos(t) * d, a[1] + Math.sin(t) * d] };
 }
 // Big shiny eyes, a button nose and a small smile, shared by everyone.
-const HEAD = 1.22;
-function face(c, x, y, rot, { blink, mouth, brow = '#33241f', lash }) {
+export const HEAD = 1.22;
+export function face(c, x, y, rot, { blink, mouth, brow = '#33241f', lash }) {
   c.save(); c.translate(x, y); c.rotate(rot); c.scale(HEAD, HEAD); c.lineCap = 'round';
   for (const [q, k] of [[4, 1], [13.500, 0.86]]) {
     c.strokeStyle = '#2b1b16';
@@ -185,7 +185,7 @@ function face(c, x, y, rot, { blink, mouth, brow = '#33241f', lash }) {
   else { c.strokeStyle = '#6b2a20'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(6.2, -5.8); c.quadraticCurveTo(9.3, -2.7, 12.4, -5.8); c.stroke(); }
   c.restore();
 }
-const line = (c, p, w, col) => { trace(c, p, false); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
+export const line = (c, p, w, col) => { trace(c, p, false); c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
 const tube = (c, p, w, col, hi) => { line(c, p, w + 1.1, 'rgba(24,42,42,.75)'); line(c, p, w, col); line(c, p.map(([x, y]) => [x + 0.5, y - 0.6]), w * 0.28, hi); };
 
 // a: { roll, pedal, move 0-1, stop 0-1, toss 0-1, ring 0-1, wave 0-1, look, blink, papers, wind }

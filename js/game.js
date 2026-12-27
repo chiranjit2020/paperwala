@@ -1,17 +1,26 @@
-import { W, H, G, AT, POND, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
+import { W, H, G, AT, POND, STALLS, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, freeze, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
-import { DAYS, QUIET, QUIET_PAPER, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS } from './content.js';
+import { DAYS, QUIET, QUIET_PAPER, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS } from './content.js';
 import { buildPets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
+import { buildTown, stepTown, drawTown, drawTraffic, townAt, vendorGreets, drawLoad, rickAt } from './town.js';
 import { makePuzzle, mount } from './puzzle.js';
 import { requestHint, between, setup } from './earn.js';
 import { WORDS, WRONG, RIGHT } from './words.js';
 import { sky, hour, refresh, useMyPlace } from './weather.js';
 import { edge, paper } from './edges.js';
 import { today } from './news.js';
-import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, whoop, pip, rainSound, ambient } from './sound.js';
+import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, rainSound, ambient } from './sound.js';
 
-const $ = id => document.getElementById(id), cv = $('scene'), ctx = cv.getContext('2d', { alpha: false });
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, DPR = () => Math.min(devicePixelRatio || 1, 2);
+const $ = id => document.getElementById(id), cv = $('scene'), main = cv.getContext('2d', { alpha: false }), back = document.createElement('canvas'); let ctx = main;
+// Quality: the game times its own frames and paints fewer pixels on a phone that cannot keep up. Once a day it tries one step sharper again.
+const QUALITY = [1, 0.8, 0.65, 0.5], QKEY = 'paperwala.q'; let qual = 0, slow = 0, timed = 0, spent = 0, half = false;
+try { const q = JSON.parse(localStorage.getItem(QKEY)); if (q) qual = Math.max(0, Math.min(3, q.q - (q.d === new Date().toDateString() ? 0 : 1))); } catch {}
+function pace(gap) {
+  if (gap > 200) return; timed++; spent += gap; if (gap > (half ? 42 : 23)) slow++; if (timed < 24) return;
+  const bad = slow / timed > 0.45, mean = spent / timed; timed = slow = spent = 0; if (!bad) return;
+  if (qual < 3) { qual = Math.min(3, qual + (mean > 45 ? 2 : 1)); size(); try { localStorage.setItem(QKEY, JSON.stringify({ q: qual, d: new Date().toDateString() })); } catch {} } else half = true; // steady 30 looks calmer than an uneven 40
+}
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, DPR = () => Math.min(devicePixelRatio || 1, 2) * QUALITY[qual];
 const pad = n => String(n).padStart(2, '0'), key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const mix = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), buzz = n => { try { navigator.vibrate?.(n); } catch {} };
 
@@ -30,11 +39,11 @@ const opened = key(new Date()), finished = () => save.last === key(new Date());
 let day = save.done + (finished() ? 0 : 1);
 
 /* ---------- painted sprites ---------- */
-let s = 1, vw = W, cam = 0, L = null, S = null;
+let stale = true, tick = 0, s = 1, vw = W, cam = 0, L = null, S = null;
 const FAR_Y = 350, LANE_Y = 285;
 function sprite(w, h, q, paint) {
   const c = document.createElement('canvas'); c.width = Math.ceil(w * q); c.height = Math.ceil(h * q);
-  const x = c.getContext('2d'); x.scale(q, q); paint(x); grain(x, c.width, c.height); return { c, w, h };
+  const x = c.getContext('2d'); x.scale(q, q); paint(x); grain(x, c.width, c.height); return { c: freeze(c), w, h };
 }
 function build() {
   const q = Math.min(s * DPR(), 1.5), at = (y, fn) => c => { c.translate(0, -y); fn(c); };
@@ -53,12 +62,14 @@ function build() {
     dusk: paintedSky(['#7d86b4', '#c295ac', '#ee9f7c', '#f7bd72'], ['#e58a7c', '#f4c49a', '#8a7fae']),
     grey: paintedSky(['#93a1ac', '#aab4ba', '#c3c8c6', '#d6d2c6'], ['#7f8d9a', '#c9cdcb', '#96a2ab']),
   };
+  const soft = (rgb, stops) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [k, a] of stops) g.addColorStop(k, `rgba(${rgb},${a})`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return freeze(c); };
+  S.glow = soft('255,200,106', [[0, 0.62], [0.4, 0.24], [1, 0]]); S.fog = soft('244,240,232', [[0, 1], [1, 0]]); S.beam = soft('255,206,120', [[0, 1], [1, 0]]);
   S.tuft = [0, 1, 2].map(() => sprite(40, 30, 2, tuftSprite));
   S.trunk = sprite(90, H + 20, 0.16, nearTrunk); // painted tiny and stretched, so it is out of focus
-  buildPeople(); buildPets(); buildCrow();
+  buildPeople(); buildPets(); buildCrow(); buildTown();
 }
 function size() {
-  const d = DPR(); cv.width = innerWidth * d; cv.height = innerHeight * d;
+  const d = DPR(); cv.width = innerWidth * d; cv.height = innerHeight * d; stale = true;
   const old = s; s = Math.max(innerHeight / H, innerWidth / W); vw = innerWidth / s;
   if (!L || Math.abs(old - s) > 0.15) build();
   if (bub) place();
@@ -86,6 +97,7 @@ const basket = { y: 0, to: 0, full: false, gift: false }; let visit = null, seeC
 const LAMPS = [[AT.master + 122, G - 84], [AT.doctor + 88, G - 92], [AT.tea - 178, G - 120], [AT.mashi + 39, G - 100]], lit = [0, 0, 0, 0, 0], litTo = [0, 0, 0, 0, 0]; let nightRide = false;
 const nightKey = () => key(new Date(Date.now() - 5 * 36e5)), late = () => env && (env.h > sky.sunset + 0.6 || env.h < 4);
 const lampK = i => nightRide ? lit[i] : late() ? (save.night === nightKey() ? 1 : 0) : 1, asleep = () => late() && (nightRide || !document.body.classList.contains('riding'));
+const errand = { done: false, load: '', job: ERRANDS[0] }; // something from the bajar for Mashima
 let mode = 'idle', target = 0, goatAt = false, goatHop = 0, curtain = 0, gust = 0, lampOn = true, scatter = 0, flash = 0, talkEnd = 0, clock = 0;
 const Z = rng(5), birds = Array.from({ length: 5 }, (_, i) => ({ x: Z() * 900, y: 170 + Z() * 90, p: i * 1.3 })), drops = Array.from({ length: 110 }, () => [Z(), Z(), Z()]);
 const stars = Array.from({ length: 46 }, () => [Z(), Z() * 380, 0.7 + Z() * 1.3, Z() * 6]), flies = Array.from({ length: 26 }, () => [Z() * W, G - 90 + Z() * 150, Z() * 6]);
@@ -95,24 +107,23 @@ function puff(kind, x, y, n, spread = 20) {
 const wind = () => sky.wind * (0.8 + 0.2 * Math.sin(clock * 0.37)) + gust;
 
 /* ---------- depth: flat paintings standing at different distances ---------- */
-const GY = G + 60, TRUNKS = [0, 1, 2, 3].map(i => (HOUSES[i].x + HOUSES[i + 1].x) / 2); const VERGE = (Q => Array.from({ length: 90 }, (_, i) => [Q() * W, Q(), i % 3]).sort((a, b) => a[1] - b[1]))(rng(31)); let lean = 0, zoom = 1, panTo = 0;
+const GY = G + 60, TRUNKS = [0, 1, 2, 3].map(i => i === 2 ? POND - 150 : (HOUSES[i].x + HOUSES[i + 1].x) / 2); const VERGE = (Q => Array.from({ length: 90 }, (_, i) => [Q() * W, Q(), i % 3]).sort((a, b) => a[1] - b[1]))(rng(31)); let lean = 0, zoom = 1, panTo = 0;
 const nearer = p => p.x + (cam + vw / 2 - p.x) * 0.13; // things behind the houses slide a little less
 function depth(c, k, fn) { const z = 1 + (zoom - 1) * k; c.save(); c.translate(vw / 2, GY); c.scale(z, z); c.translate(-vw / 2, -GY); fn(); c.restore(); }
 // The sun stands behind the lane, so every shadow falls towards us.
 function castShadow(c, x, y, w, len, a, sk) { const g = c.createLinearGradient(0, y, 0, y + len); g.addColorStop(0, `rgba(62,44,84,${a})`); g.addColorStop(1, 'rgba(62,44,84,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - w, y); c.lineTo(x + w, y); c.lineTo(x + w * 1.12 + sk * len, y + len); c.lineTo(x - w * 1.12 + sk * len, y + len); c.fill(); }
-function frame() {
-  const t = calm ? 0 : clock, c = ctx, d = DPR() * s; c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1;
+// Everything far away is painted at half size: cheaper, and softer like real distance.
+function backdrop(t, clear, sx, sy, mist) {
+  const c = ctx;
   const paintSkyIn = (k, a) => { if (a > 0.01) { c.globalAlpha = a; c.drawImage(S.sky[k], 0, 0, vw, G + 40); } };
   paintSkyIn(env.a, 1); paintSkyIn(env.b, env.k); paintSkyIn('grey', clamp(sky.cloud - 0.15) * 0.9 * (1 - env.dark * 0.55)); c.globalAlpha = 1;
-  const clear = 1 - sky.cloud * 0.85;
   if (env.dark > 0.55) { // stars and moon
     const a = clamp((env.dark - 0.55) * 2.6) * clear;
     c.fillStyle = '#fff6dc'; for (const [x, y, r, p] of stars) { c.globalAlpha = a * (0.55 + 0.45 * Math.sin(t * 1.3 + p)); c.beginPath(); c.arc(x * vw, y, r, 0, 7); c.fill(); }
     c.globalAlpha = 1;
   }
-  let sx = 0, sy = 0;
   if (env.sun !== null) {
-    sx = vw * mix(0.8, 0.22, env.sun); sy = 418 - Math.sin(clamp(env.sun) * Math.PI) * 168; const a = 0.25 + clear * 0.75, g = c.createRadialGradient(sx, sy, 10, sx, sy, 190);
+    const a = 0.25 + clear * 0.75, g = c.createRadialGradient(sx, sy, 10, sx, sy, 190);
     g.addColorStop(0, `rgba(255,214,140,${0.6 * a})`); g.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = g; c.fillRect(sx - 190, sy - 190, 380, 380); c.globalAlpha = clamp(1.15 - sky.cloud - sky.rain) * mix(1, 0.6, Math.sin(clamp(env.sun) * Math.PI)); c.drawImage(S.sun.c, sx - 60, sy - 60, 120, 120); c.globalAlpha = 1;
   }
   if (sky.rain < 0.2 && env.dark < 0.75) {
@@ -122,7 +133,17 @@ function frame() {
   const far = L.far, room = clamp(cam / Math.max(1, W - vw)); depth(c, 0.2, () => c.drawImage(far.c, -room * Math.max(0, far.w - vw), FAR_Y, Math.max(far.w, vw), far.h));
   depth(c, 0.5, () => { const mw = Math.max(MID_W, vw); c.globalAlpha = 1 - env.dark * 0.5; c.drawImage(L.mid.c, -room * (mw - vw), G - 140, mw, 150); c.globalAlpha = 1; });
   { const g = c.createLinearGradient(0, G - 190, 0, G - 6), k = 0.34 * (1 - env.dark * 0.95); g.addColorStop(0, 'rgba(250,240,220,0)'); g.addColorStop(0.75, `rgba(250,240,220,${k})`); g.addColorStop(1, `rgba(250,240,220,${k * 0.5})`); c.fillStyle = g; c.fillRect(0, G - 190, vw, 184); } // morning haze
-  const mist = Math.max(sky.fog, SEASON === 'winter' ? clamp(env.dark * 1.2) * 0.45 + 0.08 : 0); if (mist > 0.03) fog(t, mist * 0.75, G - 80);
+  if (mist > 0.03) fog(t, mist * 0.75, G - 80);
+}
+function frame() {
+  const t = calm ? 0 : clock, c = main, d = DPR() * s, clear = 1 - sky.cloud * 0.85; let sx = 0, sy = 0;
+  if (env.sun !== null) { sx = vw * mix(0.8, 0.22, env.sun); sy = 418 - Math.sin(clamp(env.sun) * Math.PI) * 168; }
+  const mist = Math.max(sky.fog, SEASON === 'winter' ? clamp(env.dark * 1.2) * 0.45 + 0.08 : 0);
+  { // standing still, the distance needs repainting only now and then
+    const k = Math.max(0.6, d * 0.5), bw = Math.ceil(vw * k), bh = Math.ceil((G + 40) * k), rest = Math.abs(cam - back.cam) < 0.4 && zoom === back.zoom; if (back.width !== bw || back.height !== bh) { back.width = bw; back.height = bh; stale = true; }
+    if (stale || tick++ % (rest ? 4 : qual > 1 ? 2 : 1) === 0) { ctx = back.x ||= back.getContext('2d', { alpha: false }); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = 1; backdrop(t, clear, sx, sy, mist); ctx = main; back.cam = cam; back.zoom = zoom; stale = false; }
+  }
+  c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1; c.drawImage(back, 0, 0, vw, G + 40);
 
   c.save(); c.translate(vw / 2, GY); c.scale(zoom, zoom); c.translate(-vw / 2, -GY); c.translate(-cam, 0);
   const wd = calm ? 0 : wind();
@@ -131,9 +152,9 @@ function frame() {
     const lean = Math.sin(t * 1.1 + p.ph) * 0.012 * (0.5 + wd * 2.4) + wd * 0.02 + Math.sin(t * 15) * p.kick * 0.045;
     c.save(); c.translate(px, G - 6); c.transform(1, 0, -lean, 1, 0, 0); c.drawImage(q.c, -w / 2, -h, w, h); c.restore();
   }
-  c.drawImage(L.lane.c, 0, LANE_Y, W, L.lane.h);
+  { const im = L.lane.c, r = im.width / W, x0 = Math.max(0, Math.floor(cam) - 2), w = Math.min(W - x0, Math.ceil(vw) + 4), h = G + 144 - LANE_Y; c.drawImage(im, x0 * r, 0, w * r, h * r, x0, LANE_Y, w, h); }
   { // the near verge moves faster than the lane, row by row
-    const im = L.lane.c, r = im.width / W, mid = cam + vw / 2; for (let y = G + 142; y < H; y += 2) { const h = 2.6, f = 1 + (y - G - 142) * 0.0055, sw = vw / f, x0 = clamp(mid - sw / 2, 0, W - sw); c.drawImage(im, x0 * r, (y - LANE_Y) * r, sw * r, h * r, cam, y, vw, h); }
+    const im = L.lane.c, r = im.width / W, mid = cam + vw / 2; for (let y = G + 142, dy = qual > 1 ? 5 : 2; y < H; y += dy) { const h = dy + 0.6, f = 1 + (y - G - 142) * 0.0055, sw = vw / f, x0 = clamp(mid - sw / 2, 0, W - sw); c.drawImage(im, x0 * r, (y - LANE_Y) * r, sw * r, h * r, cam, y, vw, h); }
     for (const [x, d, n] of VERGE) { const y = G + 152 + d * 46, q = mid + (x - mid) * (1 + (y - G - 142) * 0.0055), z = 0.8 + d * 0.5; if (q > cam - 40 && q < cam + vw + 40) c.drawImage(S.tuft[n].c, q - 20 * z, y - 26 * z, 40 * z, 30 * z); }
     if (env.sun !== null) { const p = clamp(env.sun), low = 1 - Math.sin(p * Math.PI), a = 0.3 * clear * (1 - sky.rain), sunX = sx + cam;
       if (a > 0.03) for (const o of HOUSES) if (o.x > cam - 420 && o.x < cam + vw + 420) castShadow(c, o.x, G + 5, o.x === AT.tea ? 100 : 118, 34 + low * 52, a, clamp((o.x - sunX) / 420, -1.1, 1.1));
@@ -153,25 +174,27 @@ function frame() {
   else if (day >= 5) { const j = Math.abs(Math.sin(goatHop * Math.PI * 2)) * 24 * goatHop; c.save(); c.translate(GOAT, G + 34 - j); c.rotate(Math.sin(t * 0.9) * 0.012 - goatHop * 0.12); c.drawImage(S.goat.c, -48, -84, 110, 90); c.restore(); }
   const talk = performance.now() < talkEnd ? 1 : 0;
   if (plate && me.x > AT.lock - 60 && !me.toss) { c.save(); c.translate(AT.lock + 28, G - 14); c.fillStyle = '#c9ced0'; c.strokeStyle = 'rgba(60,60,70,.7)'; c.lineWidth = 1.1; c.beginPath(); c.ellipse(0, 0, 21, 5, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#f2e3c0'; for (const z of [-10, 0, 10]) { c.beginPath(); c.ellipse(z, -4, 6, 4, 0.2, 0, 7); c.fill(); c.stroke(); } if (plate === 'note') { c.rotate(-0.15); c.fillStyle = '#fffaf0'; c.fillRect(20, -19, 22, 17); c.strokeRect(20, -19, 22, 17); c.beginPath(); c.moveTo(24, -13); c.lineTo(38, -13); c.moveTo(24, -8); c.lineTo(34, -8); c.stroke(); } c.restore(); }
-  props(c, t);
-  BENCH.forEach((b, i) => (i === 2 || !asleep()) && sitter(c, i, AT.tea + b.x, G + 12, t, { talk: bub?.w === i ? talk : 0, greet: benchGreet[i], blink: (t + i * 1.3) % 4.3 < 0.13 }));
+  props(c, t); drawTown(c, t, cam, cam + vw, asleep(), bub?.w === 'bajar' ? errand.job.v : -1, talk);
+  if (AT.tea > cam - 60 && AT.tea - 360 < cam + vw) BENCH.forEach((b, i) => (i === 2 || !asleep()) && sitter(c, i, AT.tea + b.x, G + 12, t, { talk: bub?.w === i ? talk : 0, greet: benchGreet[i], blink: (t + i * 1.3) % 4.3 < 0.13 }));
   if (tea && (tea.sit > 0 || tea.y < 60)) walker(c, t);
   if (visit && visit.y < 60) onFoot(c, visit.x, G + visit.y, { ...visit, blink: t % 4.1 < 0.12 }, t);
   folk.forEach((f, i) => { if (i === 1) return; if (f.k > 0) neighbour(c, i, HOUSES[i].x + mix(6, 90, f.k) - (i === 2 ? haruGo * 196 : 0), G + mix(2, 20, f.k) - (i === 2 && haruGo > 0 && haruGo < 1 ? Math.abs(Math.sin(haruGo * 20)) * 3 : 0), f.k, t, bub?.s === i && bub.w === undefined ? talk : 0, (t + i) % 3.7 < 0.13, f.greet); });
-  drawPets(c, t); drawCrows(c, t, cam, cam + vw);
+  drawTraffic(c, t, cam, cam + vw); drawPets(c, t); drawCrows(c, t, cam, cam + vw);
   for (const p of throws) { const e = Math.min(1, p.t), x = mix(p.a, p.b, e), y = mix(G - 36, p.y ?? G + 4, e) - Math.sin(e * Math.PI) * (p.y ? 26 : 62); c.save(); c.translate(x, y); c.rotate(e < 1 ? e * 11 : 0.06); c.scale(1, e < 1 ? 1 : 1 - Math.sin(clamp(p.t - 1, 0, 0.3) * 10.5) * 0.35); c.fillStyle = '#fbf4e2'; c.strokeStyle = 'rgba(74,59,50,.75)'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-15, -4, 30, 8, 3); c.fill(); c.stroke(); c.fillStyle = '#c8402f'; c.fillRect(-1.5, -4, 3, 8); c.restore(); }
   rider(c, me.x, G + 106, { ...me, off: !!tea || !!visit, move: clamp(me.v / 120), blink: t % 4.1 < 0.12 || (t % 4.1 > 0.3 && t % 4.1 < 0.38), wind: clamp(me.v / 150 + wd * 0.5, 0, 1.3) }, t);
+  drawLoad(c, errand.load, me.x - 43, G + 40 - me.papers * 5.5, t);
   if (tea && !(tea.sit > 0 || tea.y < 60)) walker(c, t);
   if (visit && visit.y >= 60) onFoot(c, visit.x, G + visit.y, { ...visit, blink: t % 4.1 < 0.12 }, t);
   for (const b of bits) { const a = 1 - b.age / b.life; if (b.kind === 'leaf') { c.save(); c.translate(b.x + Math.sin(b.age * 4 + b.r) * 10, b.y); c.rotate(b.age * 3 + b.r); c.fillStyle = rgba(b.r > 3 ? '#86a04e' : '#d9a23e', a); c.beginPath(); c.ellipse(0, 0, 6, 2.6, 0, 0, 7); c.fill(); c.restore(); } else { c.fillStyle = b.kind === 'dust' ? `rgba(214,150,108,${a * 0.42})` : `rgba(252,248,240,${a * 0.6})`; c.beginPath(); c.arc(b.x, b.y, 4 + b.age * 15, 0, 7); c.fill(); } }
   c.restore();
   // close grass sliding past
-  depth(c, 1.8, () => { for (let i = 0; i < 14; i++) { const x = i * 470 + 330 - cam * 1.45; if (x > -290 && x < vw) { c.save(); c.translate(x, H + 34); c.transform(1, 0, -(Math.sin(t * 1.3 + i) * 0.03 + wd * 0.05), 1, 0, 0); c.drawImage(S.clump.c, 0, -160, 290, 160); c.restore(); } } });
-  for (const m of TRUNKS) { const x = (m - cam - vw / 2) * 2.3 + vw / 2; if (x > -190 && x < vw + 100) { c.globalAlpha = 0.86; c.drawImage(S.trunk.c, x - 80, -10, 170, H + 20); c.globalAlpha = 1; } } // passes close to the eye
-  if (mist > 0.03) fog(t + 40, mist * 0.42, G + 30);
+  depth(c, 1.8, () => { for (let i = 0; i < 17; i++) { const x = i * 470 + 330 - cam * 1.45; if (x > -290 && x < vw) { c.save(); c.translate(x, H + 34); c.transform(1, 0, -(Math.sin(t * 1.3 + i) * 0.03 + wd * 0.05), 1, 0, 0); c.drawImage(S.clump.c, 0, -160, 290, 160); c.restore(); } } });
+  if (qual < 2) for (const m of TRUNKS) { const x = (m - cam - vw / 2) * 2.3 + vw / 2; if (x > -190 && x < vw + 100) { c.globalAlpha = 0.86; c.drawImage(S.trunk.c, x - 45, -10, 96, H + 20); c.globalAlpha = 1; } } // passes close to the eye
+  if (mist * 0.42 > 0.05) fog(t + 40, mist * 0.42, G + 30);
   if (sky.rain) { c.fillStyle = `rgba(96,116,138,${0.14 * sky.rain})`; c.fillRect(0, 0, vw, H); }
-  c.globalCompositeOperation = 'multiply'; for (const [col, a] of env.tints) if (a > 0.01) { c.globalAlpha = a; c.fillStyle = col; c.fillRect(0, 0, vw, H); } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-  if (env.sun !== null && clear > 0.4) { const g = c.createRadialGradient(sx, sy, 0, sx, sy, 520); g.addColorStop(0, `rgba(255,206,120,${0.2 * clear})`); g.addColorStop(1, 'rgba(255,206,120,0)'); c.fillStyle = g; c.fillRect(0, 0, vw, H); }
+  { const rgb = [255, 255, 255]; for (const [col, a] of env.tints) for (let i = 0; i < 3; i++) rgb[i] *= 1 - a + a * parseInt(col.slice(1 + i * 2, 3 + i * 2), 16) / 255; // both tints in one pass
+    if (Math.min(...rgb) < 253) { c.globalCompositeOperation = 'multiply'; c.fillStyle = `rgb(${rgb.map(Math.round)})`; c.fillRect(0, 0, vw, H); c.globalCompositeOperation = 'source-over'; } }
+  if (env.sun !== null && clear > 0.4 && qual < 2) { c.globalAlpha = 0.2 * clear; c.drawImage(S.beam, sx - 520, sy - 520, 1040, 1040); c.globalAlpha = 1; }
   if (env.dark > 0.55) {
     const a = clamp((env.dark - 0.55) * 2.6) * clear, x = vw * 0.8, y = 178, g = c.createRadialGradient(x, y, 8, x, y, 90); g.addColorStop(0, `rgba(255,240,200,${0.34 * a})`); g.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = g; c.fillRect(x - 90, y - 90, 180, 180);
     c.fillStyle = `rgba(255,244,214,${a})`; c.beginPath(); c.arc(x, y, 23, -1.25, 2.35); c.arc(x - 9, y - 4, 20.5, 2.05, -0.95, true); c.fill();
@@ -213,14 +236,14 @@ function upstairs(c, t) {
 }
 const walker = (c, t) => onFoot(c, tea.x, G + tea.y, { ...tea, blink: t % 4.1 < 0.12 }, t);
 function rain(t) {
-  const n = Math.floor(drops.length * sky.rain), sl = 5 + sky.wind * 16; ctx.strokeStyle = 'rgba(238,244,248,.62)'; ctx.lineWidth = 1.3; ctx.beginPath();
+  const n = Math.floor(drops.length * sky.rain * (qual > 1 ? 0.6 : 1)), sl = 5 + sky.wind * 16; ctx.strokeStyle = 'rgba(238,244,248,.62)'; ctx.lineWidth = 1.3; ctx.beginPath();
   for (let i = 0; i < n; i++) { const [a, b, q] = drops[i], y = ((b + t * (1 + q * 0.5)) % 1) * (H + 60) - 30, x = (a * 1.3 * vw - y * sl / 40 + vw * 2) % (vw * 1.3); ctx.moveTo(x, y); ctx.lineTo(x - sl * 0.5, y + 15 + q * 9); } ctx.stroke();
   ctx.lineWidth = 1.1; for (let i = 0; i < n / 3; i++) { const [a, b, q] = drops[i], k = (t * 1.6 + q * 7 + b) % 1, j = Math.floor(t * 1.6 + q * 7 + b); ctx.strokeStyle = `rgba(244,248,250,${0.6 * (1 - k)})`; ctx.beginPath(); ctx.ellipse(((a + j * 0.37) % 1) * vw, G + 52 + ((b + j * 0.61) % 1) * 130, 2 + k * 9, 0.8 + k * 2.6, 0, 0, 7); ctx.stroke(); }
 }
 function fog(t, a, y) {
-  for (let i = 0; i < 4; i++) { const x = ((i * 420 + t * (6 + sky.wind * 14)) % (vw + 700)) - 350, g = ctx.createRadialGradient(0, 0, 0, 0, 0, 330); g.addColorStop(0, `rgba(244,240,232,${a})`); g.addColorStop(1, 'rgba(244,240,232,0)'); ctx.save(); ctx.translate(x, y + (i % 2) * 34); ctx.scale(1, 0.24); ctx.fillStyle = g; ctx.fillRect(-330, -330, 660, 660); ctx.restore(); }
+  ctx.globalAlpha = Math.min(1, a); for (let i = 0; i < 4; i++) { const x = ((i * 420 + t * (6 + sky.wind * 14)) % (vw + 700)) - 350; if (x > -330 && x < vw + 330) ctx.drawImage(S.fog, x - 330, y + (i % 2) * 34 - 79, 660, 158); } ctx.globalAlpha = 1;
 }
-function glow(x, y, r, a) { x -= cam; if (x < -r || x > vw + r) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(255,206,112,${0.62 * a})`); g.addColorStop(0.4, `rgba(255,190,96,${0.24 * a})`); g.addColorStop(1, 'rgba(255,190,96,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }
+function glow(x, y, r, a) { x -= cam; if (x < -r || x > vw + r || a <= 0.01) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(S.glow, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; }
 
 /* ---------- touch anything ---------- */
 function bloom(x, y) { const b = document.createElement('i'); b.className = 'bloom'; b.style.left = x + 'px'; b.style.top = y + 'px'; document.body.append(b); setTimeout(() => b.remove(), 900); }
@@ -231,6 +254,7 @@ cv.addEventListener('pointerdown', e => {
   if (scare(x, y, 46)) { caw(2); buzz(8); return; }
   { const p = petAt(x, y); if (p) { (p.who === 'putu' ? meow : bark)(); buzz(10); return; } }
   if (Math.abs(x - me.x) < 75 && y > G - 110 && y < G + 120) { me.ring = 1; bell(); buzz([12, 60, 12]); scatter = 1; return; }
+  { const w = townAt(x, y, asleep()); if (w) { buzz(10); if (w === 'ring') kring(); else if (w === 'song') [392, 440, 523, 440, 587, 523, 440, 392].forEach((f, i) => tone(f, 0.5, 0.04, i * 0.22, 'triangle')); else if (w === 'moo') moo(); else if (w === 'calf') moo(1.7); else { tone(660, 0.18, 0.035, 0, 'sine', 780); tone(880, 0.22, 0.03, 0.13); } return; } }
   if (goatAt && near(AT.lock + 80, G - 8, 60)) { tone(300, 0.5, 0.03, 0, 'sine', 220); return; }
   if (!goatAt && day >= 5 && near(GOAT, G, 58)) { goatHop = 1; bleat(); buzz(10); return; }
   if (day >= 2 && near(LAMP, G - 171, 42)) { lampOn = !lampOn; tap(); return; }
@@ -352,11 +376,16 @@ function atDoor(i, t, go) { // t: what they say. If the story gives its own choi
   return t?.t ? say(t, go) : go();
 }
 
+function atBajar(go) {
+  const j = errand.job, by = { s: 3, w: 'bajar', by: ['Kamala-di', 'Nimai', 'Rahim-chacha'][j.v], at: STALLS[j.v] + 4, up: 150 };
+  say({ ...by, t: j.t, o: [{ l: j.l, next: () => { errand.load = j.load; pip(); buzz(12); vendorGreets(j.v); me.wave = 1; after(900, go); } }, { l: 'Not today', next: () => say({ ...by, t: j.no }, go) }] }, go);
+}
+
 /* ---------- the night: no papers, only lamps ---------- */
 const LIGHT = 'Light the lamp', nightNo = () => Math.max(0, (finished() ? day : day - 1) - 1);
 function lightLamps() {
   $('go').hidden = $('alt').hidden = true; bell(); document.body.classList.add('dim');
-  after(520, () => { document.body.classList.remove('dim'); document.body.classList.add('riding'); nightRide = true; lit.fill(0); litTo.fill(0); tea = visit = null; teaCam = seeCam = haruGo = 0; script = []; goatAt = goatWalk = false; plate = ''; flower = false; throws.length = 0; Object.assign(me, { x: 130, papers: 0, v: 0, ring: 0 }); target = panTo = 0; mode = 'ride'; });
+  after(520, () => { document.body.classList.remove('dim'); document.body.classList.add('riding'); nightRide = true; errand.load = ''; lit.fill(0); litTo.fill(0); tea = visit = null; teaCam = seeCam = haruGo = 0; script = []; goatAt = goatWalk = false; plate = ''; flower = false; throws.length = 0; Object.assign(me, { x: 130, papers: 0, v: 0, ring: 0 }); target = panTo = 0; mode = 'ride'; });
 }
 function atLamp(i, go) {
   const n = nightNo();
@@ -429,6 +458,7 @@ function ride() {
   const d = DAYS[day - 1]; script = d ? d.talk : [0, 2].map(k => QUIET[(day + k) % QUIET.length]).sort((a, b) => a.s - b.s);
   if (!script.some(t => t.s === 2)) script = [...script, TEA_OFFERS[day % TEA_OFFERS.length]];
   for (const i of [0, 1, 3, 4]) if (!script.some(t => t.s === i)) script = [...script, { s: i, t: turn(DOOR[i]), ...(i === 4 ? { by: '' } : {}) }]; // everyone has something to say
+  Object.assign(errand, { done: false, load: '', job: ERRANDS[(day - 1) % ERRANDS.length] });
   nightRide = flower = false; visit = null; seeCam = 0; Object.assign(basket, { y: 0, to: 0, full: false, gift: false });
   tea = null; teaCam = haruGo = 0; goatWalk = false; plate = '';
   goatAt = script.some(t => t.goat); Object.assign(me, { x: 130, papers: 5, v: 0 }); throws.length = 0; target = 0; mode = 'ride';
@@ -438,6 +468,8 @@ function step(dt) {
   for (const p of throws) { const was = p.t; p.t += dt * 1.9; if (was < 1 && p.t >= 1) { pip(); buzz(12); if (!p.y) puff('dust', p.b, G + 8, 6, 30); else if (p.y > G - 100) { basket.full = true; p.gone = true; } } }
   if (throws.some(p => p.gone)) throws.splice(0, throws.length, ...throws.filter(p => !p.gone));
   stepCrows(dt, { cam, vw, night: asleep(), rain: sky.rain }); if (mode === 'ride' && me.v > 20 && scare(me.x + 70, G + 70, 88)) caw(2); else if (!asleep() && sky.rain < 0.3 && Math.random() < dt * 0.02) caw(1 + Math.floor(Math.random() * 2));
+  { const x = rickAt(); if (x !== null && scare(x, G + 70, 75) && x > cam && x < cam + vw) caw(1); }
+  stepTown(dt, { cam, vw, night: asleep(), rain: sky.rain, talking: ['stop', 'visit', 'tea'].includes(mode) });
   stepPets(dt, { cam, vw, me: me.x, riding: mode === 'ride', night: asleep(), rain: sky.rain });
   lean = clamp(lean + (['stop', 'visit', 'tea'].includes(mode) ? dt : -dt) * 0.9);
   if (visit) stepVisit(dt); seeCam = clamp(seeCam + (panTo || (visit && visit.ph !== 'back') ? dt : -dt) * 1.1); sprout = Math.min(1, sprout + dt * 0.6);
@@ -461,17 +493,18 @@ function step(dt) {
   if (sky.storm && !calm && Math.random() < dt * 0.07) { flash = 1; tone(62, 2.6, 0.12, 0.7, 'triangle', 38); }
   if (Math.random() < dt * 0.22) ambient(env.dark > 0.6, sky.rain);
   if (mode !== 'ride') { me.v = 0; return; }
-  const h = HOUSES[target], stop = h ? h.x - 46 : W - 150, left = stop - me.x, want = clamp(left * 1.6, 22, 240); me.v += (want - me.v) * Math.min(1, dt * (want > me.v ? 1.7 : 7));
+  const mart = !nightRide && target === 3 && !errand.done, h = HOUSES[target], stop = mart ? STALLS[errand.job.v] - 104 : h ? h.x - 46 : W - 150, left = stop - me.x, want = clamp(left * 1.6, 22, 240); me.v += (want - me.v) * Math.min(1, dt * (want > me.v ? 1.7 : 7));
   const v = Math.min(left, me.v * dt); me.x += v; me.roll += v / 29.5; if (left > 95) me.pedal += v / 29.5 * 0.5; rideShift = clamp((me.x - 130) / (W - 300)) * 0.7;
   if (Math.random() < dt * me.v * 0.04 && !sky.rain) puff('dust', me.x - 44, G + 104, 1, 8);
-  const t = h && script.find(q => q.s === target); if (t && target < 4 && left < 230 && !folk[target].to) { folk[target].to = 1; folk[target].greet = 1; if (target === 1) basket.to = 1; }
+  const t = h && script.find(q => q.s === target); if (t && !mart && target < 4 && left < 230 && !folk[target].to) { folk[target].to = 1; folk[target].greet = 1; if (target === 1) basket.to = 1; }
   if (left > 1) return;
+  if (mart) { mode = 'stop'; errand.done = true; vendorGreets(errand.job.v); return after(450, () => atBajar(() => { mode = 'ride'; })); }
   if (!h && nightRide) { mode = 'idle'; return nightDone(); }
   if (!h) { mode = 'done'; between().then(() => { mode = 'idle'; finish(false); }); return; }
   if (nightRide) { mode = 'stop'; const i = target; return after(350, () => atLamp(i, () => { target++; mode = 'ride'; })); }
   mode = 'stop'; if (target !== 1) me.toss = 0.001; if (target !== 1) me.throwTo = h.x + (goatAt && target === 4 ? 8 : 60); const here = target;
   const go = () => { folk[here].to = 0; folk[here].greet = 1; if (t) { me.wave = 1; } target++; mode = 'ride'; };
-  setTimeout(() => atDoor(here, t, go), here === 1 ? 900 : 1500);
+  setTimeout(() => here === 3 && errand.load ? say({ s: 3, t: errand.job.thanks, go: 'Hand it over' }, () => { errand.load = ''; plop(); buzz(12); folk[3].greet = 1; after(500, () => atDoor(here, t, go)); }) : atDoor(here, t, go), here === 1 ? 900 : 1500);
 }
 function finish(freePlay) {
   const d = DAYS[day - 1];
@@ -491,7 +524,8 @@ let prev = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   const covered = !!document.querySelector('.veil:not([hidden])');
-  if (now - prev < (mode !== 'idle' ? 15 : covered ? 90 : 31)) return; // slower behind a sheet, to save battery
+  if (now - prev < (covered ? 90 : mode === 'idle' || half ? 31 : 15)) return; // slower behind a sheet, to save battery
+  if (mode !== 'idle' && !covered && prev) pace(now - prev);
   const dt = Math.min(0.05, (now - prev) / 1000); prev = now; step(dt); light();
   const e = teaCam * teaCam * (3 - 2 * teaCam); cam = mix(clamp(me.x - vw * 0.36, 0, W - vw), clamp(AT.tea - 185 - vw / 2, 0, W - vw), e); if (seeCam) { const z = seeCam * seeCam * (3 - 2 * seeCam); cam = mix(cam, clamp(seeAt - vw / 2, 0, W - vw), z); }
   const zz = calm ? 1 : 1 + 0.085 * clamp(lean) * clamp(lean) * (3 - 2 * clamp(lean)), moved = Math.abs(zz - zoom) > 1e-5; zoom = zz; if (moved && bub) place(true);

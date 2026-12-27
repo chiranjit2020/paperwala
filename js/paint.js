@@ -2,8 +2,8 @@
 export const PAPER = '#f6efe0', INK = '#4a3b32';
 export const H = 800, G = 600; // world height, ground line
 // Where each house stands. The gaps are about 800 wide on purpose: a new house fits in the middle of any of them.
-export const AT = { master: 460, doctor: 1260, tea: 2060, mashi: 2880, lock: 3700 };
-export const W = AT.lock + 440, POND = 2475, PUMP = 1530, LAMP = AT.tea + 262, GOAT = AT.mashi - 176;
+export const AT = { master: 460, doctor: 1260, tea: 2060, mashi: 3680, lock: 4500 };
+export const W = AT.lock + 440, POND = 3275, PUMP = 1530, LAMP = AT.tea + 262, GOAT = AT.mashi - 176, BAJAR = 2760, STALLS = [-184, 0, 184].map(d => BAJAR + d);
 
 const M = new Date().getMonth();
 export const SEASON = M > 9 || M < 2 ? 'winter' : M < 5 ? 'summer' : M < 8 ? 'monsoon' : 'autumn';
@@ -18,6 +18,10 @@ export function rng(seed) {
   };
 }
 let R = rng(7);
+// Turns a finished painting into a bitmap the graphics chip can keep, so it is not uploaded again every frame.
+export function freeze(c) {
+  try { const o = new OffscreenCanvas(c.width, c.height); o.getContext('2d').drawImage(c, 0, 0); const b = o.transferToImageBitmap(); c.width = c.height = 0; return b; } catch { return c; }
+}
 export const reseed = s => { R = rng(s); };
 const jit = n => (R() - 0.5) * 2 * n;
 
@@ -182,11 +186,27 @@ function hut(c, x, g) {
   window_(c, x - 82, g - 92, 24, 32, '#7d6a4b');
   // alpona
   for (let i = -5; i <= 5; i++) { c.fillStyle = 'rgba(255,252,244,.85)'; c.beginPath(); c.arc(x + 70 + i * 5.5, g - 27 - Math.abs(i % 2) * 5, 1.9, 0, 7); c.fill(); }
+  rabindranath(c, x + 50, g - 76);
   // curved do-chala thatch
   wash(c, [...curve([x - 154, g - 88], [x - 120, g - 176], [x - 66, g - 214]), ...curve([x - 66, g - 214], [x, g - 246], [x + 66, g - 214]),
     ...curve([x + 66, g - 214], [x + 120, g - 176], [x + 154, g - 88]), ...curve([x + 154, g - 88], [x, g - 146], [x - 154, g - 88])], '#c69c58', { blooms: 7 });
   for (let i = 0; i < 46; i++) { const t = i / 45 * 2 - 1, y0 = g - 218 + t * t * 34 + R() * 34; ink(c, [[x + t * 78, y0], [x + t * 104, y0 + 36 + R() * 22]], 1, 0.28, '#76511f'); }
   for (const px of [-104, 104]) wash(c, rect(x + px - 4, g - 106, 8, 94), '#8b6a48', { depth: 1, blooms: 1 });
+}
+// Rabindranath's portrait on the teacher's wall: white hair, long beard, dark robe, and a fresh marigold garland.
+function rabindranath(c, x, y) {
+  const f = (p, col) => { trace(c, p); c.fillStyle = col; c.fill(); };
+  c.save(); c.lineCap = c.lineJoin = 'round'; ink(c, [[x - 9, y - 21], [x, y - 28], [x + 9, y - 21]], 0.9, 0.7);
+  f(rect(x - 17, y - 21, 34, 42), 'rgba(70,40,24,.28)'); f(rect(x - 18, y - 22, 34, 42), '#6b3f22'); f(rect(x - 16.4, y - 20.4, 30.8, 38.8), '#c99a4a'); f(rect(x - 15, y - 19, 28, 36), '#e9d9b4');
+  c.beginPath(); c.rect(x - 15, y - 19, 28, 36); c.clip(); x -= 1;
+  f([[x - 14, y + 18], ...curve([x - 13, y + 11], [x - 9, y + 4], [x, y + 3], 6), ...curve([x, y + 3], [x + 9, y + 4], [x + 13, y + 11], 6), [x + 14, y + 18]], '#4a3a3c');
+  f([...curve([x - 6, y + 4], [x - 13, y - 2], [x - 8, y - 11], 7), ...curve([x - 8, y - 11], [x, y - 20], [x + 8, y - 11], 9), ...curve([x + 8, y - 11], [x + 13, y - 2], [x + 6, y + 4], 7)], '#f1ece0');
+  f(ell(x, y - 5, 5.8, 7.6, 18), '#c08f69'); f([...curve([x - 5.6, y - 8], [x, y - 14.500], [x + 5.6, y - 8], 8), ...curve([x + 5.6, y - 8], [x, y - 11.500], [x - 5.6, y - 8], 8)], '#f1ece0');
+  f([[x - 6, y - 3], ...curve([x - 3.500, y - 1], [x, y - 2.600], [x + 3.500, y - 1], 6), [x + 6, y - 3], ...curve([x + 6.500, y + 4], [x + 3, y + 13], [x, y + 14], 7), ...curve([x, y + 14], [x - 3, y + 13], [x - 6.500, y + 4], 7)], '#faf6ec');
+  c.strokeStyle = 'rgba(120,104,90,.55)'; c.lineWidth = 0.6; for (const q of [-3, 0, 3]) { c.beginPath(); c.moveTo(x + q, y + 1.500); c.quadraticCurveTo(x + q * 1.2, y + 7, x + q * 0.5, y + 12); c.stroke(); }
+  c.strokeStyle = '#f1ece0'; c.lineWidth = 1; for (const d of [-1, 1]) { c.beginPath(); c.moveTo(x + d * 1.2, y - 7.800); c.lineTo(x + d * 4, y - 8.200); c.stroke(); } c.fillStyle = '#2b1b16'; for (const d of [-2.5, 2.5]) { c.beginPath(); c.arc(x + d, y - 5.900, 0.85, 0, 7); c.fill(); }
+  c.strokeStyle = 'rgba(110,60,40,.8)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(x, y - 5.500); c.lineTo(x + 0.7, y - 3.200); c.lineTo(x - 0.4, y - 3); c.stroke(); c.restore();
+  curve([x - 16, y - 21], [x - 24, y + 34], [x + 1, y + 23], 11).concat(curve([x + 1, y + 23], [x + 26, y + 34], [x + 18, y - 21], 11)).forEach(([a, b], i) => { c.fillStyle = i % 2 ? '#f0a02e' : '#e2742a'; c.beginPath(); c.arc(a, b, 2.3, 0, 7); c.fill(); });
 }
 function doctor(c, x, g) {
   wash(c, rect(x - 118, g - 12, 236, 18), '#a8655a');
@@ -278,7 +298,7 @@ export const SPRITES = {
   tree: [300, 310, c => tree(c, 150, 304, 1.28, '#5d8a55')], tree2: [300, 310, c => tree(c, 150, 304, 1.28, '#86a04e')], banana: [180, 200, c => banana(c, 90, 194, 1.02)],
 };
 export const PLANTS = [['palm', 170, 1], ['tree', AT.master + 236, 1], ['banana', AT.master + 316, 0.9], ['tree2', AT.doctor - 226, 0.8], ['palm', AT.doctor + 196, 1.02], ['banana', AT.doctor + 160, 0.85],
-  ['palm2', AT.tea - 306, 1.02], ['banana', AT.tea + 186, 0.95], ['palm', POND + 150, 0.86], ['palm2', POND + 196, 0.72], ['tree', AT.mashi + 236, 1.06], ['tree2', AT.lock - 236, 0.9], ['banana', AT.lock + 154, 1.05], ['palm', AT.lock + 226, 1]]
+  ['palm2', AT.tea - 306, 1.02], ['banana', AT.tea + 186, 0.95], ['tree2', BAJAR - 96, 1.05], ['palm', BAJAR + 300, 0.95], ['tree', BAJAR + 96, 0.95], ['palm', POND + 150, 0.86], ['palm2', POND + 196, 0.72], ['tree', AT.mashi + 236, 1.06], ['tree2', AT.lock - 236, 0.9], ['banana', AT.lock + 154, 1.05], ['palm', AT.lock + 226, 1]]
   .map(([sp, x, k], i) => ({ sp, x, k, ph: i * 1.7, kick: 0 }));
 
 /* ---------- layers, each painted once and then only slid sideways ---------- */
@@ -319,12 +339,12 @@ export function paintLane(c, day) {
   // field and ground
   wash(c, [...Array.from({ length: 9 }, (_, i) => [-30 + (i * (W + 60)) / 8, G - 29 + (i % 2 ? -5 : 4)]), [W + 30, H + 30], [-30, H + 30]], SEASON === 'monsoon' ? '#7fae5c' : '#9db25a', { blooms: 80, a: 0.86 });
   haystack(c, 224, G + 4); haystack(c, 1630, G + 4, 1.0); haystack(c, 1694, G + 10, 0.66);
-  fence(c, 800, 1000, G + 22); milestone(c, 912, G + 34); pump(c, PUMP, G + 18); scarecrow(c, 3292, G + 8); fence(c, 3170, 3250, G + 24); fence(c, 3336, 3420, G + 24);
+  fence(c, 800, 1000, G + 22); milestone(c, 912, G + 34); pump(c, PUMP, G + 18); scarecrow(c, 4092, G + 8); fence(c, 3970, 4050, G + 24); fence(c, 4136, 4220, G + 24);
   // pond
   wash(c, ell(POND, G + 14, 118, 18, 22), '#7fa9ae', { blooms: 6 });
   for (const [x, y] of [[-56, 10], [-16, 19], [44, 9], [64, 18]]) wash(c, ell(POND + x, G + y, 11, 3.6, 9), '#6d9560', { depth: 1, blooms: 1 });
   for (const [x, y] of [[-12, 8], [50, 4]]) wash(c, ell(POND + x, G + y, 5, 5, 7), '#d98aa0', { depth: 1, blooms: 1 });
-  egret(c, POND - 92, G + 22);
+  egret(c, POND - 92, G + 22); bajar(c);
   HOUSES.forEach(h => {
     c.save(); c.globalAlpha = 0.2; c.fillStyle = '#4a4a58'; trace(c, ell(h.x + 10, G + 6, 150, 10)); c.fill(); c.restore();
     h.draw(c, h.x, G);
@@ -352,6 +372,34 @@ export function paintLane(c, day) {
     ink(c, curve([AT.tea - 306, G - 226], [AT.tea - 200, G - 150], [AT.tea - 104, G - 186], 14), 1.4, 0.7);
     curve([AT.tea - 306, G - 226], [AT.tea - 200, G - 150], [AT.tea - 104, G - 186], 12).slice(1, -1).forEach(([x, y], i) => wash(c, [[x - 9, y], [x + 9, y + 1], [x, y + 21]], ['#c2453d', '#e2b04a', '#5f9a92'][i % 3], { depth: 1, blooms: 1 }));
   }
+}
+// The bajar: three stalls under cloth awnings. What stands in front (the goods) is a separate sprite, so people can stand behind it.
+const AWN = [['#c8503c', '#f3e6c8'], ['#4f8a94', '#e9e2cc'], ['#dba23c', '#f6ecd2']];
+function bajar(c) {
+  wash(c, ell(BAJAR, G + 26, 300, 20, 24), '#d9a878', { a: 0.5, blooms: 14, under: false });
+  STALLS.forEach((x, i) => {
+    wash(c, rect(x - 66, G - 140, 132, 132), ['#a9805c', '#8d8f86', '#a98a5a'][i], { a: 0.42, blooms: 5 }); for (const q of [-72, 66]) wash(c, rect(x + q, G - 150, 6, 164), '#a98a56', { depth: 1, blooms: 2 });
+    const [a, b] = AWN[i], n = 8, w = 176 / n; for (let k = 0; k < n; k++) { const u = x - 88 + k * w, v = x - 74 + k * (148 / n), m = 148 / n; wash(c, [[v, G - 180], [v + m, G - 180], [u + w, G - 148], [u + w * 0.5, G - 138], [u, G - 148]], k % 2 ? b : a, { depth: 2, blooms: 1, amt: 0.02 }); }
+    if (i === 2) for (const q of [-44, -26, 40]) for (let k = 0; k < 6; k++) ink(c, curve([x + q, G - 132 + k * 5], [x + q + (k % 2 ? 9 : -9), G - 128 + k * 5], [x + q + (k % 2 ? 11 : -11), G - 120 + k * 5], 4), 4.500, 0.95, '#efc53e');
+    if (i === 1) { ink(c, [[x + 44, G - 140], [x + 44, G - 112]], 1.400, 0.8); ink(c, [[x + 26, G - 110], [x + 62, G - 114]], 2.400, 0.9); for (const q of [26, 62]) { ink(c, [[x + q, G - 112], [x + q - 7, G - 92], [x + q + 7, G - 92], [x + q, G - 112]], 0.9, 0.7); wash(c, [[x + q - 9, G - 92], [x + q + 9, G - 92], [x + q + 5, G - 86], [x + q - 5, G - 86]], '#8f8a86', { depth: 1, blooms: 0 }); } }
+    if (i === 0) for (const q of [-46, 40]) for (let k = 0; k < 7; k++) wash(c, ell(x + q + Math.sin(k) * 1.500, G - 134 + k * 6, 4, 3.600, 7), k % 2 ? '#ef9a2c' : '#e2602c', { depth: 1, blooms: 0 });
+  });
+  for (const q of [-78, 72]) wash(c, rect(BAJAR + q, G - 232, 6, 56), '#a98a56', { depth: 1, blooms: 1 }); wash(c, rect(BAJAR - 92, G - 232, 184, 30), '#f3e6c4', { depth: 2, blooms: 3 }); ink(c, [[BAJAR - 88, G - 228], [BAJAR + 88, G - 228], [BAJAR + 88, G - 206], [BAJAR - 88, G - 206], [BAJAR - 88, G - 228]], 1.600, 0.7, '#8c3a30');
+  c.fillStyle = '#8c3a30'; c.font = 'bold 15px Georgia,serif'; c.textAlign = 'center'; c.fillText('SHIULIPUR BAJAR', BAJAR, G - 212);
+  // the potter leaves his work at the end of the row
+  for (const [d, r] of [[292, 13], [318, 10], [304, 8]]) { const x = BAJAR + d, y = G + (r === 8 ? 26 : 16); wash(c, ell(x, y - r, r, r * 0.9, 12), '#b5623c', { depth: 2, blooms: 1 }); wash(c, ell(x, y - r * 1.900, r * 0.55, 2.600, 8), '#8a4527', { depth: 1, blooms: 0 }); }
+}
+// Goods, drawn around (0, 0) = the ground in front of the stall.
+export function counter(c, i) {
+  wash(c, rect(-70, -40, 140, 40), ['#b58a5c', '#a9b0ac', '#b08250'][i], { blooms: 4 }); for (let k = 0; k < 7; k++) ink(c, [[-60 + k * 20, -38], [-60 + k * 20, -2]], 1.200, 0.3); wash(c, rect(-76, -46, 152, 9), ['#d8b47e', '#d5dad4', '#dcb87c'][i], { depth: 2 });
+  const heap = (x, w, n, col, r, q = 1) => { wash(c, [[x - w, -52], [x + w, -52], [x + w * 0.75, -42], [x - w * 0.75, -42]], '#c39a5e', { depth: 1, blooms: 1 }); for (let k = 0; k < n; k++) { const row = k < n * 0.5 ? 0 : k < n * 0.85 ? 1 : 2, a = [k, k - n * 0.5, k - n * 0.85][row], m = [n * 0.5, n * 0.35, n * 0.15][row]; wash(c, ell(x + (a - (m - 1) / 2) * r * 1.700 + jit(1), -54 - row * r * 1.300, r, r * q, 8), col[k % col.length], { depth: 1, blooms: 0, rim: 0.4 }); } };
+  if (i === 0) { heap(-52, 19, 8, ['#d9482f', '#e2603a'], 4.600); heap(-10, 18, 7, ['#6b3f78', '#7c4a88'], 5, 1.300); heap(32, 19, 6, ['#f3ecd6', '#e6e2c0'], 6.500, 0.9); wash(c, ell(62, -56, 9, 14, 10), '#a5c37a', { depth: 2, blooms: 1 }); wash(c, ell(68, -52, 7, 11, 10), '#93b468', { depth: 2, blooms: 1 }); }
+  if (i === 1) { for (const [x, w] of [[-40, 34], [30, 38]]) wash(c, ell(x, -48, w, 5.500, 14), '#6f9a58', { depth: 2, blooms: 1 }); for (const [x, k] of [[-54, 1], [-28, 0.85], [12, 1.150], [44, 0.9]]) { wash(c, smooth0([[x - 15 * k, -52], [x - 3 * k, -58 * 1], [x + 12 * k, -56], [x + 17 * k, -52], [x + 10 * k, -48], [x - 4 * k, -47]]), '#c3ccd2', { depth: 2, blooms: 1, rim: 0.6 }); wash(c, [[x - 13 * k, -52], [x - 21 * k, -58], [x - 20 * k, -46]], '#a9b4bc', { depth: 1, blooms: 0 }); c.fillStyle = '#2b1f1c'; c.beginPath(); c.arc(x + 11 * k, -53, 1.300, 0, 7); c.fill(); } }
+  if (i === 2) { heap(-48, 21, 12, ['#ef8f2c', '#f2a03c'], 5); heap(2, 19, 9, ['#a8c25a', '#b9cc6a'], 5.400); heap(50, 20, 7, ['#c9402f', '#d8553c'], 6); }
+}
+const smooth0 = p => p.flatMap(([x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return [[x, y], [(x + u) / 2, (y + v) / 2]]; });
+export function covered(c) { // everything tucked in for the night
+  wash(c, rect(-70, -40, 140, 40), '#a98762', { blooms: 4 }); wash(c, [[-78, -34], [-70, -54], [-34, -62], [6, -55], [44, -63], [70, -53], [78, -34], [40, -30], [0, -35], [-40, -30]], '#b9a27c', { blooms: 5 }); for (const q of [-40, 0, 40]) ink(c, curve([q - 12, -56], [q, -46], [q - 4, -34], 5), 1.200, 0.35);
 }
 export function goat(c, x, g, asleep) {
   if (asleep) { g += 16; wash(c, [[x - 44, g - 26], [x + 50, g - 26], [x + 56, g - 15], [x - 50, g - 15]], '#c2453d', { depth: 2 }); }
