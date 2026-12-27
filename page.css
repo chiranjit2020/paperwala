@@ -14,3 +14,5 @@ ul{padding-left:20px;margin:9px 0}
 li+li{margin-top:5px}
 a{color:#a8432f;text-underline-offset:3px}
 a:focus-visible{outline:3px solid #2f5f5a;outline-offset:3px}
+button{font:inherit;font-weight:700;color:#4a3b32;background:#f0dfc4;border:1.5px solid #a88467;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid #2f5f5a;outline-offset:3px}

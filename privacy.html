@@ -14,7 +14,7 @@
 <main>
 <h1>Privacy</h1>
 <p>Last updated 27 December 2026</p>
-<p>Paperwala has no accounts. We do not ask for your name, age, school, phone number or email, and we do not run any visitor tracking of our own.</p>
+<p>Paperwala has no accounts. We do not ask for your name, age, school, phone number or email. We count how many people play, but not who they are.</p>
 
 <h2>What stays on your device</h2>
 <p>Your day in the story, your word notebook, your sound setting, and the latest weather and headlines are saved in your browser. We cannot see them. If you use local weather, your rounded location is saved there too. To erase everything, clear this site's data in your browser settings. Your progress will be erased with it.</p>
@@ -23,11 +23,17 @@
 <p>Like every website, these services receive your internet address (IP address) when your device contacts them.</p>
 <ul>
 <li><b>GitHub Pages</b>, our web host, delivers the game's files and may keep ordinary server records.</li>
+<li><b>GoatCounter</b> counts players for us. When you open the day's bundle, finish a morning or finish a night round, the game sends only the name of that event, such as "finished-day-07". No cookie, name or player number is sent. GoatCounter keeps totals, which can include the type of browser and device system and the country, and says it does not save your IP address. See <a href="https://www.goatcounter.com/help/privacy" rel="noopener">its privacy policy</a>.</li>
 <li><b>Open-Meteo</b> provides the weather. Normally the game asks about a fixed place in Bengal, not about you. See <a href="https://open-meteo.com/en/terms" rel="noopener">its terms and privacy page</a>.</li>
 <li><b>Wikipedia</b> provides facts or news on days when our own headlines are not available. See <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" rel="noopener">its privacy policy</a>.</li>
 <li><b>Your browser's voice</b> reads a word aloud when you tap it. Some browsers use an online voice, which sends that word to the browser's maker.</li>
 </ul>
 <p>If you open a headline, you leave the game and that website's own rules apply.</p>
+
+<h2>If you would rather not be counted</h2>
+<p>The game works exactly the same without it. We also skip counting if your browser sends a "Do Not Track" or "Global Privacy Control" signal.</p>
+<p><button id="nocount" type="button">Do not count me on this device</button></p>
+<script>(function(){var k='paperwala.nocount',b=document.getElementById('nocount'),on=function(){try{return !!localStorage.getItem(k)}catch(e){return true}},t=function(){b.textContent=on()?'Not counted. Tap to be counted again':'Do not count me on this device'};b.onclick=function(){try{on()?localStorage.removeItem(k):localStorage.setItem(k,'1')}catch(e){}t()};t()})()</script>
 
 <h2>Your location</h2>
 <p>The game uses your location only if you tap "Use the weather where I am" and then allow it. It is rounded to roughly 10 km before it is sent to Open-Meteo. We never receive it. If you are under 18, ask a parent or guardian before you tap it. The game works fully without it.</p>

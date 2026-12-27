@@ -10,6 +10,7 @@ import { WORDS, WRONG, RIGHT } from './words.js';
 import { sky, hour, refresh, useMyPlace } from './weather.js';
 import { edge, paper } from './edges.js';
 import { today } from './news.js';
+import * as counter from './count.js';
 import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, rainSound, ambient } from './sound.js';
 
 const $ = id => document.getElementById(id), cv = $('scene'), main = cv.getContext('2d', { alpha: false }), back = document.createElement('canvas'); let ctx = main;
@@ -404,6 +405,7 @@ function atLamp(i, go) {
 }
 const noise1 = () => tone(2600, 0.12, 0.02, 0, 'triangle', 900); // the match
 function nightDone() {
+  counter.count('night-round');
   save.night = save.lit = nightKey(); keep(); [523, 440, 392, 330].forEach((f, i) => tone(f, 1.4, 0.035, i * 0.3));
   $('eline').textContent = 'The lane is lit.'; $('egrow').textContent = 'Everyone is asleep but one.'; $('eword').hidden = $('stamp').hidden = true;
   $('eback').textContent = finished() ? 'The next bundle comes tomorrow morning.' : 'Today\'s bundle is still here, if you want it.'; $('again').hidden = true; $('close').textContent = 'Good night'; show('end');
@@ -425,6 +427,7 @@ function home() {
 const newSky = () => { light(); $('air').textContent = `${report()} ${sky.place?.mine ? 'where you are' : 'in the village'}`; $('mine').hidden = !!sky.place?.mine; $('pair').textContent = report(); rainSound(sky.rain); if (mode === 'idle' && !$('go').hidden) home(); };
 $('mine').onclick = () => { $('mine').textContent = 'Asking the sky...'; useMyPlace(newSky, () => { $('mine').textContent = 'Location is off. Keeping village weather.'; }); };
 function openBundle() {
+  if (counter.opened(save, key(new Date()))) keep();
   bell(); buzz(10); me.ring = 1; rainSound(sky.rain); $('go').hidden = $('alt').hidden = true; if (finished()) return openPuzzle();
   $('pdate').textContent = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); $('pno').textContent = `No. ${day}`; $('pair').textContent = report();
   $('phead').textContent = save.paper.h; $('pbody').textContent = save.paper.b;
@@ -540,7 +543,7 @@ function step(dt) {
 }
 function finish(freePlay) {
   const d = DAYS[day - 1];
-  if (!freePlay) { save.done = day; save.last = key(new Date()); (save.past ||= {})[day] = { h: save.paper.h, b: save.paper.b }; save.paper = tomorrow || QUIET_PAPER; if (save.lit !== nightKey()) save.lit = ''; keep(); }
+  if (!freePlay) { save.done = day; save.last = key(new Date()); (save.past ||= {})[day] = { h: save.paper.h, b: save.paper.b }; counter.finishedDay(day); save.paper = tomorrow || QUIET_PAPER; if (save.lit !== nightKey()) save.lit = ''; keep(); }
   $('eback').textContent = 'The next bundle comes tomorrow morning.'; $('again').hidden = false; $('close').textContent = 'Sit with a tea';
   $('eline').textContent = freePlay ? 'Nicely ridden.' : d?.end || 'Every house has its paper.'; $('egrow').textContent = freePlay ? '' : d?.grow || '';
   { const w = WORDS[wordNo()]; $('eword').hidden = !!freePlay; $('eword').textContent = `Today's word: "${w.w}" means ${w.en} (${w.bn})`; }
