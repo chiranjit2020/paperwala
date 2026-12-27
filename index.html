@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paperwala</title>
+<meta name="description" content="A calm morning paper round in a small Bengal village. One puzzle a day.">
+<meta name="theme-color" content="#cfd9dc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter></svg>
+<canvas id="scene" role="img" aria-label="A village lane in Bengal at dawn"></canvas>
+<header id="title"><h1>Paperwala</h1><p id="when"></p><p id="air"></p><button id="mine" type="button">Use the weather where I am</button></header>
+<button id="sound" type="button"></button>
+<div id="bubble" hidden aria-live="polite"><b id="who"></b><p id="say"></p><div id="opts"></div></div>
+<button id="go" class="btn" type="button">Open the bundle</button>
+
+<section id="paper" class="veil" hidden role="dialog" tabindex="-1" aria-modal="true" aria-label="Today's newspaper">
+  <article class="news">
+    <p class="mast">The Shiulipur Patrika</p>
+    <p class="strap"><span id="pdate"></span><span id="pair"></span><span id="pno"></span></p>
+    <h2 id="phead"></h2>
+    <div class="cols"><p id="pbody"></p><aside><b id="cad"></b><span id="cadb"></span></aside></div>
+    <section id="world" hidden><h3 id="wkind"></h3><ul id="witems"></ul><p class="src" id="wsrc">From <a href="https://en.wikipedia.org/wiki/Main_Page" target="_blank" rel="noopener">Wikipedia</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a></p></section>
+    <button id="start" class="btn" type="button">Plan the round</button>
+  </article>
+</section>
+
+<section id="puzzle" class="veil" hidden role="dialog" tabindex="-1" aria-modal="true" aria-label="One Round puzzle">
+  <div class="sheet">
+    <h2>One Round</h2>
+    <p id="rule">Start at the red depot. Pass every house once.</p>
+    <svg id="map"></svg>
+    <p id="status" aria-live="polite"></p>
+    <div class="row"><button id="reset" class="btn quiet" type="button">Start over</button><button id="hint" class="btn quiet" type="button">Hint</button></div>
+  </div>
+</section>
+
+<section id="end" class="veil" hidden role="dialog" tabindex="-1" aria-modal="true" aria-label="Round finished">
+  <div class="sheet">
+    <div id="stamp" aria-hidden="true"><b id="sday"></b><span>Delivered</span></div>
+    <h2 id="eline"></h2><p id="egrow"></p>
+    <p id="eback">The next bundle comes tomorrow morning.</p>
+    <!-- Dormant for now. Open-Meteo's licence (CC BY 4.0) asks for this credit: remove "hidden" before a public launch. -->
+    <p class="credit" hidden><a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a></p>
+    <div class="row"><button id="again" class="btn quiet" type="button">Another puzzle</button><button id="close" class="btn" type="button">Sit in the lane</button></div>
+  </div>
+</section>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

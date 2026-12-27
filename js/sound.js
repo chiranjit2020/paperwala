@@ -1,0 +1,33 @@
+// All sound is synthesised, so there are no audio files.
+let ac, rainGain; export const audio = { on: true };
+function ready() { ac ??= new AudioContext(); if (ac.state === 'suspended') ac.resume(); return ac; }
+export function tone(f, len = 0.5, vol = 0.07, delay = 0, type = 'sine', to = f) {
+  if (!audio.on) return;
+  try {
+    ready(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len);
+  } catch {}
+}
+export const bell = () => [0, 0.13].forEach(d => { tone(2093, 0.8, 0.045, d); tone(3520, 0.45, 0.018, d); });
+export const thud = () => tone(150, 0.16, 0.16, 0, 'triangle', 80);
+export const bleat = () => [0, 0.09, 0.18, 0.27].forEach(d => tone(430, 0.11, 0.035, d, 'sawtooth', 380));
+export const plop = () => tone(320, 0.2, 0.09, 0, 'sine', 760);
+export const rustle = () => noise(0.5, 0.035, 2600);
+export const tap = () => tone(620, 0.08, 0.03);
+function noise(len, vol, freq, loop) {
+  if (!audio.on) return; ready();
+  const b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = !!loop; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.5;
+  g.gain.setValueAtTime(vol, ac.currentTime); if (!loop) g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + len); s.connect(f).connect(g).connect(ac.destination); s.start(); return g;
+}
+export function rainSound(v) { // only starts after the first tap, as browsers require
+  if (!ac) return; if (!rainGain && v > 0 && audio.on) rainGain = noise(3, 0.0001, 1500, true);
+  rainGain?.gain.setTargetAtTime(audio.on ? v * 0.035 : 0, ac.currentTime, 0.6);
+}
+export function ambient(night, rain) {
+  if (!ac || rain > 0.2) return;
+  if (night) [0, 0.07, 0.14].forEach(d => tone(4300, 0.05, 0.006, d)); // crickets
+  else { const f = 1900 + Math.random() * 1300; for (let i = 0; i < 2 + Math.random() * 3; i++) tone(f, 0.1, 0.009, i * 0.14, 'sine', f * 1.35); }
+}
