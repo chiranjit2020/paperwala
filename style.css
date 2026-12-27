@@ -179,3 +179,8 @@ h1{font-size:31px}
 #about{display:block;width:fit-content;font-size:14px;padding:8px 0;color:inherit;text-underline-offset:4px}
 .riding #about{pointer-events:none;visibility:hidden}
 #about:focus-visible{outline:3px solid #2f5f5a;outline-offset:3px}
+
+/* ---- night ---- */
+#alt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));min-width:164px}
+body::after{content:"";position:fixed;inset:0;background:#1f2740;opacity:0;pointer-events:none;transition:opacity .5s}
+body.dim::after{opacity:1}

@@ -3,7 +3,7 @@ export const PAPER = '#f6efe0', INK = '#4a3b32';
 export const H = 800, G = 600; // world height, ground line
 // Where each house stands. The gaps are about 800 wide on purpose: a new house fits in the middle of any of them.
 export const AT = { master: 460, doctor: 1260, tea: 2060, mashi: 2880, lock: 3700 };
-export const W = AT.lock + 440, POND = 2475, PUMP = 1530, LAMP = AT.tea + 262, GOAT = AT.mashi + 136;
+export const W = AT.lock + 440, POND = 2475, PUMP = 1530, LAMP = AT.tea + 262, GOAT = AT.mashi - 176;
 
 const M = new Date().getMonth();
 export const SEASON = M > 9 || M < 2 ? 'winter' : M < 5 ? 'summer' : M < 8 ? 'monsoon' : 'autumn';
@@ -195,6 +195,7 @@ function doctor(c, x, g) {
   for (let i = 0; i < 9; i++) wash(c, rect(x - 106 + i * 25, g - 288, 9, 20), '#e6d6b4', { depth: 1, blooms: 1 });
   window_(c, x - 74, g - 228, 30, 52, '#4f8468'); window_(c, x + 44, g - 228, 30, 52, '#4f8468'); window_(c, x - 74, g - 106, 30, 48, '#4f8468');
   wash(c, rect(x + 16, g - 104, 54, 94), '#4f7f66'); ink(c, [[x + 43, g - 103], [x + 43, g - 11]], 1.4);
+  wash(c, rect(x - 21, g - 234, 40, 96), '#5d4a3e', { depth: 1, blooms: 2 }); // balcony door
   for (let i = 0; i < 8; i++) ink(c, [[x - 30 + i * 8, g - 138], [x - 30 + i * 8, g - 172]], 1.6, 0.6); ink(c, [[x - 32, g - 172], [x + 28, g - 172]], 2.4, 0.7);
   wash(c, rect(x - 28, g - 122, 70, 17), '#fbf5e6', { depth: 1, blooms: 1 });
   c.fillStyle = '#8c3a30'; c.font = 'bold 12px Georgia,serif'; c.textAlign = 'center'; c.fillText('Dr. SEN', x + 7, g - 109);
@@ -292,10 +293,23 @@ export function paintFar(c) {
   // small terracotta temple
   const x = 760, g = G - 44;
   wash(c, rect(x - 40, g - 60, 80, 62), '#c28a72', { a: 0.6 });
-  wash(c, [...curve([x - 54, g - 52], [x, g - 96], [x + 54, g - 52]), ...curve([x + 54, g - 58], [x, g - 130], [x - 54, g - 58])], '#b97b66', { a: 0.65 });
-  wash(c, [[x - 15, g - 88], [x - 13, g - 122], ...curve([x - 18, g - 118], [x, g - 164], [x + 18, g - 118]), [x + 13, g - 122], [x + 15, g - 88]], '#b97b66', { a: 0.65 });
+  // at-chala: two wide curved roofs, one above the other, and a small flag
+  const roof = (y, w, h, t) => wash(c, [...curve([x - w, y + 8], [x, y - 12], [x + w, y + 8]), ...curve([x + w, y + 8], [x + w * 0.72, y - h * 0.8], [x + t, y - h]), ...curve([x - t, y - h], [x - w * 0.72, y - h * 0.8], [x - w, y + 8])], '#b97b66', { a: 0.7 });
+  roof(g - 56, 60, 30, 30); wash(c, rect(x - 27, g - 101, 54, 18), '#c28a72', { a: 0.65 }); roof(g - 98, 42, 26, 5);
+  ink(c, [[x, g - 123], [x, g - 146]], 1.8, 0.7, '#80564c'); wash(c, [[x + 1, g - 146], [x + 18, g - 141], [x + 1, g - 135]], '#c8402f', { a: 0.75, depth: 1, blooms: 0 });
   wash(c, [[x - 9, g], [x - 9, g - 30], [x, g - 40], [x + 9, g - 30], [x + 9, g]], '#80564c', { a: 0.6 });
 }
+// The middle distance: pale trees, paddy banks and far huts, between the hills and the houses.
+export const MID_W = 2800;
+export function paintMid(c) {
+  reseed(43); const leaf = SEASON === 'monsoon' ? '#7fa878' : '#93a986';
+  for (let i = 0; i < 30; i++) { const x = i * 98 + jit(34), r = 26 + R() * 26; if (i % 7 === 3) continue; wash(c, ell(x, G - 46 - r * 0.7, r * 1.25, r, 11), shade(leaf, R() * 0.18), { a: 0.7, amt: 0.2, depth: 2, blooms: 2, rim: 0.16 }); }
+  for (const x of [330, 1010, 1700, 2390]) { wash(c, rect(x - 30, G - 78, 60, 40), '#d6b48e', { a: 0.75, blooms: 2, rim: 0.2 }); wash(c, [[x - 42, G - 74], [x - 20, G - 108], [x + 20, G - 108], [x + 42, G - 74]], '#bd9c6c', { a: 0.8, blooms: 2, rim: 0.2 }); wash(c, rect(x - 7, G - 64, 13, 26), '#7d6654', { a: 0.7, blooms: 0, rim: 0.1 }); }
+  wash(c, [...Array.from({ length: 15 }, (_, i) => [i * 210 - 40, G - 48 + jit(5)]), [MID_W + 60, G + 10], [-40, G + 10]], SEASON === 'winter' ? '#c9bd5c' : '#a3b96e', { a: 0.85, blooms: 26, rim: 0.12 });
+  for (let i = 0; i < 26; i++) { const x = R() * MID_W, y = G - 42 + R() * 14; ink(c, [[x, y], [x + 60 + R() * 90, y + jit(1.5)]], 1.6, 0.2, '#6c7a42'); }
+}
+// A trunk so close to the eye that it is only a soft shape.
+export function nearTrunk(c) { reseed(71); wash(c, [[22, -10], [60, -10], [66, 400], [78, 830], [8, 830], [20, 400]], '#4d4a4c', { a: 0.9, blooms: 6, rim: 0 }); }
 function palmFar(c, x, g, h) {
   ink(c, curve([x, g], [x + 3, g - h / 2], [x + 12, g - h], 6), 4, 0.45, '#7f9590');
   for (let i = 0; i < 8; i++) { const a = -Math.PI * (i / 7); ink(c, curve([x + 12, g - h], [x + 12 + Math.cos(a) * 26, g - h + Math.sin(a) * 26 - 6], [x + 12 + Math.cos(a) * 46, g - h + Math.sin(a) * 18 + 14], 6), 4.5, 0.42, '#7f9a8c'); }
@@ -322,7 +336,7 @@ export function paintLane(c, day) {
   for (const q of [70, 112]) for (const z of [9, 4]) ink(c, Array.from({ length: Math.ceil(W / 46) + 2 }, (_, i) => [i * 46 - 20, G + q + Math.sin(i * 0.7 + q) * 2.5]), z, 0.11, '#7a3522'); // cycle ruts
   for (let i = 0; i < 140; i++) wash(c, ell(R() * W, G + 56 + R() * 74, 2 + R() * 4, 1.4 + R() * 2, 7), i % 2 ? '#a85436' : '#edc29a', { depth: 1, blooms: 0, rim: 0.2, under: false });
   for (let i = 0; i < 110; i++) { const x = R() * W, y = G + 60 + R() * 66; ink(c, [[x, y], [x + 20 + R() * 46, y + jit(1.5)]], 1.6, 0.16, '#7a3522'); }
-  for (let i = 0; i < 200; i++) tuft(c, R() * W, R() > 0.45 ? G + 42 + jit(5) : G + 150 + R() * 40, 0.7 + R() * 0.7);
+  for (let i = 0; i < 200; i++) { const x = R() * W; if (R() > 0.45) tuft(c, x, G + 42 + jit(5), 0.7 + R() * 0.7); }
   // things that appear as the days pass
   if (day >= 2) { // lamp post
     wash(c, rect(LAMP - 39, G - 176, 8, 210), '#6b5a4c', { depth: 2 }); ink(c, curve([LAMP - 35, G - 174], [LAMP - 19, G - 198], [LAMP - 1, G - 180]), 4, 0.8); wash(c, ell(LAMP, G - 171, 12, 10, 9), '#f0cf7a', { depth: 1 });
@@ -349,6 +363,7 @@ export function goat(c, x, g, asleep) {
   c.fillStyle = INK; c.beginPath(); c.arc(x + 37, g - 53, 1.7, 0, 7); c.fill();
 }
 
+export const tuftSprite = c => { tuft(c, 20, 26, 1.2); };
 // Out-of-focus grass that slides past close to the eye.
 export function clump(c) {
   reseed(61);

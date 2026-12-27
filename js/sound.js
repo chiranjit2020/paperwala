@@ -13,6 +13,12 @@ export function tone(f, len = 0.5, vol = 0.07, delay = 0, type = 'sine', to = f)
 export const bell = () => [0, 0.13].forEach(d => { tone(2093, 0.8, 0.045, d); tone(3520, 0.45, 0.018, d); });
 export const thud = () => tone(150, 0.16, 0.16, 0, 'triangle', 80);
 export const bleat = () => [0, 0.09, 0.18, 0.27].forEach(d => tone(430, 0.11, 0.035, d, 'sawtooth', 380));
+export const bark = () => [0, 0.2].forEach(d => tone(310, 0.12, 0.06, d, 'square', 170));
+export const meow = () => { tone(620, 0.22, 0.035, 0, 'triangle', 880); tone(880, 0.35, 0.03, 0.2, 'triangle', 520); };
+// the paper leaves his hand, and lands: a little whoop, then pip-pop
+export const whoop = () => { tone(392, 0.24, 0.045, 0, 'sine', 988); tone(784, 0.16, 0.012, 0.05, 'triangle', 1568); };
+export const pip = () => { tone(784, 0.13, 0.06, 0, 'sine', 659); tone(1175, 0.22, 0.045, 0.09, 'sine', 1047); };
+export const caw = n => { for (let i = 0; i < n; i++) { const d = i * 0.27 + Math.random() * 0.05; tone(560, 0.17, 0.022, d, 'sawtooth', 430); tone(840, 0.15, 0.01, d, 'triangle', 640); } };
 export const plop = () => tone(320, 0.2, 0.09, 0, 'sine', 760);
 export const rustle = () => noise(0.5, 0.035, 2600);
 export const pour = () => { noise(1.1, 0.03, 900); tone(420, 1.1, 0.018, 0, 'sine', 980); };

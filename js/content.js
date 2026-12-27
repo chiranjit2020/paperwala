@@ -73,6 +73,8 @@ export const CLASSIFIEDS = [
   { t: 'TUITION', b: 'Bengali and mathematics. Bring your own chalk. Apply Mastermoshai.' },
   { t: 'LOST', b: 'One sports page. Please return, any condition. Dr. Sen.' },
   { t: 'FOR SALE', b: 'Umbrella, one season old. Mostly waterproof.' },
+  { t: 'FOUND', b: 'One dog, answers to Bhulu. Nobody lost him. He has simply arrived.' },
+  { t: 'NOTICE', b: 'Putu the cat is not for adoption. She has read the offers and refused.' },
 ];
 
 // On days when Haru has no line of his own, he still offers tea.
@@ -94,3 +96,41 @@ export const BENCH_TALK = [
   { w: 1, t: 'Seven days! I lost a bet because of you. Drink slowly, I am not angry.' },
   { w: 0, t: 'Sit a little longer. The sun is only halfway up, and so am I.' },
 ];
+
+/* ---------- one small choice at every door ---------- */
+// If a neighbour has no line of their own that day, they say one of these.
+export const DOOR = {
+  0: ['The print has shrunk again overnight.', 'Good morning. Is there anything in it worth my spectacles?', 'My eyes are on holiday today. My ears are not.', 'I have made space on the step. Do not make me ask.'],
+  1: ['Basket is coming down. Mind your head.', 'My knees do not do stairs before eight.', 'I tested this rope myself. It passed.', 'A doctor should not catch things. But go on.'],
+  3: ['The tulsi is thirsty, and so are my knees.', 'I would water it myself, but Mishti is watching me.', 'My mother planted this tulsi. It only likes polite people.', 'No rain, no gossip. A dry sort of morning.'],
+  4: ['The door is shut, as always. The step has been swept.', 'A curtain moves. There is no wind.'],
+};
+export const REPLY = {
+  basket: ['There is a peppermint in it. Yours. For the cough you do not have.', 'It comes down again with a label: "Paper, one. Received."', 'A guava. My patient paid me in guavas.', 'It is empty. I only like to see it go up and down.'],
+  throw: ['Caught it! Nobody saw. You saw. Tell everybody.', 'Into the flower pot. The flower pot can read it first.', 'Good arm. Now move it in a circle. No pain? Excellent.', 'That landed on my foot. I will recover.'],
+  water: ['Slowly, slowly. There. It has straightened its back.', 'Look, a new leaf. That one is yours.', 'It grows faster for you. I am not jealous.', 'Enough, enough. It is a plant, not a pond.'],
+  dry: ['Go, go. The plant and I will discuss you.', 'Tomorrow, then. It has a long memory.'],
+  flower: ['It looks very orange against that grey door.', 'You leave it where the sun will find it first.'],
+};
+
+/* ---------- the lane at night: no papers, only lamps ---------- */
+export const LAMP_ASK = [
+  ['His lamp is out. He is reading anyway.', 'The step is dark. A radio is playing inside, softly.'],
+  ['The clinic is shut. Someone has left the lamp for you.', 'The balcony is empty. The basket is asleep.'],
+  ['The kettle is cold. One student is still on the bench.', 'Haru-da has gone home. Rini has not.'],
+  ['Mishti is asleep. Light it quietly.', 'The sarees have been left out again. The lamp has not.'],
+];
+// One line for each night; they go round again after the last. 0 Mastermoshai, 1 Dr. Sen, 2 Rini, 3 Mashima.
+export const NIGHT = [
+  ['Ah. Now I can see how badly it is printed.', 'Leave it on. Somebody always comes at two in the morning.', 'I am not studying. I am looking at the book until it gives up.', 'I leave this one on for whoever is still out.'],
+  ['My wife used to light that one. You did it properly.', 'You should be asleep. That is medical advice, and it is free.', 'There are nine moths on my geometry. They are all correct.', 'I made too much rice. I always make too much rice.'],
+  ['The crickets have only one lesson, but they know it well.', 'I listen to the frogs. Good lungs, all of them.', 'Does the moon follow you too? It follows me up to the pond.', 'She snores, you know. For a goat, quite politely.'],
+  ['When I taught, I could hear a whisper in the last row. Now only frogs.', 'A quiet night. In my work that is the best news.', 'If I pass, I will buy Haru-da a second kettle.', 'My son lives in the city. It is too bright there to see anything.'],
+  ['I read one page each night, so that the book will last.', 'I was counting stars. I have reached my own chimney.', 'Everybody says sleep early. Nobody says how.', 'Smell that? The shiuli opens only when nobody is looking.'],
+  ['Good night, son. Fold the dark once, not twice.', 'The clock has stopped again. At night it hardly matters.', 'I can hear someone humming in the locked house. Listen.', 'My mother said a lit lane has no ghosts. Only neighbours.'],
+  ['One week of papers. Not one was wet. I counted.', 'Your lamp is steady. So are you. Go home.', 'When I leave for college, who will argue with you here?', 'I have packed you something. No, in the morning. Go and sleep.'],
+];
+// The locked house needs no lamp. It is awake only at night.
+export const NIGHT_LOCK = ['There is no lamp to light here. But upstairs, a window is already glowing.', 'A shadow turns a page. It is this morning\'s paper.', 'Something small bleats in its sleep. Upstairs, somebody says "shh".', 'The shadow is folding a blanket. Three folds, very neat.', 'A plate is on the sill, with one pithe left. Someone is saving it.', 'The shadow dips a brush in water. You can hear it touch the glass.', 'She is painting by lamplight. The lamp in the picture is yours.'];
+export const NIGHT_FLOWER = 'Your marigold is upstairs, in a glass of water, in the window.';
+export const LAMP_THANKS = { t: 'THANK YOU', b: 'To whoever lit our lamps last night. The lane slept well.' };

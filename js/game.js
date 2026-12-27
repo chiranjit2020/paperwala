@@ -1,13 +1,14 @@
-import { W, H, G, AT, POND, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, wash, ell, paintSky, paintFar, paintLane, goat } from './paint.js';
+import { W, H, G, AT, POND, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
-import { DAYS, QUIET, QUIET_PAPER, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK } from './content.js';
+import { DAYS, QUIET, QUIET_PAPER, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS } from './content.js';
+import { buildPets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
 import { makePuzzle, mount } from './puzzle.js';
 import { requestHint, between, setup } from './earn.js';
 import { WORDS, WRONG, RIGHT } from './words.js';
 import { sky, hour, refresh, useMyPlace } from './weather.js';
 import { edge, paper } from './edges.js';
 import { today } from './news.js';
-import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, rainSound, ambient } from './sound.js';
+import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, whoop, pip, rainSound, ambient } from './sound.js';
 
 const $ = id => document.getElementById(id), cv = $('scene'), ctx = cv.getContext('2d', { alpha: false });
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, DPR = () => Math.min(devicePixelRatio || 1, 2);
@@ -38,6 +39,7 @@ function sprite(w, h, q, paint) {
 function build() {
   const q = Math.min(s * DPR(), 1.5), at = (y, fn) => c => { c.translate(0, -y); fn(c); };
   L = { far: sprite(1760, 290, q, at(FAR_Y, paintFar)), lane: sprite(W, H - LANE_Y, q, at(LANE_Y, c => paintLane(c, day))) };
+  L.mid = sprite(MID_W, 150, Math.min(q, 1), at(G - 140, paintMid)); // softer, because it is further away
   reseed(17); S = {};
   for (const k in SPRITES) S[k] = sprite(...SPRITES[k].slice(0, 2), q, SPRITES[k][2]);
   S.cloth = CLOTHS.map(k => sprite(k[1] + 8, k[2] + 8, 2, c => { c.translate(4, 1); cloth(c, k); }));
@@ -51,7 +53,9 @@ function build() {
     dusk: paintedSky(['#7d86b4', '#c295ac', '#ee9f7c', '#f7bd72'], ['#e58a7c', '#f4c49a', '#8a7fae']),
     grey: paintedSky(['#93a1ac', '#aab4ba', '#c3c8c6', '#d6d2c6'], ['#7f8d9a', '#c9cdcb', '#96a2ab']),
   };
-  buildPeople();
+  S.tuft = [0, 1, 2].map(() => sprite(40, 30, 2, tuftSprite));
+  S.trunk = sprite(90, H + 20, 0.16, nearTrunk); // painted tiny and stretched, so it is out of focus
+  buildPeople(); buildPets(); buildCrow();
 }
 function size() {
   const d = DPR(); cv.width = innerWidth * d; cv.height = innerHeight * d;
@@ -76,6 +80,12 @@ function light() {
 const me = { x: 130, v: 0, roll: 0, pedal: 0.6, papers: 5, stop: 1, toss: 0, ring: 0, wave: 0, look: 0, umb: 0, read: 0 };
 const folk = HOUSES.map(() => ({ k: 0, to: 0, greet: 0 })), throws = [], bits = [], rings = [];
 let tea = null, teaCam = 0, haruGo = 0, goatWalk = false, plate = ''; const benchGreet = [0, 0, 0];
+// one small choice at every door
+const basket = { y: 0, to: 0, full: false, gift: false }; let visit = null, seeCam = 0, seeAt = 0, flower = false, sprout = 0;
+// lamps: where each hangs. The locked house has none.
+const LAMPS = [[AT.master + 122, G - 84], [AT.doctor + 88, G - 92], [AT.tea - 178, G - 120], [AT.mashi + 39, G - 100]], lit = [0, 0, 0, 0, 0], litTo = [0, 0, 0, 0, 0]; let nightRide = false;
+const nightKey = () => key(new Date(Date.now() - 5 * 36e5)), late = () => env && (env.h > sky.sunset + 0.6 || env.h < 4);
+const lampK = i => nightRide ? lit[i] : late() ? (save.night === nightKey() ? 1 : 0) : 1, asleep = () => late() && (nightRide || !document.body.classList.contains('riding'));
 let mode = 'idle', target = 0, goatAt = false, goatHop = 0, curtain = 0, gust = 0, lampOn = true, scatter = 0, flash = 0, talkEnd = 0, clock = 0;
 const Z = rng(5), birds = Array.from({ length: 5 }, (_, i) => ({ x: Z() * 900, y: 170 + Z() * 90, p: i * 1.3 })), drops = Array.from({ length: 110 }, () => [Z(), Z(), Z()]);
 const stars = Array.from({ length: 46 }, () => [Z(), Z() * 380, 0.7 + Z() * 1.3, Z() * 6]), flies = Array.from({ length: 26 }, () => [Z() * W, G - 90 + Z() * 150, Z() * 6]);
@@ -84,6 +94,12 @@ function puff(kind, x, y, n, spread = 20) {
 }
 const wind = () => sky.wind * (0.8 + 0.2 * Math.sin(clock * 0.37)) + gust;
 
+/* ---------- depth: flat paintings standing at different distances ---------- */
+const GY = G + 60, TRUNKS = [0, 1, 2, 3].map(i => (HOUSES[i].x + HOUSES[i + 1].x) / 2); const VERGE = (Q => Array.from({ length: 90 }, (_, i) => [Q() * W, Q(), i % 3]).sort((a, b) => a[1] - b[1]))(rng(31)); let lean = 0, zoom = 1, panTo = 0;
+const nearer = p => p.x + (cam + vw / 2 - p.x) * 0.13; // things behind the houses slide a little less
+function depth(c, k, fn) { const z = 1 + (zoom - 1) * k; c.save(); c.translate(vw / 2, GY); c.scale(z, z); c.translate(-vw / 2, -GY); fn(); c.restore(); }
+// The sun stands behind the lane, so every shadow falls towards us.
+function castShadow(c, x, y, w, len, a, sk) { const g = c.createLinearGradient(0, y, 0, y + len); g.addColorStop(0, `rgba(62,44,84,${a})`); g.addColorStop(1, 'rgba(62,44,84,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(x - w, y); c.lineTo(x + w, y); c.lineTo(x + w * 1.12 + sk * len, y + len); c.lineTo(x - w * 1.12 + sk * len, y + len); c.fill(); }
 function frame() {
   const t = calm ? 0 : clock, c = ctx, d = DPR() * s; c.setTransform(d, 0, 0, d, 0, 0); c.globalAlpha = 1;
   const paintSkyIn = (k, a) => { if (a > 0.01) { c.globalAlpha = a; c.drawImage(S.sky[k], 0, 0, vw, G + 40); } };
@@ -103,39 +119,55 @@ function frame() {
     c.strokeStyle = 'rgba(66,52,62,.65)'; c.lineWidth = 1.7; c.lineCap = 'round';
     for (const b of birds) { const x = (b.x + t * 15 + scatter * 160) % (vw + 100) - 50, y = b.y - scatter * 60 + Math.sin(t * 0.7 + b.p) * 6, gl = Math.sin(t * 0.8 + b.p) > 0.2 ? 1 : 0.25, f = Math.sin(t * 8 + b.p) * 4.5 * gl; c.beginPath(); c.moveTo(x - 10, y - f); c.quadraticCurveTo(x - 4, y - 4 - f * 0.4, x, y); c.quadraticCurveTo(x + 4, y - 4 - f * 0.4, x + 10, y - f); c.stroke(); }
   }
-  const far = L.far, room = clamp(cam / Math.max(1, W - vw)); c.drawImage(far.c, -room * Math.max(0, far.w - vw), FAR_Y, Math.max(far.w, vw), far.h);
+  const far = L.far, room = clamp(cam / Math.max(1, W - vw)); depth(c, 0.2, () => c.drawImage(far.c, -room * Math.max(0, far.w - vw), FAR_Y, Math.max(far.w, vw), far.h));
+  depth(c, 0.5, () => { const mw = Math.max(MID_W, vw); c.globalAlpha = 1 - env.dark * 0.5; c.drawImage(L.mid.c, -room * (mw - vw), G - 140, mw, 150); c.globalAlpha = 1; });
+  { const g = c.createLinearGradient(0, G - 190, 0, G - 6), k = 0.34 * (1 - env.dark * 0.95); g.addColorStop(0, 'rgba(250,240,220,0)'); g.addColorStop(0.75, `rgba(250,240,220,${k})`); g.addColorStop(1, `rgba(250,240,220,${k * 0.5})`); c.fillStyle = g; c.fillRect(0, G - 190, vw, 184); } // morning haze
   const mist = Math.max(sky.fog, SEASON === 'winter' ? clamp(env.dark * 1.2) * 0.45 + 0.08 : 0); if (mist > 0.03) fog(t, mist * 0.75, G - 80);
 
-  c.save(); c.translate(-cam, 0);
+  c.save(); c.translate(vw / 2, GY); c.scale(zoom, zoom); c.translate(-vw / 2, -GY); c.translate(-cam, 0);
   const wd = calm ? 0 : wind();
   for (const p of PLANTS) { // plants lean from the root
-    const q = S[p.sp], w = q.w * p.k, h = q.h * p.k; if (p.x + w / 2 < cam || p.x - w / 2 > cam + vw) continue;
+    const q = S[p.sp], w = q.w * p.k, h = q.h * p.k, px = nearer(p); if (px + w / 2 < cam || px - w / 2 > cam + vw) continue;
     const lean = Math.sin(t * 1.1 + p.ph) * 0.012 * (0.5 + wd * 2.4) + wd * 0.02 + Math.sin(t * 15) * p.kick * 0.045;
-    c.save(); c.translate(p.x, G - 6); c.transform(1, 0, -lean, 1, 0, 0); c.drawImage(q.c, -w / 2, -h, w, h); c.restore();
+    c.save(); c.translate(px, G - 6); c.transform(1, 0, -lean, 1, 0, 0); c.drawImage(q.c, -w / 2, -h, w, h); c.restore();
   }
   c.drawImage(L.lane.c, 0, LANE_Y, W, L.lane.h);
+  { // the near verge moves faster than the lane, row by row
+    const im = L.lane.c, r = im.width / W, mid = cam + vw / 2; for (let y = G + 142; y < H; y += 2) { const h = 2.6, f = 1 + (y - G - 142) * 0.0055, sw = vw / f, x0 = clamp(mid - sw / 2, 0, W - sw); c.drawImage(im, x0 * r, (y - LANE_Y) * r, sw * r, h * r, cam, y, vw, h); }
+    for (const [x, d, n] of VERGE) { const y = G + 152 + d * 46, q = mid + (x - mid) * (1 + (y - G - 142) * 0.0055), z = 0.8 + d * 0.5; if (q > cam - 40 && q < cam + vw + 40) c.drawImage(S.tuft[n].c, q - 20 * z, y - 26 * z, 40 * z, 30 * z); }
+    if (env.sun !== null) { const p = clamp(env.sun), low = 1 - Math.sin(p * Math.PI), a = 0.3 * clear * (1 - sky.rain), sunX = sx + cam;
+      if (a > 0.03) for (const o of HOUSES) if (o.x > cam - 420 && o.x < cam + vw + 420) castShadow(c, o.x, G + 5, o.x === AT.tea ? 100 : 118, 34 + low * 52, a, clamp((o.x - sunX) / 420, -1.1, 1.1));
+      if (a > 0.03) { folk.forEach((f, i) => { if (f.k > 0.5 && i !== 1) castShadow(c, HOUSES[i].x + 90, G + 21, 15, 20 + low * 34, a * 0.9, clamp((HOUSES[i].x + 90 - sunX) / 300, -1.1, 1.1)); }); if (visit) castShadow(c, visit.x, G + visit.y, 14, 20 + low * 34, a * 0.9, clamp((visit.x - sunX) / 300, -1.1, 1.1));
+        const k = clamp((me.x - sunX) / 260, -1.1, 1.1); c.save(); c.translate(me.x, G + 106); c.transform(1, 0, -k * 0.6, -(0.2 + low * 0.24), 0, 0); c.strokeStyle = c.fillStyle = `rgba(62,44,84,${a})`; c.lineWidth = 4; for (const q of [-43, 45]) { c.beginPath(); c.arc(q, -29, 29, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-43, -29); c.lineTo(-14, -72); c.lineTo(33, -74); c.lineTo(0, -28); c.closePath(); c.stroke(); if (!tea && !visit) { c.beginPath(); c.moveTo(-14, -66); c.lineTo(2, -4); c.lineTo(12, -4); c.lineTo(13, -70); c.lineTo(20, -112); c.lineTo(24, -140); c.quadraticCurveTo(12, -166, -2, -140); c.lineTo(-6, -112); c.closePath(); c.fill(); } c.restore(); } }
+  }
   // sarees on the line
   CLOTHS.forEach(([q], i) => { const im = S.cloth[i], n = 9; for (let r = 0; r < n; r++) { const k = r / n, dx = (Math.sin(t * (1.6 + wd * 2) - k * 2.4 + i) * 3 - 5 * wd) * k * (0.5 + wd * 2.4); c.drawImage(im.c, 0, im.c.height * k, im.c.width, im.c.height / n + 1, AT.mashi + q - 4 + dx, G - 237 + im.h * k, im.w, im.h / n + 0.6); } });
   // the curtain upstairs
   c.save(); c.beginPath(); c.rect(AT.lock + 13, G - 225, 26, 52); c.clip(); c.fillStyle = '#d9c7a2'; const cw = 24 - Math.sin(curtain * Math.PI) * 15; c.fillRect(AT.lock + 13, G - 225, cw + Math.sin(t) * 0.7, 54); c.strokeStyle = 'rgba(110,80,60,.4)'; c.lineWidth = 1; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(AT.lock + 13 + cw * i / 4, G - 225); c.lineTo(AT.lock + 13 + cw * i / 4 + 1, G - 171); c.stroke(); } c.restore();
   // steam from the kettle
-  for (let i = 0; i < 6; i++) { const a = (t * 0.14 + i / 6) % 1; c.fillStyle = `rgba(250,245,236,${0.4 * (1 - a) * Math.min(1, a * 6)})`; c.beginPath(); c.arc(AT.tea + 78 - wd * a * 60 + Math.sin(a * 6 + i) * 9 * a, G - 78 - a * 130, 5 + a * 19, 0, 7); c.fill(); }
+  if (!asleep()) for (let i = 0; i < 6; i++) { const a = (t * 0.14 + i / 6) % 1; c.fillStyle = `rgba(250,245,236,${0.4 * (1 - a) * Math.min(1, a * 6)})`; c.beginPath(); c.arc(AT.tea + 78 - wd * a * 60 + Math.sin(a * 6 + i) * 9 * a, G - 78 - a * 130, 5 + a * 19, 0, 7); c.fill(); }
   for (const r of rings) { c.strokeStyle = `rgba(250,250,244,${0.8 * (1 - r.a)})`; c.lineWidth = 1.6; c.beginPath(); c.ellipse(r.x, r.y, 6 + r.a * 50, 2 + r.a * 10, 0, 0, 7); c.stroke(); }
   if (goatAt) { const b = 1 + Math.sin(t * 1.7) * 0.02; c.drawImage(S.goatZ.c, AT.lock + 20, G + 28 - 84 * b, 120, 84 * b); c.fillStyle = 'rgba(74,59,50,.7)'; c.font = '15px Vesper,serif'; const z = (t * 0.4) % 1; c.globalAlpha = 1 - z; c.fillText('z', AT.lock + 110 + z * 10, G - 46 - z * 22); c.globalAlpha = 1; }
   else if (goatWalk) { const j = Math.abs(Math.sin(me.roll * 1.5)) * 5 * clamp(me.v / 80) + Math.abs(Math.sin(goatHop * Math.PI * 2)) * 24 * goatHop; c.save(); c.translate(Math.min(AT.lock + 80 + (me.x - AT.lock + 46) * 0.9, W - 40), G + 40 - j); c.rotate(Math.sin(me.roll * 1.5) * 0.04); c.drawImage(S.goat.c, -48, -84, 110, 90); c.restore(); }
+  else if (day >= 5 && asleep()) { const b = 1 + Math.sin(t * 1.7) * 0.02; c.drawImage(S.goatZ.c, GOAT - 54, G + 34 - 84 * b, 120, 84 * b); }
   else if (day >= 5) { const j = Math.abs(Math.sin(goatHop * Math.PI * 2)) * 24 * goatHop; c.save(); c.translate(GOAT, G + 34 - j); c.rotate(Math.sin(t * 0.9) * 0.012 - goatHop * 0.12); c.drawImage(S.goat.c, -48, -84, 110, 90); c.restore(); }
   const talk = performance.now() < talkEnd ? 1 : 0;
   if (plate && me.x > AT.lock - 60 && !me.toss) { c.save(); c.translate(AT.lock + 28, G - 14); c.fillStyle = '#c9ced0'; c.strokeStyle = 'rgba(60,60,70,.7)'; c.lineWidth = 1.1; c.beginPath(); c.ellipse(0, 0, 21, 5, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#f2e3c0'; for (const z of [-10, 0, 10]) { c.beginPath(); c.ellipse(z, -4, 6, 4, 0.2, 0, 7); c.fill(); c.stroke(); } if (plate === 'note') { c.rotate(-0.15); c.fillStyle = '#fffaf0'; c.fillRect(20, -19, 22, 17); c.strokeRect(20, -19, 22, 17); c.beginPath(); c.moveTo(24, -13); c.lineTo(38, -13); c.moveTo(24, -8); c.lineTo(34, -8); c.stroke(); } c.restore(); }
-  BENCH.forEach((b, i) => sitter(c, i, AT.tea + b.x, G + 12, t, { talk: bub?.w === i ? talk : 0, greet: benchGreet[i], blink: (t + i * 1.3) % 4.3 < 0.13 }));
+  props(c, t);
+  BENCH.forEach((b, i) => (i === 2 || !asleep()) && sitter(c, i, AT.tea + b.x, G + 12, t, { talk: bub?.w === i ? talk : 0, greet: benchGreet[i], blink: (t + i * 1.3) % 4.3 < 0.13 }));
   if (tea && (tea.sit > 0 || tea.y < 60)) walker(c, t);
-  folk.forEach((f, i) => { if (f.k > 0) neighbour(c, i, HOUSES[i].x + mix(6, 90, f.k) - (i === 2 ? haruGo * 196 : 0), G + mix(2, 20, f.k) - (i === 2 && haruGo > 0 && haruGo < 1 ? Math.abs(Math.sin(haruGo * 20)) * 3 : 0), f.k, t, bub?.s === i && bub.w === undefined ? talk : 0, (t + i) % 3.7 < 0.13, f.greet); });
-  for (const p of throws) { const e = Math.min(1, p.t), x = mix(p.a, p.b, e), y = mix(G - 62, G + 4, e) - Math.sin(e * Math.PI) * 62; c.save(); c.translate(x, y); c.rotate(e < 1 ? e * 11 : 0.06); c.scale(1, e < 1 ? 1 : 1 - Math.sin(clamp(p.t - 1, 0, 0.3) * 10.5) * 0.35); c.fillStyle = '#fbf4e2'; c.strokeStyle = 'rgba(74,59,50,.75)'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-15, -4, 30, 8, 3); c.fill(); c.stroke(); c.fillStyle = '#c8402f'; c.fillRect(-1.5, -4, 3, 8); c.restore(); }
-  rider(c, me.x, G + 106, { ...me, off: !!tea, move: clamp(me.v / 120), blink: t % 4.1 < 0.12 || (t % 4.1 > 0.3 && t % 4.1 < 0.38), wind: clamp(me.v / 150 + wd * 0.5, 0, 1.3) }, t);
+  if (visit && visit.y < 60) onFoot(c, visit.x, G + visit.y, { ...visit, blink: t % 4.1 < 0.12 }, t);
+  folk.forEach((f, i) => { if (i === 1) return; if (f.k > 0) neighbour(c, i, HOUSES[i].x + mix(6, 90, f.k) - (i === 2 ? haruGo * 196 : 0), G + mix(2, 20, f.k) - (i === 2 && haruGo > 0 && haruGo < 1 ? Math.abs(Math.sin(haruGo * 20)) * 3 : 0), f.k, t, bub?.s === i && bub.w === undefined ? talk : 0, (t + i) % 3.7 < 0.13, f.greet); });
+  drawPets(c, t); drawCrows(c, t, cam, cam + vw);
+  for (const p of throws) { const e = Math.min(1, p.t), x = mix(p.a, p.b, e), y = mix(G - 36, p.y ?? G + 4, e) - Math.sin(e * Math.PI) * (p.y ? 26 : 62); c.save(); c.translate(x, y); c.rotate(e < 1 ? e * 11 : 0.06); c.scale(1, e < 1 ? 1 : 1 - Math.sin(clamp(p.t - 1, 0, 0.3) * 10.5) * 0.35); c.fillStyle = '#fbf4e2'; c.strokeStyle = 'rgba(74,59,50,.75)'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-15, -4, 30, 8, 3); c.fill(); c.stroke(); c.fillStyle = '#c8402f'; c.fillRect(-1.5, -4, 3, 8); c.restore(); }
+  rider(c, me.x, G + 106, { ...me, off: !!tea || !!visit, move: clamp(me.v / 120), blink: t % 4.1 < 0.12 || (t % 4.1 > 0.3 && t % 4.1 < 0.38), wind: clamp(me.v / 150 + wd * 0.5, 0, 1.3) }, t);
   if (tea && !(tea.sit > 0 || tea.y < 60)) walker(c, t);
+  if (visit && visit.y >= 60) onFoot(c, visit.x, G + visit.y, { ...visit, blink: t % 4.1 < 0.12 }, t);
   for (const b of bits) { const a = 1 - b.age / b.life; if (b.kind === 'leaf') { c.save(); c.translate(b.x + Math.sin(b.age * 4 + b.r) * 10, b.y); c.rotate(b.age * 3 + b.r); c.fillStyle = rgba(b.r > 3 ? '#86a04e' : '#d9a23e', a); c.beginPath(); c.ellipse(0, 0, 6, 2.6, 0, 0, 7); c.fill(); c.restore(); } else { c.fillStyle = b.kind === 'dust' ? `rgba(214,150,108,${a * 0.42})` : `rgba(252,248,240,${a * 0.6})`; c.beginPath(); c.arc(b.x, b.y, 4 + b.age * 15, 0, 7); c.fill(); } }
   c.restore();
   // close grass sliding past
-  for (let i = 0; i < 14; i++) { const x = i * 470 + 330 - cam * 1.45; if (x > -290 && x < vw) { c.save(); c.translate(x, H + 34); c.transform(1, 0, -(Math.sin(t * 1.3 + i) * 0.03 + wd * 0.05), 1, 0, 0); c.drawImage(S.clump.c, 0, -160, 290, 160); c.restore(); } }
+  depth(c, 1.8, () => { for (let i = 0; i < 14; i++) { const x = i * 470 + 330 - cam * 1.45; if (x > -290 && x < vw) { c.save(); c.translate(x, H + 34); c.transform(1, 0, -(Math.sin(t * 1.3 + i) * 0.03 + wd * 0.05), 1, 0, 0); c.drawImage(S.clump.c, 0, -160, 290, 160); c.restore(); } } });
+  for (const m of TRUNKS) { const x = (m - cam - vw / 2) * 2.3 + vw / 2; if (x > -190 && x < vw + 100) { c.globalAlpha = 0.86; c.drawImage(S.trunk.c, x - 80, -10, 170, H + 20); c.globalAlpha = 1; } } // passes close to the eye
   if (mist > 0.03) fog(t + 40, mist * 0.42, G + 30);
   if (sky.rain) { c.fillStyle = `rgba(96,116,138,${0.14 * sky.rain})`; c.fillRect(0, 0, vw, H); }
   c.globalCompositeOperation = 'multiply'; for (const [col, a] of env.tints) if (a > 0.01) { c.globalAlpha = a; c.fillStyle = col; c.fillRect(0, 0, vw, H); } c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
@@ -144,10 +176,40 @@ function frame() {
     const a = clamp((env.dark - 0.55) * 2.6) * clear, x = vw * 0.8, y = 178, g = c.createRadialGradient(x, y, 8, x, y, 90); g.addColorStop(0, `rgba(255,240,200,${0.34 * a})`); g.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = g; c.fillRect(x - 90, y - 90, 180, 180);
     c.fillStyle = `rgba(255,244,214,${a})`; c.beginPath(); c.arc(x, y, 23, -1.25, 2.35); c.arc(x - 9, y - 4, 20.5, 2.05, -0.95, true); c.fill();
   }
-  if (env.dark > 0.15) { const f = clamp(env.dark * 1.3) * (0.92 + Math.sin(t * 9) * 0.03); glow(AT.master - 70, G - 76, 80, f); glow(AT.tea - 40, G - 104, 120, f); glow(AT.tea + 78, G - 40, 50, f); glow(AT.lock + 26, G - 198, 62, f * (0.8 + curtain * 0.5)); glow(AT.doctor - 59, G - 200, 60, f * 0.8); glow(AT.mashi + 78, G - 60, 50, f * 0.6); if (day >= 2 && lampOn) glow(LAMP, G - 171, 130, f); glow(me.x + 48, G + 12, 60, f * 0.9); }
+  c.save(); c.translate(vw / 2, GY); c.scale(zoom, zoom); c.translate(-vw / 2, -GY);
+  if (env.dark > 0.15) { const f = clamp(env.dark * 1.3) * (0.92 + Math.sin(t * 9) * 0.03); const q = i => f * (0.4 + 0.6 * lampK(i)); glow(AT.master - 70, G - 76, 80, q(0)); if (!asleep()) { glow(AT.tea - 40, G - 104, 120, f); glow(AT.tea + 78, G - 40, 50, f); } if (asleep()) upstairs(c, t); glow(AT.lock + 26, G - 198, asleep() ? 100 : 62, q(4) * (0.8 + curtain * 0.5)); glow(AT.doctor - 59, G - 200, 60, q(1) * 0.8); glow(AT.mashi + 78, G - 60, 50, q(3) * 0.6); LAMPS.forEach(([x, y], i) => { const k = lampK(i); if (k > 0) { glow(x, y, 150 * k, f * k); glow(x, y, 26, f * k * 1.5); } }); if (day >= 2 && lampOn) glow(LAMP, G - 171, 130, f); petEyes(c, cam, env.dark); if (!tea && !visit) glow(me.x + 42, G + 30, nightRide ? 110 : 60, f * 0.9); }
   if (env.dark > 0.5 && sky.rain < 0.2) for (const [x, y, p] of flies) { const a = Math.max(0, Math.sin(t * 1.4 + p * 3)) * (env.dark - 0.4), X = x - cam + Math.sin(t * 0.5 + p) * 26, Y = y + Math.cos(t * 0.7 + p) * 14; if (a > 0.05 && X > -10 && X < vw + 10) { c.fillStyle = `rgba(236,246,140,${a * 0.3})`; c.beginPath(); c.arc(X, Y, 8, 0, 7); c.fill(); c.fillStyle = `rgba(250,252,190,${a})`; c.beginPath(); c.arc(X, Y, 2, 0, 7); c.fill(); } }
+  c.restore();
   if (sky.rain) rain(t);
   if (flash > 0) { c.fillStyle = `rgba(236,238,255,${flash * 0.22})`; c.fillRect(0, 0, vw, H); }
+}
+// the basket, the lamps, the tulsi and the marigold
+function props(c, t) {
+  for (const [x, y] of LAMPS) { // hurricane lanterns
+    c.save(); c.translate(x, y - 14); c.rotate(Math.sin(t * 1.1 + x) * 0.04); c.strokeStyle = '#4a3f3a'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(0, -10); c.lineTo(0, -2); c.arc(0, 6, 8, -Math.PI / 2, -Math.PI / 2 + 6.28); c.stroke();
+    c.fillStyle = '#f6e3ae'; c.beginPath(); c.ellipse(0, 14, 5.5, 8, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#5b6b66'; c.fillRect(-6.5, 20, 13, 5); c.fillRect(-4.5, 3, 9, 4); c.restore();
+  }
+  const n = Math.min(16, (save.tulsi || 0) - 1 + sprout); // every watering adds a pair of leaves, for good
+  if (n > 0) { const x = AT.mashi + 161, h = 6 + n * 2.4, w = Math.sin(t * 1.2) * 1.6; c.strokeStyle = '#5d6b3c'; c.lineWidth = 2; for (const d of [-7, 1, 8]) { c.beginPath(); c.moveTo(x + d, G - 66); c.quadraticCurveTo(x + d * 1.2, G - 74, x + d * 1.5 + w, G - 72 - h * (d === 1 ? 1 : 0.75)); c.stroke(); }
+    for (let i = 0; i < n * 3; i++) { const d = [-7, 1, 8][i % 3], k = (Math.floor(i / 3) + 1) / Math.ceil(n), y = G - 70 - h * k * (d === 1 ? 1 : 0.75), s1 = i % 2 ? 1 : -1; c.fillStyle = i % 4 ? 'rgba(98,140,76,.92)' : 'rgba(134,164,88,.92)'; c.beginPath(); c.ellipse(x + d * (1 + k * 0.5) + w * k + s1 * 5, y, 5.4, 3, s1 * -0.5, 0, 7); c.fill(); }
+    if (n > 5) { c.fillStyle = '#9a6fa8'; for (const d of [-7, 1, 8]) for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(x + d * 1.5 + w, G - 74 - i * 3.4 - h * (d === 1 ? 1 : 0.75), 1.9 - i * 0.3, 0, 7); c.fill(); } } }
+  if (flower) { c.save(); c.translate(AT.lock - 6, G - 13); c.strokeStyle = '#5d7a3c'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(-17, 4); c.stroke(); c.fillStyle = '#ef9428'; for (let i = 0; i < 8; i++) { c.beginPath(); c.arc(Math.cos(i * 0.785) * 4, Math.sin(i * 0.785) * 3.4, 3, 0, 7); c.fill(); } c.fillStyle = '#c96a1c'; c.beginPath(); c.arc(0, 0, 2.4, 0, 7); c.fill(); c.restore(); }
+  // Dr. Sen comes out on his balcony, behind the railing
+  const f = folk[1], X = AT.doctor, talk = bub?.s === 1 && bub.w === undefined && performance.now() < talkEnd ? 1 : 0;
+  if (f.k > 0) { neighbour(c, 1, X + 2, G - 137, f.k, t, talk, (t + 1) % 3.7 < 0.13, f.greet); c.strokeStyle = 'rgba(74,59,50,.8)'; c.lineWidth = 1.6; c.beginPath(); for (let i = 0; i < 8; i++) { c.moveTo(X - 30 + i * 8, G - 138); c.lineTo(X - 30 + i * 8, G - 172); } c.stroke(); c.lineWidth = 2.6; c.beginPath(); c.moveTo(X - 32, G - 172); c.lineTo(X + 34, G - 172); c.stroke(); }
+  const y = mix(G - 160, G - 34, basket.y * basket.y * (3 - 2 * basket.y)), bx = X + 38 + Math.sin(t * 2.1) * 3 * basket.y;
+  c.strokeStyle = '#8a6a3c'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(X + 34, G - 172); c.lineTo(bx, y - 22); c.moveTo(bx - 14, y - 4); c.quadraticCurveTo(bx, y - 40, bx + 14, y - 4); c.stroke();
+  if (basket.full) { c.save(); c.translate(bx, y - 6); c.rotate(-0.4); c.fillStyle = '#fbf4e2'; c.strokeStyle = 'rgba(74,59,50,.75)'; c.beginPath(); c.roundRect(-14, -4, 28, 8, 3); c.fill(); c.stroke(); c.fillStyle = '#c8402f'; c.fillRect(-1.5, -4, 3, 8); c.restore(); }
+  if (basket.gift) { c.fillStyle = '#9dba58'; c.beginPath(); c.arc(bx - 2, y - 6, 5, 0, 7); c.fill(); }
+  c.fillStyle = '#c4924e'; c.strokeStyle = '#71501f'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(bx - 16, y - 5); c.lineTo(bx + 16, y - 5); c.lineTo(bx + 11, y + 11); c.lineTo(bx - 11, y + 11); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = 'rgba(113,80,31,.6)'; c.beginPath(); for (const k of [0, 5]) { c.moveTo(bx - 14 + k * 0.4, y + k); c.lineTo(bx + 14 - k * 0.4, y + k); } for (let i = -2; i < 3; i++) { c.moveTo(bx + i * 6, y - 5); c.lineTo(bx + i * 4.4, y + 11); } c.stroke();
+}
+// after dark: a shadow on the curtain of the locked house, painting
+function upstairs(c, t) {
+  const k = nightRide ? lit[4] : 1; if (k <= 0.02) return; const x = AT.lock + 13 - cam, y = G - 225; c.save(); c.globalAlpha = k; c.beginPath(); c.rect(x, y, 27, 53); c.clip(); c.fillStyle = '#f0c878'; c.fillRect(x, y, 27, 53);
+  const n = Math.sin(t * 0.7) * 1.2, a = Math.sin(t * 2.2) * 3; c.fillStyle = c.strokeStyle = 'rgba(74,50,60,.82)'; c.beginPath(); c.arc(x + 9 + n * 0.4, y + 20, 6, 0, 7); c.arc(x + 3 + n * 0.4, y + 17, 3.4, 0, 7); c.fill(); c.beginPath(); c.ellipse(x + 7, y + 44, 9, 18, 0, 0, 7); c.fill();
+  c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + 11, y + 34); c.lineTo(x + 18, y + 37); c.lineTo(x + 21, y + 29 + a); c.stroke(); c.lineWidth = 1.1; c.beginPath(); c.moveTo(x + 21, y + 30 + a); c.lineTo(x + 25, y + 22 + a); c.stroke();
+  c.strokeStyle = 'rgba(120,80,40,.5)'; for (const q of [9, 18]) { c.beginPath(); c.moveTo(x + q, y); c.lineTo(x + q, y + 53); c.stroke(); } c.restore();
+  if (save.flower === nightKey()) { c.save(); c.globalAlpha = k; c.fillStyle = 'rgba(200,226,232,.75)'; c.fillRect(x + 17, y + 44, 7, 9); c.fillStyle = '#f29a30'; c.beginPath(); c.arc(x + 20.5, y + 41, 4.6, 0, 7); c.fill(); c.restore(); }
 }
 const walker = (c, t) => onFoot(c, tea.x, G + tea.y, { ...tea, blink: t % 4.1 < 0.12 }, t);
 function rain(t) {
@@ -163,8 +225,12 @@ function glow(x, y, r, a) { x -= cam; if (x < -r || x > vw + r) return; const g 
 /* ---------- touch anything ---------- */
 function bloom(x, y) { const b = document.createElement('i'); b.className = 'bloom'; b.style.left = x + 'px'; b.style.top = y + 'px'; document.body.append(b); setTimeout(() => b.remove(), 900); }
 cv.addEventListener('pointerdown', e => {
-  const x = e.clientX / s + cam, y = e.clientY / s, near = (a, b, r) => Math.hypot(x - a, y - b) < r; bloom(e.clientX, e.clientY);
-  if (Math.abs(x - me.x) < 85 && y > G - 110 && y < G + 120) { me.ring = 1; bell(); buzz([12, 60, 12]); scatter = 1; return; }
+  const x = (e.clientX / s - vw / 2) / zoom + vw / 2 + cam, y = (e.clientY / s - GY) / zoom + GY, near = (a, b, r) => Math.hypot(x - a, y - b) < r; bloom(e.clientX, e.clientY);
+  { const i = LAMPS.findIndex(l => near(l[0], l[1], 46)); if (i >= 0 && nightRide && mode === 'stop' && bub?.go === LIGHT && target === i) return $('opts').firstChild.click(); if (i >= 0) { tone(1400, 0.4, 0.02); return; } }
+  if (Math.abs(x - AT.doctor - 38) < 26 && y > G - 190 && y < G - 10 && mode !== 'stop') { basket.y = Math.min(1, basket.y + 0.4); tap(); return; }
+  if (scare(x, y, 46)) { caw(2); buzz(8); return; }
+  { const p = petAt(x, y); if (p) { (p.who === 'putu' ? meow : bark)(); buzz(10); return; } }
+  if (Math.abs(x - me.x) < 75 && y > G - 110 && y < G + 120) { me.ring = 1; bell(); buzz([12, 60, 12]); scatter = 1; return; }
   if (goatAt && near(AT.lock + 80, G - 8, 60)) { tone(300, 0.5, 0.03, 0, 'sine', 220); return; }
   if (!goatAt && day >= 5 && near(GOAT, G, 58)) { goatHop = 1; bleat(); buzz(10); return; }
   if (day >= 2 && near(LAMP, G - 171, 42)) { lampOn = !lampOn; tap(); return; }
@@ -175,8 +241,8 @@ cv.addEventListener('pointerdown', e => {
   if (Math.abs(x - AT.mashi) < 110 && y > G - 250 && y < G - 170) { gust = 1; rustle(); return; }
   if (Math.abs(x - AT.lock) < 115 && y > G - 265 && y < G) { curtain = 1; thud(); buzz(10); return; }
   const i = folk.findIndex((f, j) => f.k > 0.9 && near(HOUSES[j].x + 90, G - 50, 60)); if (i >= 0) { folk[i].greet = 1; tap(); return; }
-  const p = PLANTS.findLast(q => { const h = S[q.sp].h * q.k; return Math.abs(x - q.x) < 75 && y > G - h && y < G; });
-  if (p) { p.kick = 1; scatter = 1; rustle(); buzz(8); puff('leaf', p.x, G - S[p.sp].h * p.k * 0.72, 9, 100); }
+  const p = PLANTS.findLast(q => { const h = S[q.sp].h * q.k; return Math.abs(x - nearer(q)) < 75 && y > G - h && y < G; });
+  if (p) { p.kick = 1; scatter = 1; rustle(); buzz(8); puff('leaf', nearer(p), G - S[p.sp].h * p.k * 0.72, 9, 100); }
 });
 function soundIcon() {
   $('sound').setAttribute('aria-label', save.sound ? 'Turn sound off' : 'Turn sound on');
@@ -186,10 +252,10 @@ $('sound').onclick = () => { audio.on = save.sound = !save.sound; soundIcon(); k
 
 /* ---------- bubbles ---------- */
 let bub = null, bubAt = 0;
-function place() {
-  const h = HOUSES[bub.s], who = bub.s < 4, b = $('bubble'), w = b.offsetWidth, x = ((bub.at ?? h.x + (who ? 90 : 0)) - cam) * s, left = clamp(x - w * (who ? 0.62 : 0.5), 16, innerWidth - w - 16);
-  b.style.left = left + 'px'; b.style.bottom = Math.min(innerHeight - (G - (who ? 146 : h.roof + 4)) * s, innerHeight - b.offsetHeight - 70) + 'px';
-  b.style.setProperty('--tail', clamp(x - left, 30, w - 30) + 'px'); edge(b);
+function place(only) {
+  const h = HOUSES[bub.s], who = bub.s < 4, b = $('bubble'), w = b.offsetWidth, x = (((bub.at ?? h.x + (bub.s === 1 ? 0 : who ? 90 : 0)) - cam - vw / 2) * zoom + vw / 2) * s, left = clamp(x - w * (who ? 0.62 : 0.5), 16, innerWidth - w - 16);
+  b.style.left = left + 'px'; b.style.bottom = Math.min(innerHeight - (GY + (G - (bub.up ?? (bub.s === 1 ? 262 : who ? 146 : h.roof + 4)) - GY) * zoom) * s, innerHeight - b.offsetHeight - 70) + 'px';
+  b.style.setProperty('--tail', clamp(x - left, 30, w - 30) + 'px'); if (only !== true) edge(b);
 }
 function say(t, done) {
   bub = t; bubAt = performance.now(); if (t.goat) goatAt = true; if (t.s === 4) curtain = 1;
@@ -223,8 +289,8 @@ function book() {
     b.type = 'button'; b.onclick = () => { speak(w.w); buzz(8); }; put('b', w.w); put('i', w.p); put('span', w.en); put('span', w.bn, 'bn'); put('small', w.note.replace(/[[\]]/g, '')); li.append(b); return li; }));
   show('book');
 }
-$('notebook').onclick = () => { if (mode !== 'idle' || document.querySelector('.veil:not([hidden])')) return; tap(); $('go').hidden = true; book(); };
-$('bclose').onclick = () => { tap(); show(null); $('go').hidden = false; };
+$('notebook').onclick = () => { if (mode !== 'idle' || document.querySelector('.veil:not([hidden])')) return; tap(); $('go').hidden = $('alt').hidden = true; book(); };
+$('bclose').onclick = () => { tap(); show(null); home(); };
 
 /* ---------- choices that play out on screen ---------- */
 function act(a) {
@@ -250,6 +316,69 @@ function stepTea(dt) {
   else if (T.ph === 'back' && to(me.x - 8, 104)) { const d = T.done; tea = null; mode = 'stop'; d(); }
 }
 
+/* ---------- one small choice at every door ---------- */
+const turn = list => list[day % list.length], after = (ms, fn) => setTimeout(fn, ms);
+// he leaves the bicycle, walks to (x, y), does something, and comes back
+function goTo(x, y, dir, extra, arrive) { mode = 'visit'; seeAt = extra.see; visit = { ph: 'go', x: me.x - 8, y: 104, tx: x, ty: y, face: dir, dir: x > me.x ? 1 : -1, step: 0, walk: 0, sit: 0, cup: false, sip: 0, hold: 0, holdTo: 0, pot: !!extra.pot, arrive }; }
+function goBack(done) { Object.assign(visit, { ph: 'back', tx: me.x - 8, ty: 104, holdTo: 0, dir: me.x - 8 > visit.x ? 1 : -1, arrive: done }); }
+function stepVisit(dt) {
+  const V = visit; V.hold = clamp(V.hold + Math.sign(V.holdTo - V.hold) * Math.min(dt * 2, Math.abs(V.holdTo - V.hold)));
+  if (V.ph === 'here') { V.walk = Math.max(0, V.walk - dt * 6); if (V.arrive && seeCam === 1) { const f = V.arrive; V.arrive = null; f(); } return; }
+  const d = V.tx - V.x, m = 135 * dt, k = Math.min(1, m / (Math.abs(d) || 1)); V.x += d * k; V.y = mix(V.y, V.ty, k); V.step += dt * 10; V.walk = Math.min(1, V.walk + dt * 5); if (k < 1) return;
+  if (V.ph === 'go') { V.ph = 'here'; V.dir = V.face; } else if (seeCam === 0) { const f = V.arrive; visit = null; mode = 'stop'; f(); } else V.walk = 0;
+}
+function readTo(go) {
+  goTo(AT.master + 12, 26, 1, { see: AT.master + 40 }, () => {
+    visit.holdTo = 1; rustle(); after(600, () => say({ s: 0, by: 'You, reading aloud', at: AT.master + 16, up: 138, t: WORDS[wordNo()].note.replace(/[[\]]/g, ''), go: 'Fold the paper' }, () => { rustle(); visit.holdTo = 0; teacher(() => goBack(go)); }));
+  });
+}
+function water(go) {
+  goTo(AT.mashi + 214, 24, -1, { see: AT.mashi + 120, pot: true }, () => {
+    visit.holdTo = 1; after(450, pour); after(900, () => { save.tulsi = (save.tulsi || 0) + 1; sprout = 0; keep(); }); after(2600, () => { visit.holdTo = 0; folk[3].greet = 1; say({ s: 3, t: turn(REPLY.water), go: 'Back to the cycle' }, () => goBack(go)); });
+  });
+}
+function sendUp(byHand, go) {
+  me.toss = 0.001; Object.assign(me, byHand ? { throwTo: AT.doctor - 8, throwY: G - 142 } : { throwTo: AT.doctor + 38, throwY: G - 42 }); if (byHand) basket.to = 0;
+  const end = () => say({ s: 1, t: turn(byHand ? REPLY.throw : REPLY.basket) }, () => { basket.to = 0; basket.gift = false; go(); });
+  if (byHand) return after(1900, () => { folk[1].greet = 1; end(); });
+  after(1500, () => { basket.to = 0; }); after(2900, () => { basket.full = false; basket.gift = day % 4 === 2 || day % 4 === 0; basket.to = 1; }); after(4100, end);
+}
+function atDoor(i, t, go) { // t: what they say. If the story gives its own choice, that is today's choice.
+  const own = t?.o, ask = (a, b) => ({ ...t, o: [a, b] });
+  if (i === 0) return say(own ? t : ask({ l: 'Read to him', next: () => readTo(go) }, { l: 'Just the word today', next: () => teacher(go) }), () => teacher(go));
+  if (i === 1) return say(own ? t : ask({ l: 'Use the basket', next: () => sendUp(false, go) }, { l: 'Throw it up', next: () => sendUp(true, go) }), () => sendUp(false, go));
+  if (i === 3 && !own) return say(ask({ l: 'Water the tulsi', next: () => water(go) }, { l: 'Not today', next: () => say({ s: 3, t: turn(REPLY.dry) }, go) }), go);
+  if (i === 4 && !own && day >= 3 && !plate) return say(ask({ l: 'Leave a marigold', next: () => { flower = true; save.flower = nightKey(); keep(); curtain = 1; tone(784, 0.8, 0.03); after(700, () => say({ s: 4, by: '', t: turn(REPLY.flower) }, go)); } }, { l: 'Just the paper', next: go }), go);
+  return t?.t ? say(t, go) : go();
+}
+
+/* ---------- the night: no papers, only lamps ---------- */
+const LIGHT = 'Light the lamp', nightNo = () => Math.max(0, (finished() ? day : day - 1) - 1);
+function lightLamps() {
+  $('go').hidden = $('alt').hidden = true; bell(); document.body.classList.add('dim');
+  after(520, () => { document.body.classList.remove('dim'); document.body.classList.add('riding'); nightRide = true; lit.fill(0); litTo.fill(0); tea = visit = null; teaCam = seeCam = haruGo = 0; script = []; goatAt = goatWalk = false; plate = ''; flower = false; throws.length = 0; Object.assign(me, { x: 130, papers: 0, v: 0, ring: 0 }); target = panTo = 0; mode = 'ride'; });
+}
+function atLamp(i, go) {
+  const n = nightNo();
+  if (i === 4) { litTo[4] = 1; return after(1300, () => { curtain = 0.6; say({ s: 4, by: '', t: save.flower === nightKey() ? NIGHT_FLOWER : NIGHT_LOCK[n < 7 ? n : [1, 5, 6][n % 3]], go: 'Good night' }, go); }); }
+  const [x, y] = LAMPS[i], ask = LAMP_ASK[i], on = go;
+  if (i === 2) { panTo = seeAt = AT.tea - 170; go = () => { panTo = 0; on(); }; } // turn to the bench, where Rini is
+  after(i === 2 ? 1100 : 0, () => say({ s: i, by: '', at: x, up: G - y + 34, t: ask[n % ask.length], go: LIGHT }, () => {
+    litTo[i] = 1; buzz(14); noise1(); [0, 0.12].forEach(d => tone([392, 440, 523, 587][i], 1.6, 0.045, d));
+    after(1200, () => {
+      if (i === 2 && finished() && save.words[wordNo()]) { benchGreet[2] = 1; return quiz(wordNo(), { s: 2, w: 2, by: 'Rini', at: AT.tea + BENCH[2].x }, w => `Last one before I sleep. What was "${w}" again?`, go); }
+      const who = i === 2 ? { w: 2, by: 'Rini', at: AT.tea + BENCH[2].x } : { by: ['Mastermoshai', 'Dr. Sen', '', 'Mashima'][i] + ', from inside', at: x, up: G - y + 34 }; if (i === 2) benchGreet[2] = 1;
+      say({ s: i, ...who, t: NIGHT[n % NIGHT.length][i], go: 'Good night' }, go);
+    });
+  }));
+}
+const noise1 = () => tone(2600, 0.12, 0.02, 0, 'triangle', 900); // the match
+function nightDone() {
+  save.night = save.lit = nightKey(); keep(); [523, 440, 392, 330].forEach((f, i) => tone(f, 1.4, 0.035, i * 0.3));
+  $('eline').textContent = 'The lane is lit.'; $('egrow').textContent = 'Everyone is asleep but one.'; $('eword').hidden = $('stamp').hidden = true;
+  $('eback').textContent = finished() ? 'The next bundle comes tomorrow morning.' : 'Today\'s bundle is still here, if you want it.'; $('again').hidden = true; $('close').textContent = 'Good night'; show('end');
+}
+
 /* ---------- the morning ---------- */
 let tomorrow = null, script = [], play = null, extra = 0;
 const show = id => { for (const v of ['paper', 'puzzle', 'end', 'book']) $(v).hidden = v !== id; if (id) $(id).focus({ preventScroll: true }); };
@@ -258,18 +387,21 @@ const report = () => `${sky.label}${sky.temp === null ? '' : `, ${sky.temp}°`}`
 function home() {
   $('when').textContent = `Day ${day}, ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}`;
   $('air').textContent = `${report()} ${sky.place?.mine ? 'where you are' : 'in the village'}`; $('mine').hidden = !!sky.place?.mine;
-  $('go').hidden = false; $('go').textContent = finished() ? 'Another puzzle' : 'Open the bundle';
+  const lamps = late() && save.night !== nightKey(), done = finished(), puzzle = done ? 'Another puzzle' : 'Open the bundle';
+  $('go').hidden = false; $('go').textContent = lamps && done ? 'Light the lamps' : puzzle;
+  $('alt').hidden = !lamps; $('alt').textContent = done ? puzzle : 'Light the lamps';
+  $('go').onclick = lamps && done ? lightLamps : openBundle; $('alt').onclick = done ? openBundle : lightLamps;
 }
-const newSky = () => { light(); $('air').textContent = `${report()} ${sky.place?.mine ? 'where you are' : 'in the village'}`; $('mine').hidden = !!sky.place?.mine; $('pair').textContent = report(); rainSound(sky.rain); };
+const newSky = () => { light(); $('air').textContent = `${report()} ${sky.place?.mine ? 'where you are' : 'in the village'}`; $('mine').hidden = !!sky.place?.mine; $('pair').textContent = report(); rainSound(sky.rain); if (mode === 'idle' && !$('go').hidden) home(); };
 $('mine').onclick = () => { $('mine').textContent = 'Asking the sky...'; useMyPlace(newSky, () => { $('mine').textContent = 'Location is off. Keeping village weather.'; }); };
-$('go').onclick = () => {
-  bell(); buzz(10); me.ring = 1; rainSound(sky.rain); $('go').hidden = true; if (finished()) return openPuzzle();
+function openBundle() {
+  bell(); buzz(10); me.ring = 1; rainSound(sky.rain); $('go').hidden = $('alt').hidden = true; if (finished()) return openPuzzle();
   $('pdate').textContent = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); $('pno').textContent = `No. ${day}`; $('pair').textContent = report();
   $('phead').textContent = save.paper.h; $('pbody').textContent = save.paper.b;
-  const c = CLASSIFIEDS[(day - 1) % CLASSIFIEDS.length]; $('cad').textContent = c.t; $('cadb').textContent = c.b; $('cadl').hidden = !c.url;
+  const c = save.lit && save.lit !== nightKey() ? LAMP_THANKS : CLASSIFIEDS[(day - 1) % CLASSIFIEDS.length]; $('cad').textContent = c.t; $('cadb').textContent = c.b; $('cadl').hidden = !c.url;
   if (c.url) { $('cadl').href = c.url; $('cadl').textContent = 'Advertisement'; }
   const [n0, nw, n1] = WORDS[wordNo()].note.split(/[[\]]/), wb = document.createElement('button'); wb.type = 'button'; wb.className = 'word'; wb.textContent = nw; wb.setAttribute('aria-label', `${nw}, word of the day. Tap to hear it.`); wb.onclick = () => { speak(nw); buzz(8); }; $('note').replaceChildren(n0, wb, n1); show('paper'); setTimeout(thud, 330); setTimeout(rustle, 480);
-};
+}
 // real headlines, printed under the village news once they arrive
 today().then(n => {
   if (!n) return; $('wkind').textContent = n.kind;
@@ -296,13 +428,20 @@ function ride() {
   show(null); document.body.classList.add('riding'); bell(); me.ring = 1;
   const d = DAYS[day - 1]; script = d ? d.talk : [0, 2].map(k => QUIET[(day + k) % QUIET.length]).sort((a, b) => a.s - b.s);
   if (!script.some(t => t.s === 2)) script = [...script, TEA_OFFERS[day % TEA_OFFERS.length]];
-  if (!script.some(t => t.s === 0)) script = [...script, { s: 0 }]; // the teacher always comes out with the word
+  for (const i of [0, 1, 3, 4]) if (!script.some(t => t.s === i)) script = [...script, { s: i, t: turn(DOOR[i]), ...(i === 4 ? { by: '' } : {}) }]; // everyone has something to say
+  nightRide = flower = false; visit = null; seeCam = 0; Object.assign(basket, { y: 0, to: 0, full: false, gift: false });
   tea = null; teaCam = haruGo = 0; goatWalk = false; plate = '';
   goatAt = script.some(t => t.goat); Object.assign(me, { x: 130, papers: 5, v: 0 }); throws.length = 0; target = 0; mode = 'ride';
 }
 function step(dt) {
   clock += dt; const fade = (o, k, r) => { o[k] = Math.max(0, o[k] - dt * r); };
-  for (const p of throws) { const was = p.t; p.t += dt * 1.9; if (was < 1 && p.t >= 1) { thud(); buzz(12); puff('dust', p.b, G + 8, 6, 30); } }
+  for (const p of throws) { const was = p.t; p.t += dt * 1.9; if (was < 1 && p.t >= 1) { pip(); buzz(12); if (!p.y) puff('dust', p.b, G + 8, 6, 30); else if (p.y > G - 100) { basket.full = true; p.gone = true; } } }
+  if (throws.some(p => p.gone)) throws.splice(0, throws.length, ...throws.filter(p => !p.gone));
+  stepCrows(dt, { cam, vw, night: asleep(), rain: sky.rain }); if (mode === 'ride' && me.v > 20 && scare(me.x + 70, G + 70, 88)) caw(2); else if (!asleep() && sky.rain < 0.3 && Math.random() < dt * 0.02) caw(1 + Math.floor(Math.random() * 2));
+  stepPets(dt, { cam, vw, me: me.x, riding: mode === 'ride', night: asleep(), rain: sky.rain });
+  lean = clamp(lean + (['stop', 'visit', 'tea'].includes(mode) ? dt : -dt) * 0.9);
+  if (visit) stepVisit(dt); seeCam = clamp(seeCam + (panTo || (visit && visit.ph !== 'back') ? dt : -dt) * 1.1); sprout = Math.min(1, sprout + dt * 0.6);
+  basket.y = clamp(basket.y + Math.sign(basket.to - basket.y) * Math.min(dt * 0.9, Math.abs(basket.to - basket.y))); lit.forEach((v, i) => { lit[i] = clamp(v + Math.sign(litTo[i] - v) * Math.min(dt * 1.1, Math.abs(litTo[i] - v))); });
   if (tea) stepTea(dt); else haruGo = clamp(haruGo - dt * 0.65);
   teaCam = clamp(teaCam + (tea && !['rise', 'back'].includes(tea.ph) ? dt : -dt) * 0.7);
   if (me.read > 0) { me.read += dt * 0.3; if (me.read >= 1) me.read = 0; }
@@ -316,25 +455,28 @@ function step(dt) {
   if (me.toss > 0 || me.throwTo !== undefined) {
     const was = me.toss; me.toss = Math.min(1, me.toss + dt * 1.05);
     if (was < 0.3 && me.toss >= 0.3) me.papers--;
-    if (was < 0.64 && me.toss >= 0.64) { throws.push({ a: me.x + 58, b: me.throwTo, t: 0 }); rustle(); }
-    if (me.toss >= 1) { me.toss = 0; delete me.throwTo; }
+    if (was < 0.64 && me.toss >= 0.64) { throws.push({ a: me.x + 50, b: me.throwTo, y: me.throwY, t: 0 }); whoop(); }
+    if (me.toss >= 1) { me.toss = 0; delete me.throwTo; delete me.throwY; }
   }
   if (sky.storm && !calm && Math.random() < dt * 0.07) { flash = 1; tone(62, 2.6, 0.12, 0.7, 'triangle', 38); }
   if (Math.random() < dt * 0.22) ambient(env.dark > 0.6, sky.rain);
   if (mode !== 'ride') { me.v = 0; return; }
   const h = HOUSES[target], stop = h ? h.x - 46 : W - 150, left = stop - me.x, want = clamp(left * 1.6, 22, 240); me.v += (want - me.v) * Math.min(1, dt * (want > me.v ? 1.7 : 7));
-  const v = Math.min(left, me.v * dt); me.x += v; me.roll += v / 34; if (left > 95) me.pedal += v / 34 * 0.5; rideShift = clamp((me.x - 130) / (W - 300)) * 0.7;
-  if (Math.random() < dt * me.v * 0.04 && !sky.rain) puff('dust', me.x - 52, G + 104, 1, 8);
-  const t = h && script.find(q => q.s === target); if (t && target < 4 && left < 230 && !folk[target].to) { folk[target].to = 1; folk[target].greet = 1; }
+  const v = Math.min(left, me.v * dt); me.x += v; me.roll += v / 29.5; if (left > 95) me.pedal += v / 29.5 * 0.5; rideShift = clamp((me.x - 130) / (W - 300)) * 0.7;
+  if (Math.random() < dt * me.v * 0.04 && !sky.rain) puff('dust', me.x - 44, G + 104, 1, 8);
+  const t = h && script.find(q => q.s === target); if (t && target < 4 && left < 230 && !folk[target].to) { folk[target].to = 1; folk[target].greet = 1; if (target === 1) basket.to = 1; }
   if (left > 1) return;
+  if (!h && nightRide) { mode = 'idle'; return nightDone(); }
   if (!h) { mode = 'done'; between().then(() => { mode = 'idle'; finish(false); }); return; }
-  mode = 'stop'; me.toss = 0.001; me.throwTo = h.x + (goatAt && target === 4 ? 8 : 60); const here = target;
+  if (nightRide) { mode = 'stop'; const i = target; return after(350, () => atLamp(i, () => { target++; mode = 'ride'; })); }
+  mode = 'stop'; if (target !== 1) me.toss = 0.001; if (target !== 1) me.throwTo = h.x + (goatAt && target === 4 ? 8 : 60); const here = target;
   const go = () => { folk[here].to = 0; folk[here].greet = 1; if (t) { me.wave = 1; } target++; mode = 'ride'; };
-  const then = here === 0 ? () => teacher(go) : go; setTimeout(() => (t?.t ? say(t, then) : then()), 1500);
+  setTimeout(() => atDoor(here, t, go), here === 1 ? 900 : 1500);
 }
 function finish(freePlay) {
   const d = DAYS[day - 1];
-  if (!freePlay) { save.done = day; save.last = key(new Date()); save.paper = tomorrow || QUIET_PAPER; keep(); }
+  if (!freePlay) { save.done = day; save.last = key(new Date()); save.paper = tomorrow || QUIET_PAPER; if (save.lit !== nightKey()) save.lit = ''; keep(); }
+  $('eback').textContent = 'The next bundle comes tomorrow morning.'; $('again').hidden = false; $('close').textContent = 'Sit with a tea';
   $('eline').textContent = freePlay ? 'Nicely ridden.' : d?.end || 'Every house has its paper.'; $('egrow').textContent = freePlay ? '' : d?.grow || '';
   { const w = WORDS[wordNo()]; $('eword').hidden = !!freePlay; $('eword').textContent = `Today's word: "${w.w}" means ${w.en} (${w.bn})`; }
   $('stamp').hidden = !!freePlay; $('sday').textContent = `Day ${day}`; show('end'); if (!freePlay) setTimeout(() => { thud(); buzz(25); }, 780);
@@ -342,7 +484,7 @@ function finish(freePlay) {
 $('again').onclick = async () => { tap(); show(null); await between(); openPuzzle(); };
 // round done: he is back on Haru's bench with a cup
 function rest() { me.x = AT.tea - 46; me.papers = 0; throws.length = 0; goatWalk = false; tea = seated('stay'); teaCam = 1; }
-$('close').onclick = () => { tap(); show(null); if (finished()) rest(); document.body.classList.remove('riding'); home(); };
+$('close').onclick = () => { tap(); show(null); nightRide = false; if (finished()) rest(); else me.x = 130; document.body.classList.remove('riding'); home(); };
 
 /* ---------- loop ---------- */
 let prev = 0;
@@ -351,7 +493,9 @@ function loop(now) {
   const covered = !!document.querySelector('.veil:not([hidden])');
   if (now - prev < (mode !== 'idle' ? 15 : covered ? 90 : 31)) return; // slower behind a sheet, to save battery
   const dt = Math.min(0.05, (now - prev) / 1000); prev = now; step(dt); light();
-  const e = teaCam * teaCam * (3 - 2 * teaCam); cam = mix(clamp(me.x - vw * 0.36, 0, W - vw), clamp(AT.tea - 185 - vw / 2, 0, W - vw), e); frame();
+  const e = teaCam * teaCam * (3 - 2 * teaCam); cam = mix(clamp(me.x - vw * 0.36, 0, W - vw), clamp(AT.tea - 185 - vw / 2, 0, W - vw), e); if (seeCam) { const z = seeCam * seeCam * (3 - 2 * seeCam); cam = mix(cam, clamp(seeAt - vw / 2, 0, W - vw), z); }
+  const zz = calm ? 1 : 1 + 0.085 * clamp(lean) * clamp(lean) * (3 - 2 * clamp(lean)), moved = Math.abs(zz - zoom) > 1e-5; zoom = zz; if (moved && bub) place(true);
+  if (!calm) cam = clamp(cam + Math.sin(clock * 0.35) * 3 * (mode === 'idle' ? 1 : 0), 0, W - vw); frame();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (key(new Date()) !== opened && mode === 'idle') location.reload(); else refresh(newSky); });
 setInterval(() => { if (!document.hidden) refresh(newSky); }, 10 * 60e3);

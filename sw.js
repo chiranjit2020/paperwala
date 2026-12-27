@@ -1,6 +1,6 @@
 // Works offline: serve from cache, refresh the copy in the background.
-const C = 'paperwala-14';
-const FILES = ['./', 'index.html', 'style.css', 'page.css', 'about.html', 'privacy.html', 'manifest.webmanifest', 'js/game.js', 'js/paint.js', 'js/content.js', 'js/puzzle.js', 'js/earn.js', 'js/words.js', 'js/people.js', 'js/edges.js', 'js/news.js', 'js/grim.js', 'js/weather.js', 'js/sound.js', 'fonts/rozha-400.woff2', 'fonts/vesper-400.woff2', 'fonts/vesper-700.woff2', 'icons/icon-192.png', 'icons/icon-512.png'];
+const C = 'paperwala-22';
+const FILES = ['./', 'index.html', 'style.css', 'page.css', 'about.html', 'privacy.html', 'manifest.webmanifest', 'js/game.js', 'js/paint.js', 'js/content.js', 'js/puzzle.js', 'js/earn.js', 'js/words.js', 'js/people.js', 'js/pets.js', 'js/edges.js', 'js/news.js', 'js/grim.js', 'js/weather.js', 'js/sound.js', 'fonts/rozha-400.woff2', 'fonts/vesper-400.woff2', 'fonts/vesper-700.woff2', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

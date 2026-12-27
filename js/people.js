@@ -182,7 +182,7 @@ const tube = (c, p, w, col, hi) => { line(c, p, w + 1.1, 'rgba(24,42,42,.75)'); 
 
 // a: { roll, pedal, move 0-1, stop 0-1, toss 0-1, ring 0-1, wave 0-1, look, blink, papers, wind }
 export function rider(c, x, y, a, t) {
-  c.save(); c.translate(x, y); c.scale(1.2, 1.2); c.lineCap = c.lineJoin = 'round';
+  c.save(); c.translate(x, y); c.scale(1.02, 1.02); c.lineCap = c.lineJoin = 'round';
   c.fillStyle = 'rgba(66,44,70,.24)'; c.beginPath(); c.ellipse(-12, 1, 80, 5.5, 0, 0, 7); c.fill();
   const st = ease(a.stop), breath = Math.sin(t * 2.1) * (1 - a.move) * 0.7, bob = Math.sin(a.pedal * 2) * 1.3 * a.move;
   const shake = a.ring > 0 ? Math.sin(a.ring * 40) * a.ring * 0.03 : 0;
@@ -291,7 +291,7 @@ export function sitter(c, i, x, y, t, s) {
 
 // The paperwala off his bicycle: walking, sitting, drinking. a: { dir, step, sit, cup, sip, walk, blink }
 export function onFoot(c, x, y, a, t) {
-  c.save(); c.translate(x, y); c.fillStyle = 'rgba(66,44,70,.22)'; c.beginPath(); c.ellipse(4, 1, 28, 4.5, 0, 0, 7); c.fill(); const z = 1.08 + Math.min(1, Math.max(0, (y - 614) / 90)) * 0.12; c.scale(z * a.dir, z); c.lineCap = c.lineJoin = 'round';
+  c.save(); c.translate(x, y); c.fillStyle = 'rgba(66,44,70,.22)'; c.beginPath(); c.ellipse(4, 1, 28, 4.5, 0, 0, 7); c.fill(); const z = mix(0.9 + Math.min(1, Math.max(0, (y - 614) / 90)) * 0.1, 1.02, ease(a.sit)); c.scale(z * a.dir, z); c.lineCap = c.lineJoin = 'round';
   const s = ease(a.sit), w = a.walk, br = Math.sin(t * 2) * 0.6, hip = [-2, mix(-73.5 + Math.abs(Math.sin(a.step)) * 3 * w, -36, s)], tilt = mix(-0.32 + w * 0.05, -0.35, s);
   const rot2 = (p, o, r) => [o[0] + p[0] * Math.cos(r) - p[1] * Math.sin(r), o[1] + p[0] * Math.sin(r) + p[1] * Math.cos(r)], sh = rot2([15, -39 + br], hip, tilt), neck = rot2([18, -47 + br], hip, tilt);
   const foot = (ph, q) => v2([Math.sin(ph) * 17 * w, -4 - Math.max(0, Math.cos(ph)) * 7 * w], [q, -4], s), f1 = foot(a.step, 27), f2 = foot(a.step + Math.PI, 20);
@@ -304,6 +304,12 @@ export function onFoot(c, x, y, a, t) {
   for (const o of [0, 5]) { const p = Array.from({ length: 6 }, (_, i) => [neck[0] - 9 + o - i * 1.2 + Math.sin(t * 2 - i * 0.6 + o) * i * 0.4 - swing * 0.03 * i, neck[1] + 4 + i * 5.4]); line(c, p, 8.2, 'rgba(110,28,24,.55)'); line(c, p, 7, '#d24a38'); for (const i of [2, 4]) line(c, [[p[i][0] - 3, p[i][1]], [p[i][0] + 3, p[i][1]]], 1.2, '#f7dfc4'); }
   const sip = sipping(a.sip), hr = -0.04 - sip * 0.2 + Math.sin(t * 1.2) * 0.03;
   put(c, P.head, neck[0], neck[1] - 1, hr, 1.06, 1.06); heroFace(c, neck[0], neck[1] - 1, hr, { blink: a.blink || sip > 0.8, mouth: 0, sx: 1.06 }); put(c, P.scarf, neck[0] - 1, neck[1] + 4, tilt * 0.4);
-  const rest = v2([sh[0] - 2 - swing, sh[1] + 46], a.cup ? [hip[0] + 30, hip[1] - 20] : [hip[0] + 28, hip[1] - 8], s), b = bend(sh, a.cup ? v2(rest, [neck[0] + 17, neck[1] - 3], sip) : rest, 24, 27, 1);
-  put(c, P.sleeve, ...sh, b.a1); if (a.cup) cup(c, b.end[0] + 3, b.end[1] - 3, t); put(c, P.fore, ...b.m, b.a2); put(c, P.hand, ...b.end); c.restore();
+  const rest = v2([sh[0] - 2 - swing, sh[1] + 46], a.cup ? [hip[0] + 30, hip[1] - 20] : [hip[0] + 28, hip[1] - 8], s), b = bend(sh, a.cup ? v2(rest, [neck[0] + 17, neck[1] - 3], sip) : a.hold ? v2(rest, a.pot ? [neck[0] + 28, neck[1] + 6] : [neck[0] + 22, neck[1] + 16], ease(a.hold)) : rest, 24, 27, 1);
+  put(c, P.sleeve, ...sh, b.a1); if (a.cup) cup(c, b.end[0] + 3, b.end[1] - 3, t); put(c, P.fore, ...b.m, b.a2); put(c, P.hand, ...b.end);
+  if (a.hold > 0.3 && !a.pot) put(c, P.sheet, b.end[0] + 5, b.end[1] - 4, -0.08 + Math.sin(t * 1.4) * 0.03);
+  if (a.pot) { // a brass lota
+    c.save(); c.translate(b.end[0] + 3, b.end[1]); c.rotate(ease(a.hold) * 0.95); c.fillStyle = '#d6a03c'; c.strokeStyle = '#7a5416'; c.lineWidth = 1.1; c.beginPath(); c.ellipse(0, 3, 8, 7, 0, 0, 7); c.fill(); c.stroke(); c.fillRect(-5, -7, 10, 5); c.strokeRect(-5, -7, 10, 5); c.restore();
+    if (a.hold > 0.9) { c.strokeStyle = 'rgba(150,200,220,.9)'; c.lineWidth = 2; for (let i = 0; i < 3; i++) { const k = (t * 2.2 + i / 3) % 1; c.beginPath(); c.moveTo(b.end[0] + 10 + k * 5, b.end[1] + 2 + k * 34); c.lineTo(b.end[0] + 11 + k * 5, b.end[1] + 9 + k * 34); c.stroke(); } }
+  }
+  c.restore();
 }
