@@ -75,7 +75,7 @@ function build() {
   S.sky = k => skies[k] ||= (reseed(40 + order.indexOf(k)), (q => freeze(paintedSky(q.sky, q.wet)))(MOMENTS[k] || WEATHERS[k]));
   S.puff = [0, 1, 2].map(i => sprite(330, 120, 0.8, c => { for (let n = 0; n < 7; n++) wash(c, ell(56 + n * 36, 74 - Math.sin((n + 0.6) / 7 * Math.PI) * (20 + i * 9) + (n % 2) * 6, 42, 24 + ((n * 7 + i * 5) % 11), 14), '#ffffff', { a: 0.5, amt: 0.14, under: false, rim: 0, blooms: 2 }); }));
   const soft = (rgb, stops) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [k, a] of stops) g.addColorStop(k, `rgba(${rgb},${a})`); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return freeze(c); };
-  S.glow = soft('255,200,106', [[0, 0.62], [0.4, 0.24], [1, 0]]); S.fog = soft('244,240,232', [[0, 1], [1, 0]]); S.beam = soft('255,206,120', [[0, 1], [1, 0]]);
+  S.glow = soft('255,200,106', [[0, 0.62], [0.4, 0.24], [1, 0]]); S.fly = soft('196,236,84', [[0, 0.95], [0.12, 0.5], [0.4, 0.15], [1, 0]]); S.fog = soft('244,240,232', [[0, 1], [1, 0]]); S.beam = soft('255,206,120', [[0, 1], [1, 0]]);
   S.tuft = [0, 1, 2].map(() => sprite(40, 30, 2, tuftSprite));
   S.trunk = sprite(90, H + 20, 0.16, nearTrunk); // painted tiny and stretched, so it is out of focus
   S.streak = sprite(96, 96, 0.36, x => { // painted small, so it stays soft when stretched
@@ -350,7 +350,7 @@ function frame() {
     c.restore();
   }
   if (env.dark > 0.15) { const f = clamp(env.dark * 1.3) * (0.92 + Math.sin(t * 9) * 0.03); const q = i => f * (0.4 + 0.6 * lampK(i)); glow(AT.master - 70, G - 76, 80, q(0)); if (!asleep()) { glow(AT.tea - 40, G - 104, 120, f); glow(AT.tea + 78, G - 40, 50, f); } if (asleep()) upstairs(c, t); glow(AT.lock + 26, G - 198, asleep() ? 100 : 62, q(4) * (0.8 + curtain * 0.5)); glow(AT.doctor - 59, G - 200, 60, q(1) * 0.8); glow(AT.mashi + 78, G - 60, 50, q(3) * 0.6); LAMPS.forEach(([x, y], i) => { const k = lampK(i); if (k > 0) { glow(x, y, 150 * k, f * k); glow(x, y, 26, f * k * 1.5); } }); if (day >= 2) for (const x of LIGHTS) if (x !== LAMP || lampOn) glow(x, G - 171, 130, f); for (const [x, y] of sceneLights()) { glow(x, y, 110, f); glow(x, y, 24, f * 1.4); } petEyes(c, cam, env.dark); if (!tea && !visit && !gone()) glow(me.x + 42, G + 30, nightRide ? 110 : 60, f * 0.9); }
-  if (env.dark > 0.5 && air.rain < 0.2) for (const [x, y, p] of flies) { const a = Math.max(0, Math.sin(t * 1.4 + p * 3)) * (env.dark - 0.4), near = lure.k * Math.max(0, 1 - Math.abs(x - lure.x) / 420), X = mix(x + Math.sin(t * 0.5 + p) * 26, lure.x + Math.cos(t * 1.3 + p * 5) * (16 + p * 6), near) - cam, Y = mix(y + Math.cos(t * 0.7 + p) * 14, lure.y + Math.sin(t * 1.7 + p * 3) * (12 + p * 5), near); if (a > 0.05 && X > -10 && X < vw + 10) { c.fillStyle = `rgba(236,246,140,${a * 0.3})`; c.beginPath(); c.arc(X, Y, 8, 0, 7); c.fill(); c.fillStyle = `rgba(250,252,190,${a})`; c.beginPath(); c.arc(X, Y, 2, 0, 7); c.fill(); } }
+  if (env.dark > 0.5 && air.rain < 0.2) fireflies(c, t);
   c.restore();
   if (air.rain) rain(t);
   if (flash > 0) { c.fillStyle = `rgba(236,238,255,${flash * 0.22})`; c.fillRect(0, -oy, vw, VH + 1); }
@@ -391,6 +391,27 @@ function rain(t) {
 }
 function fog(t, a, y) {
   ctx.globalAlpha = Math.min(1, a); for (let i = 0; i < 4; i++) { const x = ((i * 420 + t * (6 + air.wind * 14)) % (vw + 700)) - 350; if (x > -330 && x < vw + 330) ctx.drawImage(S.fog, x - 330, y + (i % 2) * 34 - 79, 660, 158); } ctx.globalAlpha = 1;
+}
+// fireflies: a tiny beetle with blurred wings; the tail lights up quickly and fades slowly
+function flyAt([x, y, p], t) {
+  const near = lure.k * Math.max(0, 1 - Math.abs(x - lure.x) / 420);
+  return [mix(x + Math.sin(t * 0.5 + p) * 26 + Math.sin(t * 1.3 + p * 4) * 7, lure.x + Math.cos(t * 1.3 + p * 5) * (16 + p * 6), near) - cam, mix(y + Math.cos(t * 0.7 + p) * 14 + Math.sin(t * 1.9 + p * 2) * 4, lure.y + Math.sin(t * 1.7 + p * 3) * (12 + p * 5), near)];
+}
+function fireflies(c, t) {
+  const vis = clamp((env.dark - 0.4) * 1.8);
+  for (const f of flies) {
+    const [x, y] = flyAt(f, t); if (x < -40 || x > vw + 40) continue;
+    const p = f[2], s = 0.27 + p * 0.025, b = (t * (0.24 + p * 0.012) + p * 2.7) % 1, lit = vis * (b < 0.1 ? b / 0.1 : b < 0.7 ? (1 - (b - 0.1) / 0.6) ** 1.6 : 0);
+    const [ox, oy] = flyAt(f, t - 0.12), dir = x < ox ? -1 : 1;
+    c.save(); c.translate(x, y); c.scale(dir * s, s); c.rotate(clamp((y - oy) / 12, -0.4, 0.4) - 0.35);
+    if (lit > 0.03) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = lit; const r = 24 + lit * 10; c.drawImage(S.fly, -3 - r, 1 - r, r * 2, r * 2); c.globalCompositeOperation = 'source-over'; }
+    c.globalAlpha = vis * (0.35 + lit * 0.5); const flap = Math.sin(t * 38 + p * 9) * 0.35;
+    c.fillStyle = '#dfe6d2'; for (const a of [-2.2, -1.45]) { c.beginPath(); c.ellipse(Math.cos(a + flap) * 3.4, Math.sin(a + flap) * 3.4 - 1, 3.6, 1.4, a + flap, 0, 7); c.fill(); }
+    c.globalAlpha = vis * (0.55 + lit * 0.45);
+    c.fillStyle = '#3a2c2a'; c.beginPath(); c.ellipse(0.6, 0, 3, 1.5, 0, 0, 7); c.fill(); c.fillStyle = '#a8503a'; c.beginPath(); c.arc(3.6, 0, 1.3, 0, 7); c.fill();
+    c.fillStyle = lit > 0.03 ? '#f2ffb0' : '#8c9358'; c.beginPath(); c.ellipse(-3, 0.5, 2.3, 1.6, 0, 0, 7); c.fill();
+    c.restore();
+  }
 }
 function glow(x, y, r, a) { x -= cam; if (x < -r || x > vw + r || a <= 0.01) return; ctx.globalAlpha = Math.min(1, a); ctx.drawImage(S.glow, x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; }
 
