@@ -39,7 +39,10 @@ if (test) { const o = DAYS[test - 2]?.talk.flatMap(t => t.o || []).find(o => o.h
 save.words ||= {};
 if (test) save.words = Object.fromEntries(Array.from({ length: Math.min(test - 1, WORDS.length) }, (_, i) => [i, 1]));
 audio.on = save.sound;
-const opened = key(new Date()), finished = () => save.last === key(new Date());
+// The paper reaches the village at 6 in the morning, so the paperwala's day runs from 6 to 6. Nothing is delivered between midnight and 6.
+const PRESS = 6, paperDate = () => new Date(Date.now() - PRESS * 36e5), paperDay = () => key(paperDate());
+const early = () => (test ? false : new Date().getHours() < PRESS) || (new URLSearchParams(location.search).has('time') && hour() < PRESS);
+const opened = paperDay(), finished = () => save.last === paperDay(), practice = () => finished() || early();
 let day = save.done + (finished() ? 0 : 1);
 
 /* ---------- painted sprites ---------- */
@@ -491,7 +494,7 @@ setStage({
   sub: subtitle,
   card(bn, en) { const e = $('card'); $('cardbn').textContent = bn; $('carden').textContent = en; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); },
   focus(x, cut) { if (view.user) return; if (x === null) { view.on = false; return; } if (!view.on) { view.x = cut ? x : cam + vw / 2; if (cut) view.k = 1; } Object.assign(view, { on: true, tx: x, tz: calm ? 1 : 1.1 }); },
-  done() { if (!save.looked) setTimeout(() => { if (!save.looked && idle()) aside('', 'Drag to look around. Pinch to come closer. Touch anyone.'); }, 900); },
+  done() { if (!save.looked) setTimeout(() => { if (!save.looked && idle()) aside('', 'Drag to look around. Pinch to zoom. Tap anyone.'); }, 900); },
 });
 let wasNight = null;
 function stepLife(dt) { // what goes on while nobody is delivering anything
@@ -537,7 +540,7 @@ function quiz(i, who, lead, done) {
     say({ ...who, t: `${ok ? RIGHT[day % RIGHT.length] : WRONG[day % WRONG.length]} ${w.w[0].toUpperCase() + w.w.slice(1)}: ${w.en}, ${w.bn}.`, go: 'I will remember' }, done);
   } })) }, done);
 }
-const teacher = done => quiz(wordNo(), { s: 0 }, w => `Now, today's word in the Patrika: "${w}". What does it mean?`, done);
+const teacher = done => quiz(wordNo(), { s: 0 }, w => `Today's word in the Patrika is "${w}". What does it mean?`, done);
 function book() {
   const got = Object.keys(save.words).map(Number).filter(i => WORDS[i]).sort((a, b) => b - a);
   $('bcount').textContent = got.length ? `${got.length} ${got.length === 1 ? 'word' : 'words'} so far. Tap one to hear it.` : 'Empty for now. Mastermoshai will give you the first word on your round.'; $('films').textContent = save.films?.length ? `Scenes you have seen in the lane: ${save.films.length} of ${SCENES.length}.` : '';
@@ -601,8 +604,8 @@ function sendUp(byHand, go) {
 }
 function atDoor(i, t, go) { // t: what they say. If the story gives its own choice, that is today's choice.
   const own = t?.o, ask = (a, b) => ({ ...t, o: [a, b] });
-  if (i === 0) return say(own ? t : ask({ l: 'Read to him', next: () => readTo(go) }, { l: 'Just the word today', next: () => teacher(go) }), () => teacher(go));
-  if (i === 1) return say(own ? t : ask({ l: 'Use the basket', next: () => sendUp(false, go) }, { l: 'Throw it up', next: () => sendUp(true, go) }), () => sendUp(false, go));
+  if (i === 0) return say(own ? t : ask({ l: 'Read to him', next: () => readTo(go) }, { l: 'Skip to the word quiz', next: () => teacher(go) }), () => teacher(go));
+  if (i === 1) return say(own ? t : ask({ l: 'Use the basket', next: () => sendUp(false, go) }, { l: 'Toss the paper up', next: () => sendUp(true, go) }), () => sendUp(false, go));
   if (i === 3 && !own) return say(ask({ l: 'Water the tulsi', next: () => water(go) }, { l: 'Not today', next: () => say({ s: 3, t: turn(REPLY.dry) }, go) }), go);
   if (i === 4 && !own && day >= 3 && !plate) return say(ask({ l: 'Leave a marigold', next: () => { flower = true; save.flower = nightKey(); keep(); curtain = 1; tone(784, 0.8, 0.03); after(700, () => say({ s: 4, by: '', t: turn(REPLY.flower) }, go)); } }, { l: 'Just the paper', next: go }), go);
   return t?.t ? say(t, go) : go();
@@ -627,7 +630,7 @@ function atLamp(i, go) {
   after(i === 2 ? 1100 : 0, () => say({ s: i, by: '', at: x, up: G - y + 34, t: ask[n % ask.length], go: LIGHT }, () => {
     litTo[i] = 1; buzz(14); noise1(); [0, 0.12].forEach(d => tone([392, 440, 523, 587][i], 1.6, 0.045, d));
     after(1200, () => {
-      if (i === 2 && finished() && save.words[wordNo()]) { benchGreet[2] = 1; return quiz(wordNo(), { s: 2, w: 2, by: 'Rini', at: AT.tea + BENCH[2].x }, w => `Last one before I sleep. What was "${w}" again?`, go); }
+      if (i === 2 && finished() && save.words[wordNo()]) { benchGreet[2] = 1; return quiz(wordNo(), { s: 2, w: 2, by: 'Rini', at: AT.tea + BENCH[2].x }, w => `One last question. What does "${w}" mean?`, go); }
       const who = i === 2 ? { w: 2, by: 'Rini', at: AT.tea + BENCH[2].x } : { by: ['Mastermoshai', 'Dr. Sen', '', 'Mashima'][i] + ', from inside', at: x, up: G - y + 34 }; if (i === 2) benchGreet[2] = 1;
       say({ s: i, ...who, t: NIGHT[n % NIGHT.length][i], go: 'Good night' }, go);
     });
@@ -637,12 +640,12 @@ const noise1 = () => tone(2600, 0.12, 0.02, 0, 'triangle', 900); // the match
 function nightDone() {
   counter.count('night-round');
   save.night = save.lit = nightKey(); keep(); [523, 440, 392, 330].forEach((f, i) => tone(f, 1.4, 0.035, i * 0.3));
-  $('eline').textContent = 'The lane is lit.'; $('egrow').textContent = 'Everyone is asleep but one.'; $('eword').hidden = $('stamp').hidden = true;
-  $('eback').textContent = finished() ? 'The next bundle comes tomorrow morning.' : 'Today\'s bundle is still here, if you want it.'; $('again').hidden = true; $('close').textContent = 'Good night'; show('end');
+  $('eline').textContent = 'The lane is lit.'; $('egrow').textContent = 'Someone upstairs is still awake.'; $('eword').hidden = $('stamp').hidden = true;
+  $('eback').textContent = practice() ? nextBundle() : 'Today\'s papers are still waiting for you.'; $('again').hidden = true; $('close').textContent = 'Good night'; show('end');
 }
 
 /* ---------- the morning ---------- */
-let tomorrow = null, script = [], play = null, extra = 0;
+let tomorrow = null, script = [], play = null, extra = 0, delivering = false, waiting = false; // delivering: from opening the bundle to the last house
 const show = id => { for (const v of ['paper', 'puzzle', 'end', 'book']) $(v).hidden = v !== id; if (id) $(id).focus({ preventScroll: true }); };
 const seedOf = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 const report = () => `${sky.label}${sky.temp === null ? '' : `, ${sky.temp}°`}`;
@@ -650,17 +653,21 @@ function home() {
   if (view.user) return;
   $('when').textContent = `Day ${day}, ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}`;
   $('air').textContent = `${report()} ${sky.place?.mine ? 'where you are' : 'in the village'}`; $('mine').hidden = !!sky.place?.mine;
-  const lamps = late() && save.night !== nightKey(), done = finished(), puzzle = done ? 'Another puzzle' : 'Open the bundle';
+  waiting = early(); $('wait').hidden = !waiting; if (waiting) me.papers = 0; if (waiting) $('when').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+  const lamps = late() && save.night !== nightKey(), done = practice(), puzzle = finished() ? 'Another puzzle' : waiting ? 'Practice puzzle' : 'Open the bundle';
   $('go').hidden = false; $('go').textContent = lamps && done ? 'Light the lamps' : puzzle;
   $('alt').hidden = !lamps; $('alt').textContent = done ? puzzle : 'Light the lamps';
   $('go').onclick = lamps && done ? lightLamps : openBundle; $('alt').onclick = done ? openBundle : lightLamps;
 }
 const newSky = () => { light(); $('air').textContent = `${report()} ${sky.place?.mine ? 'where you are' : 'in the village'}`; $('mine').hidden = !!sky.place?.mine; $('pair').textContent = report(); rainSound(sky.rain); if (mode === 'idle' && !$('go').hidden) home(); };
-$('mine').onclick = () => { $('mine').removeAttribute('aria-label'); $('mine').textContent = 'Asking the sky...'; useMyPlace(newSky, () => { $('mine').textContent = 'Location is off. Keeping village weather.'; }); };
+$('mine').onclick = () => { $('mine').removeAttribute('aria-label'); $('mine').textContent = 'Checking the weather...'; useMyPlace(newSky, () => { $('mine').textContent = 'Location is off. Keeping village weather.'; }); };
+const nextBundle = () => `The next papers come ${early() ? 'today' : 'tomorrow'} at 6 am.`;
 function openBundle() {
-  if (counter.opened(save, key(new Date()))) keep();
-  bell(); buzz(10); me.ring = 1; rainSound(sky.rain); $('go').hidden = $('alt').hidden = true; if (finished()) return openPuzzle();
-  $('pdate').textContent = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); $('pno').textContent = `No. ${day}`; $('pair').textContent = report();
+  if (paperDay() !== opened) return location.reload(); // a new morning has come since the page was opened
+  if (counter.opened(save, paperDay())) keep();
+  bell(); buzz(10); me.ring = 1; rainSound(sky.rain); $('go').hidden = $('alt').hidden = true; if (practice()) return openPuzzle();
+  extra = 0; delivering = true;
+  $('pdate').textContent = paperDate().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); $('pno').textContent = `No. ${day}`; $('pair').textContent = report();
   $('phead').textContent = save.paper.h; $('pbody').textContent = save.paper.b;
   const c = save.lit && save.lit !== nightKey() ? LAMP_THANKS : CLASSIFIEDS[(day - 1) % CLASSIFIEDS.length]; $('cad').textContent = c.t; $('cadb').textContent = c.b; $('cadl').hidden = !c.url;
   if (c.url) { $('cadl').href = c.url; $('cadl').textContent = 'Advertisement'; }
@@ -701,20 +708,20 @@ function openTorn(free) {
   const p = free ? oldPaper() : { d: day, ...save.paper }, size = gridFor(day); hints = 0; let last = 0;
   $('pname').textContent = 'Torn Page'; $('rule').textContent = free ? 'An old Patrika from Mastermoshai\'s shelf. Slide the pieces into place.' : `${TORN[Math.floor(day / 2) % TORN.length]} Slide the pieces into place.`;
   $('map').toggleAttribute('hidden', true); $('torn').hidden = false; show('puzzle'); setTimeout(rustle, 200);
-  play = mountTorn($('torn'), { h: p.h, b: p.b, grid: size, seed: seedOf(new Date()) + day * 11 + extra * 7919, strap: [free ? 'From the shelf' : $('pdate').textContent, `No. ${p.d}`], photo: photo(`${p.h} ${p.b}`) }, {
+  play = mountTorn($('torn'), { h: p.h, b: p.b, grid: size, seed: seedOf(paperDate()) + day * 11 + extra * 7919, strap: [free ? 'From the shelf' : $('pdate').textContent, `No. ${p.d}`], photo: photo(`${p.h} ${p.b}`) }, {
     onStep(n, of, moved) { $('status').textContent = n ? `${n} of ${of} pieces in place` : 'Drag a piece on to another to swap them.'; if (n > last) { tone(SCALE[Math.min(n, SCALE.length - 1)], 0.5, 0.06); buzz(10); } else if (moved) { pip(); buzz(5); } last = n; },
-    onDone() { $('status').textContent = 'Good as new. Nearly.'; buzz([10, 50, 10, 50, 20]); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.9, 0.045, 0.2 + i * 0.12)); extra++;
+    onDone() { $('status').textContent = 'You put the whole page back together!'; buzz([10, 50, 10, 50, 20]); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.9, 0.045, 0.2 + i * 0.12)); extra++;
       setTimeout(() => { if (free) return finish(true); mended = true; $('start').textContent = 'Start the round'; showPaper(); }, 1900); },
   });
 }
 function openPuzzle() {
-  if (isTorn()) return openTorn(finished());
+  if (isTorn()) return openTorn(practice() && !delivering);
   $('pname').textContent = 'One Round'; $('rule').textContent = 'Start at the red depot. Pass every house once.'; $('map').removeAttribute('hidden'); $('torn').hidden = true;
-  const free = finished(), p = (hints = 0, makePuzzle(seedOf(new Date()) + day * 7 + extra * 7919, Math.min(13, 6 + Math.floor((day + extra) / 2)))); let last = 0;
+  const free = practice() && !delivering, p = (hints = 0, makePuzzle(seedOf(paperDate()) + day * 7 + extra * 7919, Math.min(13, 6 + Math.floor((day + extra) / 2)))); let last = 0;
   show('puzzle');
   play = mount($('map'), p, {
-    onStep(n, of, stuck) { $('status').textContent = stuck ? 'No way on from here. Tap an earlier house to go back.' : n ? `${n} of ${of} houses` : 'Draw with your finger, or tap house by house.'; if (n > last) { tone(SCALE[n], 0.5, 0.06); buzz(8); } last = n; },
-    onDone() { $('status').textContent = 'That is the round.'; buzz([10, 50, 10, 50, 20]); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.9, 0.045, 0.2 + i * 0.12)); extra++; setTimeout(() => free ? finish(true) : ride(), 1500); },
+    onStep(n, of, stuck) { $('status').textContent = stuck ? 'You\'re at a dead end. Tap an earlier house to go back.' : n ? `${n} of ${of} houses` : 'Draw with your finger, or tap house by house.'; if (n > last) { tone(SCALE[n], 0.5, 0.06); buzz(8); } last = n; },
+    onDone() { $('status').textContent = 'Your route is ready!'; buzz([10, 50, 10, 50, 20]); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.9, 0.045, 0.2 + i * 0.12)); extra++; setTimeout(() => free ? finish(true) : ride(), 1500); },
   });
 }
 $('reset').onclick = () => { tap(); play.reset(); };
@@ -780,17 +787,18 @@ function step(dt) {
   setTimeout(() => here === 3 && errand.load ? say({ s: 3, t: errand.job.thanks, go: 'Hand it over' }, () => { errand.load = ''; plop(); buzz(12); folk[3].greet = 1; after(500, () => atDoor(here, t, go)); }) : atDoor(here, t, go), here === 1 ? 900 : 1500);
 }
 function finish(freePlay) {
+  if (!freePlay) delivering = false;
   const d = DAYS[day - 1];
-  if (!freePlay) { save.done = day; save.last = key(new Date()); (save.past ||= {})[day] = { h: save.paper.h, b: save.paper.b }; counter.finishedDay(day); save.paper = tomorrow || QUIET_PAPER; if (save.lit !== nightKey()) save.lit = ''; keep(); }
-  $('eback').textContent = 'The next bundle comes tomorrow morning.'; $('again').hidden = false; $('close').textContent = 'Sit with a tea';
-  $('eline').textContent = freePlay ? 'Nicely ridden.' : d?.end || 'Every house has its paper.'; $('egrow').textContent = freePlay ? '' : d?.grow || '';
+  if (!freePlay) { save.done = day; save.last = opened; (save.past ||= {})[day] = { h: save.paper.h, b: save.paper.b }; counter.finishedDay(day); save.paper = tomorrow || QUIET_PAPER; if (save.lit !== nightKey()) save.lit = ''; keep(); }
+  $('eback').textContent = nextBundle(); $('again').hidden = false; $('close').textContent = 'Sit down for tea';
+  $('eline').textContent = freePlay ? 'You finished the round!' : d?.end || 'Every house has its paper.'; $('egrow').textContent = freePlay ? '' : d?.grow || '';
   { const w = WORDS[wordNo()]; $('eword').hidden = !!freePlay; $('eword').textContent = `Today's word: "${w.w}" means ${w.en} (${w.bn})`; }
   $('stamp').hidden = !!freePlay; $('sday').textContent = `Day ${day}`; show('end'); if (!freePlay) setTimeout(() => { thud(); buzz(25); }, 780);
 }
 $('again').onclick = async () => { tap(); show(null); await between(); openPuzzle(); };
 // round done: he is back on Haru's bench with a cup
 function rest() { me.papers = 0; throws.length = 0; goatWalk = false; if (late()) { me.x = LAMP - 74; tea = null; teaCam = 0; return; } me.x = AT.tea - 46; tea = seated('stay'); teaCam = 1; }
-$('close').onclick = () => { tap(); show(null); nightRide = false; if (finished()) rest(); else me.x = 130; document.body.classList.remove('riding'); home(); };
+$('close').onclick = () => { tap(); show(null); if (paperDay() !== opened) return location.reload(); nightRide = false; if (finished()) rest(); else me.x = 130; document.body.classList.remove('riding'); home(); };
 
 /* ---------- loop ---------- */
 let prev = 0;
@@ -805,7 +813,9 @@ function loop(now) {
   const zz = Math.max(1, view.z) * (calm ? 1 : 1 + 0.085 * clamp(lean) * clamp(lean) * (3 - 2 * clamp(lean))), moved = Math.abs(zz - zoom) > 1e-5; zoom = zz; if (moved && bub) place(true);
   if (!calm) cam = clamp(cam + Math.sin(clock * 0.35) * 3 * (mode === 'idle' && !view.user ? 1 : 0), 0, W - vw); frame(); bars(now);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (key(new Date()) !== opened && mode === 'idle') location.reload(); else refresh(newSky); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (paperDay() !== opened && mode === 'idle' && !delivering) location.reload(); else refresh(newSky); });
+// a page left open notices midnight and 6 o'clock by itself
+setInterval(() => { if (document.hidden || mode !== 'idle' || delivering || document.querySelector('.veil:not([hidden])')) return; if (paperDay() !== opened) location.reload(); else if (early() !== waiting) home(); }, 15e3);
 setInterval(() => { if (!document.hidden) refresh(newSky); }, 10 * 60e3);
 addEventListener('resize', size);
 await new Promise(r => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 400); }); // let the loader appear before the painting starts
