@@ -2,7 +2,7 @@ import { W, H, G, AT, POND, STALLS, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, C
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
 import { DAYS, QUIET, QUIET_PAPER, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS } from './content.js';
 import { buildPets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
-import { buildTown, stepTown, drawTown, drawTraffic, townAt, vendorGreets, drawLoad, rickAt } from './town.js';
+import { buildTown, stepTown, drawTown, drawTraffic, townAt, vendorGreets, drawLoad, rickAt, drawNirupama } from './town.js';
 import { makePuzzle, mount } from './puzzle.js';
 import { requestHint, between, setup } from './earn.js';
 import { WORDS, WRONG, RIGHT } from './words.js';
@@ -164,7 +164,7 @@ function frame() {
   // sarees on the line
   CLOTHS.forEach(([q], i) => { const im = S.cloth[i], n = 9; for (let r = 0; r < n; r++) { const k = r / n, dx = (Math.sin(t * (1.6 + wd * 2) - k * 2.4 + i) * 3 - 5 * wd) * k * (0.5 + wd * 2.4); c.drawImage(im.c, 0, im.c.height * k, im.c.width, im.c.height / n + 1, AT.mashi + q - 4 + dx, G - 237 + im.h * k, im.w, im.h / n + 0.6); } });
   // the curtain upstairs
-  c.save(); c.beginPath(); c.rect(AT.lock + 13, G - 225, 26, 52); c.clip(); c.fillStyle = '#d9c7a2'; const cw = 24 - Math.sin(curtain * Math.PI) * 15; c.fillRect(AT.lock + 13, G - 225, cw + Math.sin(t) * 0.7, 54); c.strokeStyle = 'rgba(110,80,60,.4)'; c.lineWidth = 1; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(AT.lock + 13 + cw * i / 4, G - 225); c.lineTo(AT.lock + 13 + cw * i / 4 + 1, G - 171); c.stroke(); } c.restore();
+  if (day >= 30 && !asleep()) drawNirupama(c, AT.lock + 26, G - 183, t, bub?.s === 4 && bub.by?.startsWith('Nirupama') && performance.now() < talkEnd ? 1 : 0); else { c.save(); c.beginPath(); c.rect(AT.lock + 13, G - 225, 26, 52); c.clip(); c.fillStyle = '#d9c7a2'; const cw = 24 - Math.sin(curtain * Math.PI) * 15; c.fillRect(AT.lock + 13, G - 225, cw + Math.sin(t) * 0.7, 54); c.strokeStyle = 'rgba(110,80,60,.4)'; c.lineWidth = 1; for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(AT.lock + 13 + cw * i / 4, G - 225); c.lineTo(AT.lock + 13 + cw * i / 4 + 1, G - 171); c.stroke(); } c.restore(); }
   // steam from the kettle
   if (!asleep()) for (let i = 0; i < 6; i++) { const a = (t * 0.14 + i / 6) % 1; c.fillStyle = `rgba(250,245,236,${0.4 * (1 - a) * Math.min(1, a * 6)})`; c.beginPath(); c.arc(AT.tea + 78 - wd * a * 60 + Math.sin(a * 6 + i) * 9 * a, G - 78 - a * 130, 5 + a * 19, 0, 7); c.fill(); }
   for (const r of rings) { c.strokeStyle = `rgba(250,250,244,${0.8 * (1 - r.a)})`; c.lineWidth = 1.6; c.beginPath(); c.ellipse(r.x, r.y, 6 + r.a * 50, 2 + r.a * 10, 0, 0, 7); c.stroke(); }
@@ -334,7 +334,7 @@ function stepTea(dt) {
   if (T.ph === 'walk' && to(AT.tea + SEAT, 14)) { T.dir = 1; T.walk = 0; next('sit'); }
   else if (T.ph === 'sit') { T.sit = clamp(T.sit + dt * 2.2); if (T.sit === 1 && haruGo === 1) { next('pour'); pour(); } }
   else if (T.ph === 'pour' && T.t > 1.2) { T.cup = true; tone(1250, 0.3, 0.04); buzz(10); next('drink'); }
-  else if (T.ph === 'drink' && !T.said && T.t > 3.4 && teaCam === 1) { T.said = true; const known = Object.keys(save.words).map(Number).filter(i => i < wordNo()); if (day % 2 === 0 && known.length > 1) { benchGreet[2] = 1; quiz(known[(day * 5) % known.length], { s: 2, w: 2, by: 'Rini', at: AT.tea + BENCH[2].x }, w => `Quick, before my exam! What does "${w}" mean?`, () => next('last')); return; } const b = BENCH_TALK[(day - 1) % BENCH_TALK.length]; benchGreet[b.w] = 1; say({ s: 2, w: b.w, by: BENCH[b.w].name, at: AT.tea + BENCH[b.w].x, t: b.t, go: 'Finish the tea' }, () => next('last')); }
+  else if (T.ph === 'drink' && !T.said && T.t > 3.4 && teaCam === 1) { T.said = true; const known = Object.keys(save.words).map(Number).filter(i => i < wordNo()); if (day % 2 === 0 && known.length > 1) { benchGreet[2] = 1; quiz(known[(day * 5) % known.length], { s: 2, w: 2, by: 'Rini', at: AT.tea + BENCH[2].x }, w => `Quick, before my exam! What does "${w}" mean?`, () => next('last')); return; } const b = BENCH_TALK[day < 9 ? day - 1 : 8 + ((day - 9) >> 1) % (BENCH_TALK.length - 8)]; benchGreet[b.w] = 1; say({ s: 2, w: b.w, by: BENCH[b.w].name, at: AT.tea + BENCH[b.w].x, t: b.t, go: 'Finish the tea' }, () => next('last')); }
   else if (T.ph === 'last') { T.sip = clamp(T.t / 1.3); if (T.t > 1.4) { T.cup = false; T.sip = 0; smash(); buzz([6, 20, 6]); puff('dust', T.x + 30, G + 14, 6, 14); next('rise'); } }
   else if (T.ph === 'rise') { T.sit = clamp(T.sit - dt * 2.2); if (!T.sit) next('back'); }
   else if (T.ph === 'back' && to(me.x - 8, 104)) { const d = T.done; tea = null; mode = 'stop'; d(); }
@@ -389,7 +389,7 @@ function lightLamps() {
 }
 function atLamp(i, go) {
   const n = nightNo();
-  if (i === 4) { litTo[4] = 1; return after(1300, () => { curtain = 0.6; say({ s: 4, by: '', t: save.flower === nightKey() ? NIGHT_FLOWER : NIGHT_LOCK[n < 7 ? n : [1, 5, 6][n % 3]], go: 'Good night' }, go); }); }
+  if (i === 4) { litTo[4] = 1; return after(1300, () => { curtain = 0.6; say({ s: 4, by: '', t: save.flower === nightKey() ? NIGHT_FLOWER : NIGHT_LOCK[n < NIGHT_LOCK.length ? n : [1, 5, 6][n % 3]], go: 'Good night' }, go); }); }
   const [x, y] = LAMPS[i], ask = LAMP_ASK[i], on = go;
   if (i === 2) { panTo = seeAt = AT.tea - 170; go = () => { panTo = 0; on(); }; } // turn to the bench, where Rini is
   after(i === 2 ? 1100 : 0, () => say({ s: i, by: '', at: x, up: G - y + 34, t: ask[n % ask.length], go: LIGHT }, () => {
@@ -458,7 +458,7 @@ function ride() {
   const d = DAYS[day - 1]; script = d ? d.talk : [0, 2].map(k => QUIET[(day + k) % QUIET.length]).sort((a, b) => a.s - b.s);
   if (!script.some(t => t.s === 2)) script = [...script, TEA_OFFERS[day % TEA_OFFERS.length]];
   for (const i of [0, 1, 3, 4]) if (!script.some(t => t.s === i)) script = [...script, { s: i, t: turn(DOOR[i]), ...(i === 4 ? { by: '' } : {}) }]; // everyone has something to say
-  Object.assign(errand, { done: false, load: '', job: ERRANDS[(day - 1) % ERRANDS.length] });
+  Object.assign(errand, { done: false, load: '', job: DAYS[day - 1]?.job || ERRANDS[(day - 1) % ERRANDS.length] });
   nightRide = flower = false; visit = null; seeCam = 0; Object.assign(basket, { y: 0, to: 0, full: false, gift: false });
   tea = null; teaCam = haruGo = 0; goatWalk = false; plate = '';
   goatAt = script.some(t => t.goat); Object.assign(me, { x: 130, papers: 5, v: 0 }); throws.length = 0; target = 0; mode = 'ride';
