@@ -93,6 +93,7 @@ export function ink(c, pts, w = 1.4, a = 0.55, color = INK) {
 }
 // Pigment settling into paper: soft and low-contrast, never speckled.
 let tile;
+export const dropGrain = () => { tile = null; };
 export function grain(c, w, h) {
   if (!tile) {
     const N = 256, Z = rng(8); tile = document.createElement('canvas'); tile.width = tile.height = N; const x = tile.getContext('2d');

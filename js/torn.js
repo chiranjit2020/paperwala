@@ -41,7 +41,7 @@ export function mount(stage, page, { onStep, onDone }) {
   stage.replaceChildren(); stage.classList.remove('won');
   // Shuffled so that nothing starts where it belongs.
   let first; do { first = cut.map((_, i) => i); for (let i = n - 1; i; i--) { const j = Math.floor(R() * (i + 1)); [first[i], first[j]] = [first[j], first[i]]; } } while (first.some((v, i) => v === i));
-  let slot = [...first], done = false, held = null, picked = -1, whole = null; // slot[piece] = where it lies now
+  let slot = [...first], done = false, held = null, picked = -1, whole = null, all = null; // slot[piece] = where it lies now
   const home = i => slot[i] === i, settled = () => slot.filter((v, i) => v === i).length;
   const els = cut.map((p, i) => {
     const e = document.createElement('button'), cv = document.createElement('canvas'); e.type = 'button'; e.className = 'piece'; e.style.width = pc(w + 2 * B); e.style.height = pc(h + 2 * B); e.style.setProperty('--r', `${((R() - 0.5) * 5).toFixed(1)}deg`);
@@ -67,7 +67,7 @@ export function mount(stage, page, { onStep, onDone }) {
   function tell(swapped) { onStep(settled(), n, swapped); }
   function swap(i, to) { // piece i goes to a place; whoever was there takes its old one
     const j = slot.indexOf(to); if (done || j === i || home(i) || home(j)) return place(); [slot[i], slot[j]] = [to, slot[i]]; picked = -1; place(); tell(true);
-    if (settled() < n) return; done = true; const all = document.createElement('canvas'); all.width = whole.width; all.height = whole.height; all.getContext('2d').drawImage(whole, 0, 0); all.className = 'whole'; stage.append(all); stage.classList.add('won'); onDone();
+    if (settled() < n) return; done = true; all = document.createElement('canvas'); all.width = whole.width; all.height = whole.height; all.getContext('2d').drawImage(whole, 0, 0); all.className = 'whole'; stage.append(all); stage.classList.add('won'); onDone();
   }
   function pick(i) { if (done || home(i)) return; if (picked < 0) picked = i; else if (picked === i) picked = -1; else return swap(picked, slot[i]); place(); }
   const at = e => { const r = stage.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * S, ((e.clientY - r.top) / r.height) * S, S / r.width]; };
@@ -84,6 +84,7 @@ export function mount(stage, page, { onStep, onDone }) {
   stage.onpointerup = stage.onpointercancel = drop;
   place(); tell(false);
   return {
+    repaint() { paint(); if (all) all.getContext('2d').drawImage(whole, 0, 0); }, // after the browser has wiped the canvases
     reset() { if (done) return; slot = [...first]; picked = -1; place(); tell(false); },
     hint() { if (done) return; picked = -1; const i = slot.findIndex((v, k) => v !== k); swap(i, i); },
   };

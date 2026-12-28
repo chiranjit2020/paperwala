@@ -1,4 +1,4 @@
-import { W, H, G, AT, POND, STALLS, BAJAR, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, freeze, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
+import { W, H, G, AT, POND, STALLS, BAJAR, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, dropGrain, freeze, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
 import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_WORD, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS } from './content.js';
 import { buildPets, pets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
@@ -63,6 +63,16 @@ function releaseSprites(group) {
     else (item.c || item).close?.();
   }
 }
+// When a phone runs short of graphics memory, the browser wipes every finished painting and tells only the canvases. Then the village is painted again.
+let mark = null, marked = false, wiped = 0, rescues = 0;
+const intact = () => { const x = swatch; x.clearRect(0, 0, 1, 1); try { x.drawImage(mark, 0, 0, 1, 1, 0, 0, 1, 1); return x.getImageData(0, 0, 1, 1).data[3] > 0; } catch { return false; } };
+function repaint() {
+  wiped = 0; if (!L || main.isContextLost?.()) return;
+  dropGrain(); build(); bankFor = ''; stale = true; prev = 0; play?.repaint?.();
+}
+const wipe = () => { clearTimeout(wiped); wiped = setTimeout(repaint, 60); }; // the canvases come back one after another
+// Not every browser tells, so a small painted mark is looked at now and then.
+const checkMark = () => { if (marked && !wiped && rescues < 5 && !main.isContextLost?.() && !intact()) { rescues++; wipe(); } };
 function build() {
   if (S) { releaseSprites(S.live); releaseSprites(S.skies); releaseSprites(S); releaseSprites(L); }
   const q = Math.min(s * DPR(), 1.5), at = (y, fn) => c => { c.translate(0, -y); fn(c); };
@@ -121,6 +131,7 @@ function build() {
     x.fillStyle = '#bd4932'; x.fillRect(49, 109, 40, 10);
   });
   buildPeople(); buildPets(); buildCrow(); buildTown(); buildCinema();
+  mark?.close?.(); { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16); mark = freeze(c); } marked = intact(); // a browser that hides pixels cannot be asked
 }
 let base = 1, out = 1, oy = 0, VH = H; // out < 1 shows more of the village, with more sky above and more grass below
 function fit() { s = base * out; vw = innerWidth / s; VH = Math.max(H, innerHeight / s); oy = out < 1 ? Math.max(0, VH - H) * 0.7 : 0; }
@@ -177,7 +188,7 @@ const swatch = document.createElement('canvas').getContext('2d', { willReadFrequ
 let barsAt = 0, barsFor = '', easing = false;
 function bars(now) {
   const veil = document.querySelector('.veil:not([hidden])'), state = `${!!veil}${mode}${env.a}${cv.height}`;
-  if (now - barsAt < (state === barsFor && !easing ? 5000 : 400)) return; barsAt = now; barsFor = state; const to = now0(); easing = ['cloud', 'rain', 'fog', 'storm', 'hot', 'cold'].some(k => Math.abs(to[k] - air[k]) > 0.01);
+  if (now - barsAt < (state === barsFor && !easing ? 5000 : 400)) return; barsAt = now; barsFor = state; checkMark(); const to = now0(); easing = ['cloud', 'rain', 'fog', 'storm', 'hot', 'cold'].some(k => Math.abs(to[k] - air[k]) > 0.01);
   season(); const p = palette(env, air); if (wear(p)) document.querySelectorAll('.sheet,.news,.btn,#bubble').forEach(edge);
   const w = cv.width, h = cv.height, n = Math.max(2, Math.round(h * 0.012)); swatch.drawImage(cv, 0, 0, w, n, 0, 0, 8, 1); swatch.drawImage(cv, 0, h - n, w, n, 0, 1, 8, 1); swatch.drawImage(cv, 0, h * 0.02, Math.min(w, h * 0.3), h * 0.15, 0, 2, 8, 1);
   const d = swatch.getImageData(0, 0, 8, 3).data, row = (y, dim) => { const v = [0, 1, 2].map(k => { let q = 0; for (let x = 0; x < 8; x++) q += d[(y * 8 + x) * 4 + k] / 8; return q; }); return dim ? blend(hex(v), p.ink, 0.36) : hex(v); };
@@ -891,11 +902,12 @@ function loop(now) {
   const zz = Math.max(1, view.z) * (calm ? 1 : 1 + 0.085 * clamp(lean) * clamp(lean) * (3 - 2 * clamp(lean))), moved = Math.abs(zz - zoom) > 1e-5; zoom = zz; if (moved && bub) place(true);
   if (!calm) cam = clamp(cam + Math.sin(clock * 0.35) * 3 * (mode === 'idle' && !view.user ? 1 : 0), 0, W - vw); frame(); bars(now);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (paperDay() !== opened && mode === 'idle' && !delivering) location.reload(); else refresh(newSky); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; barsAt = 0; if (paperDay() !== opened && mode === 'idle' && !delivering) location.reload(); else refresh(newSky); });
 // a page left open notices midnight and 6 o'clock by itself
 setInterval(() => { if (document.hidden || mode !== 'idle' || delivering || document.querySelector('.veil:not([hidden])')) return; if (paperDay() !== opened) location.reload(); else if (shut() !== waiting) home(); }, 15e3);
 setInterval(() => { if (!document.hidden) refresh(newSky); }, 10 * 60e3);
 addEventListener('resize', size);
+for (const c of [cv, back, shade, bank, glim]) c.addEventListener('contextrestored', wipe);
 await new Promise(r => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 400); }); // let the loader appear before the painting starts
 if (finished()) rest();
 soundIcon(); size(); light(); home(); { const g = grievance(); if (g) protest(g); } refresh(newSky); requestAnimationFrame(loop);
