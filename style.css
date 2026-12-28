@@ -323,3 +323,30 @@ body:not(.loading) #loader{opacity:0;pointer-events:none}
 #days span{display:block;font-size:12px;line-height:1.2}
 #days b{display:block;font-size:19px;line-height:1.15;font-variant-numeric:lining-nums tabular-nums}
 #title.away~#days{opacity:0}
+
+/* the Wednesday crossword: a printed grid, and its own letter keys */
+#cross0{border-block:1px solid var(--hair);padding:6px 0 4px;margin:0 0 12px;font-weight:700}
+#cross{display:grid;grid-template:repeat(var(--r),1fr)/repeat(var(--c),1fr);gap:2px;width:min(100%,calc(var(--c)*39px),calc(38vh*var(--c)/var(--r)));aspect-ratio:var(--c)/var(--r);margin:10px auto 8px}
+.sq{position:relative;min-width:0;min-height:0;padding:0;border:1px solid var(--ink);border-radius:2px;background:color-mix(in srgb,var(--paper) 55%,#fff);color:var(--ink);display:grid;place-items:center;touch-action:manipulation}
+.sq i{position:absolute;top:0;left:2px;font:400 10px/1.2 var(--serif)}
+.sq b{font-size:19px;line-height:1;padding-top:5px;text-transform:uppercase}
+.sq.in{background:color-mix(in srgb,var(--deep) 75%,var(--red) 8%)}
+.sq.at{box-shadow:inset 0 0 0 2.5px var(--red)}
+.sq.ok b{color:var(--ink)}.sq:not(.ok) b{color:color-mix(in srgb,var(--ink) 82%,var(--red))}
+.sq.bad b{color:var(--red);text-decoration:underline wavy 1.5px;text-underline-offset:3px}
+#cross.won{animation:hop .5s .2s var(--spring)}
+.clues{display:flex;align-items:stretch;gap:2px;border-block:1px solid var(--hair)}
+.clue{flex:1;min-width:0;min-height:58px;padding:7px 4px 4px;border:0;background:none;text-align:center;line-height:1.3;text-wrap:balance}
+.clue span{display:block;font-size:14px;margin-top:1px}.clue .more{text-decoration:underline;text-underline-offset:2px}.clue .bn{font-weight:700}
+.turn{width:44px;border:0;background:none;font-size:26px;line-height:1}
+.keys{margin-top:8px;display:grid;gap:5px}.keys div{display:flex;justify-content:center;gap:3px}
+.key{flex:0 1 calc(10% - 3px);min-width:0;height:42px;padding:3px 0 0;border:1px solid var(--hair);border-radius:4px;background:color-mix(in srgb,var(--deep) 70%,var(--paper));text-transform:uppercase;font-weight:700;touch-action:manipulation}
+.key.wide{flex-basis:calc(17% - 3px)}.key:active{background:var(--ink);color:var(--paper)}
+#keys+#status{margin-top:8px}
+@media(max-height:620px) and (orientation:portrait){#cross{width:min(100%,calc(var(--c)*39px),calc(34vh*var(--c)/var(--r)))}.key{height:37px}}
+@media(orientation:landscape) and (max-height:480px){
+  #puzzle .sheet:has(#cross:not([hidden])){width:min(700px,100%);grid-template-columns:minmax(0,1fr) 1.15fr;grid-template-rows:auto auto 1fr auto}
+  #puzzle #cross{grid-column:1;grid-row:1/6;align-self:center;margin-block:0;width:min(100%,calc((100dvh - 84px)*var(--c)/var(--r)))}
+  .sheet:has(#cross:not([hidden])) #rule{display:none}.key{height:34px}.clue{min-height:48px;padding-top:4px}
+}
+@media(prefers-reduced-motion:reduce){#cross.won{animation:none}}

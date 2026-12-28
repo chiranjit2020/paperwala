@@ -429,3 +429,11 @@ export const CROSS = {
   care: ['Oh dear, are you feeling better now? Come, sit down for a bit.', 'Have you eaten anything, dear? I\'ll get you some puffed rice.', 'If you\'re still feeling weak, son, go home and rest. We\'ll manage.'],
   signs: { paper: ['OUR PAPER?', 'PAPERS PLEASE', 'BRING OUR PAPERS'], lamps: ['LIGHT THE LAMPS', 'LANE TOO DARK', 'LAMPS PLEASE'] },
 };
+
+// The Wednesday crossword. {c} is a clue, {w} its answer.
+export const CROSSWORD = {
+  rule: 'Tap a square and fill in the letters.', notice: 'Today\'s crossword is inside.', done: 'You\'ve finished the crossword!',
+  ask: { 0: ['Let me look at today\'s crossword, son. What would you put for "{c}"?', 'The crossword is here, son. I know this one, but do you? "{c}".'], 1: ['I always try the Wednesday crossword. What\'s your answer for "{c}"?', 'I have a minute before my patients come. What would you put for "{c}"?'], 3: ['Is the crossword in today, dear? Help me start. What\'s the answer to "{c}"?', 'I like the crossword, dear, but this clue is hard. What goes in for "{c}"?'] },
+  yes: { 0: ['Quite right, son. It\'s {w}.', 'Yes, {w} fits. Well done, son.'], 1: ['That\'s it. It\'s {w}. Thanks!', 'Yes, {w} fits perfectly.'], 3: ['Of course it\'s {w}! Thank you, dear.', 'Yes, dear. I\'ll put down {w}.'] },
+  no: { 0: ['Not quite, son. Ah, it\'s {w}.', 'Good try, son. Now I see it. It\'s {w}.'], 1: ['That doesn\'t fit. Ah, it must be {w}.', 'Thanks for trying. I\'ve got it now. It\'s {w}.'], 3: ['I don\'t think so, dear. Oh, it\'s {w}!', 'That won\'t fit, dear. Now I know. It\'s {w}.'] },
+};

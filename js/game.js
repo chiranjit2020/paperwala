@@ -1,6 +1,6 @@
 import { W, H, G, AT, POND, STALLS, BAJAR, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, dropGrain, freeze, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
-import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_WORD, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS } from './content.js';
+import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_WORD, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS, CROSSWORD } from './content.js';
 import { buildPets, pets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
 import { buildTown, stepTown, drawTown, drawTraffic, townAt, napAt, vendorGreets, drawLoad, rickAt, soon, drawNirupama, touched, strangerAt } from './town.js';
 import { buildCinema, stepScene, drawScene, drawFar, drawRails, drawTrain, drawTrainLight, night, drawPosts, drawShutter, sceneLights, hushEyes, actorAt, playing, setStage, SCENES, THOUGHTS, DREAMS, LIGHTS, bench, porch, onStage } from './cinema.js';
@@ -16,6 +16,7 @@ import * as counter from './count.js';
 import { load, store } from './store.js';
 import { missed, gather, disperse, spot, settled, gathered, stepCrowd, drawCrowd } from './protest.js';
 import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, howl, rainSound, ambient, bed, hum } from './sound.js';
+import { makeCross, mount as mountCross } from './cross.js';
 import { stepHabits, newDay, casts, wick, other, warm, plate as keptPlate, drawCup, shine } from './habits.js';
 
 const $ = id => document.getElementById(id), cv = $('scene'), main = cv.getContext('2d', { alpha: false }), back = document.createElement('canvas'); let ctx = main;
@@ -760,7 +761,7 @@ function openBundle() {
   $('phead').textContent = save.paper.h; $('pbody').textContent = save.paper.b;
   const c = save.lit && save.lit !== nightKey() ? LAMP_THANKS : CLASSIFIEDS[(day - 1) % CLASSIFIEDS.length]; $('cad').textContent = c.t; $('cadb').textContent = c.b; $('cadl').hidden = !c.url;
   if (c.url) { $('cadl').href = c.url; $('cadl').textContent = 'Advertisement'; }
-  const [n0, nw, n1] = WORDS[wordNo()].note.split(/[[\]]/), wb = document.createElement('button'); wb.type = 'button'; wb.className = 'word'; wb.textContent = nw; wb.setAttribute('aria-label', `${nw}, word of the day. Tap to hear it.`); wb.onclick = () => { speak(nw); buzz(8); }; $('note').replaceChildren(n0, wb, n1); mended = false; $('start').textContent = 'Plan the round'; if (isTorn()) return openPuzzle(); showPaper();
+  const [n0, nw, n1] = WORDS[wordNo()].note.split(/[[\]]/), wb = document.createElement('button'); wb.type = 'button'; wb.className = 'word'; wb.textContent = nw; wb.setAttribute('aria-label', `${nw}, word of the day. Tap to hear it.`); wb.onclick = () => { speak(nw); buzz(8); }; $('note').replaceChildren(n0, wb, n1); mended = false; $('start').textContent = isCross() ? 'Solve the crossword' : 'Plan the round'; $('cross0').hidden = !isCross(); $('cross0').textContent = CROSSWORD.notice; if (isTorn()) return openPuzzle(); showPaper();
 }
 const showPaper = () => { show('paper'); setTimeout(thud, 330); setTimeout(rustle, 480); };
 // real headlines, printed under the village news once they arrive
@@ -773,7 +774,10 @@ today().then(n => {
 $('start').onclick = () => { tap(); if (mended) ride(); else openPuzzle(); };
 const SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
 // One Round and Torn Page take turns, from the third morning. A torn paper is mended first, and then read.
-let mended = false; const isTorn = () => day + extra > 2 && (day + extra) % 2 === 1;
+let mended = false; // Every Wednesday the paper carries a crossword instead. More puzzles on the same day are the usual ones. (?puzzle=crossword shows it on any day)
+const wednesday = paperDate().getDay() === 3 || new URLSearchParams(location.search).get('puzzle') === 'crossword', isCross = () => wednesday && !extra;
+const crossword = () => makeCross(seedOf(paperDate()), Object.keys(save.words).map(Number).filter(i => WORDS[i] && i < day - 1).sort((a, b) => a - b).map(i => WORDS[i]));
+const isTorn = () => !isCross() && day + extra > 2 && (day + extra) % 2 === 1;
 // The picture on the page: a sepia print of the place the story is about.
 const SPOTS = [[/goat|mishti/i, GOAT, 1], [/nirupama|locked|padlock|door\b|curtain|bell/i, AT.lock], [/letter|post|chair|exhibition|painting/i, LAMP + 60], [/doctor|clock|sen\b/i, AT.doctor], [/teacher|mastermoshai|school|book/i, AT.master], [/fish|fruit|banana|bajar/i, BAJAR], [/tea|haru|biscuit/i, AT.tea], [/pond|buffalo/i, POND], [/mashima|tulsi|rice/i, AT.mashi]];
 function photo(text) {
@@ -796,16 +800,31 @@ function oldPaper() {
 function openTorn(free) {
   const p = free ? oldPaper() : { d: day, ...save.paper }, size = gridFor(day); hints = 0; let last = 0;
   $('pname').textContent = 'Torn Page'; $('rule').textContent = free ? 'An old Patrika from Mastermoshai\'s shelf. Slide the pieces into place.' : `${TORN[Math.floor(day / 2) % TORN.length]} Slide the pieces into place.`;
-  $('map').toggleAttribute('hidden', true); $('torn').hidden = false; show('puzzle'); setTimeout(rustle, 200);
+  board('torn'); show('puzzle'); setTimeout(rustle, 200);
   play = mountTorn($('torn'), { h: p.h, b: p.b, grid: size, seed: seedOf(paperDate()) + day * 11 + extra * 7919, strap: [free ? 'From the shelf' : $('pdate').textContent, `No. ${p.d}`], photo: photo(`${p.h} ${p.b}`) }, {
     onStep(n, of, moved) { $('status').textContent = n ? `${n} of ${of} pieces in place` : 'Drag a piece on to another to swap them.'; if (n > last) { tone(SCALE[Math.min(n, SCALE.length - 1)], 0.5, 0.06); buzz(10); } else if (moved) { pip(); buzz(5); } last = n; },
     onDone() { $('status').textContent = 'You put the whole page back together!'; buzz([10, 50, 10, 50, 20]); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.9, 0.045, 0.2 + i * 0.12)); extra++;
       setTimeout(() => { if (free) return finish(true); mended = true; $('start').textContent = 'Start the round'; showPaper(); }, 1900); },
   });
 }
+const board = id => { for (const b of ['map', 'torn', 'cross', 'keys']) $(b).toggleAttribute('hidden', b !== id && !(id === 'cross' && b === 'keys')); };
+function openCross(free) {
+  hints = 0; let last = 0; $('pname').textContent = 'Wednesday Crossword'; $('rule').textContent = CROSSWORD.rule; board('cross'); show('puzzle'); setTimeout(rustle, 200);
+  play = mountCross($('cross'), $('keys'), crossword(), {
+    onStep(n, of) { $('status').textContent = n ? `${n} of ${of} words` : `${of} words to find`; if (n > last) { tone(SCALE[n + 3], 0.5, 0.06); buzz(10); } last = n; },
+    onDone() { $('status').textContent = CROSSWORD.done; buzz([10, 50, 10, 50, 20]); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.9, 0.045, 0.2 + i * 0.12)); extra++; setTimeout(() => { if (!free) return ride(); finish(true); $('eline').textContent = CROSSWORD.done; }, 1700); },
+  });
+}
+// One neighbour, who has no story to tell that morning, wants help with a clue.
+function askClue(i) {
+  const { words } = crossword(), R = rng(seedOf(paperDate()) + 5), k = Math.floor(R() * words.length), right = words[k].w, C = CROSSWORD, line = (l, w) => turn(l[i]).replace('{w}', `"${w}"`);
+  const others = words.map(w => w.w).filter(w => w !== right).map(w => [R(), w]).sort((a, b) => a[0] - b[0]).slice(0, 2).map(o => o[1]);
+  return { s: i, t: turn(C.ask[i]).replace('{c}', words[k].en), o: [right, ...others].map(w => [R(), w]).sort((a, b) => a[0] - b[0]).map(([, w]) => ({ l: w, r: line(w === right ? C.yes : C.no, right) })) };
+}
 function openPuzzle() {
+  if (isCross()) return openCross(practice() && !delivering);
   if (isTorn()) return openTorn(practice() && !delivering);
-  $('pname').textContent = 'One Round'; $('rule').textContent = 'Start at the red depot. Pass every house once.'; $('map').removeAttribute('hidden'); $('torn').hidden = true;
+  $('pname').textContent = 'One Round'; $('rule').textContent = 'Start at the red depot. Pass every house once.'; board('map');
   const free = practice() && !delivering, p = (hints = 0, makePuzzle(seedOf(paperDate()) + day * 7 + extra * 7919, Math.min(13, 6 + Math.floor((day + extra) / 2)))); let last = 0;
   show('puzzle');
   play = mount($('map'), p, {
@@ -822,6 +841,7 @@ function ride() {
   show(null); document.body.classList.add('riding'); bell(); me.ring = 1;
   const d = DAYS[day - 1]; script = d ? d.talk : [0, 2].map(k => QUIET[(day + k) % QUIET.length]).sort((a, b) => a.s - b.s);
   if (!script.some(t => t.s === 2)) script = [...script, TEA_OFFERS[day % TEA_OFFERS.length]];
+  if (wednesday) { const i = [1, 0, 3].find(i => !script.some(t => t.s === i)); if (i !== undefined) script = [...script, askClue(i)]; }
   for (const i of [0, 1, 3, 4]) if (!script.some(t => t.s === i)) script = [...script, { s: i, t: (i === 3 && keptPlate(day)) || turn(DOOR[i]), ...(i === 4 ? { by: '' } : {}) }]; // everyone has something to say
   Object.assign(errand, { done: false, load: '', job: DAYS[day - 1]?.job || ERRANDS[(day - 1) % ERRANDS.length] });
   nightRide = flower = false; visit = null; seeCam = 0; Object.assign(basket, { y: 0, to: 0, full: false, gift: false });
