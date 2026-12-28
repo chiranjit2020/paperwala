@@ -355,19 +355,20 @@ export const REPLY = {
 export const LAMP_ASK = [
   ['Mastermoshai is trying to read in the dark. His lamp is out.', 'The step is dark. You hear a radio playing softly inside.'],
   ['The clinic is closed. The lamp by the door is unlit.', 'You see the basket on the dark balcony. The lamp is out.'],
-  ['Rini is still on the bench by the unlit lamp.', 'Haru-da has gone home. Rini needs light to study.'],
+  ['The tea stall is shut. Haru-da has gone home. The lamp is out.', 'Rini went home at sunset. The bench by the unlit lamp is empty.'],
   ['Mashima\'s gate is dark. Her lamp needs lighting.', 'The sarees are still outside. The lamp beside them is out.'],
 ];
-// One line for each night; they go round again after the last. 0 Mastermoshai, 1 Dr. Sen, 2 Rini, 3 Mashima.
+// One line for each night; they go round again after the last. 0 Mastermoshai, 1 Dr. Sen, 2 what he sees at the shut stall, 3 Mashima.
 export const NIGHT = [
-  ['Now I can see the small print in my book. Thank you, son.', 'Please leave the lamp on. Patients sometimes come at two in the morning.', 'Thanks! I can finish reading this chapter now.', 'I keep this lamp on for anyone walking home late.'],
-  ['My wife used to light that lamp. You did it just the way she did.', 'Thank you. It\'s late, so please go home and get some sleep.', 'Nine moths have come to the lamp! I can hardly see my geometry book.', 'I\'ve cooked extra rice again. Would you like some before you go?'],
-  ['Can you hear the crickets? They\'re loud tonight.', 'I can hear frogs all the way up here on the balcony.', 'Does the moon seem to follow you too? I can see it all the way to the pond.', 'Mishti snores in her sleep. I miss that little sound when she\'s away.'],
-  ['I used to hear whispers from the last bench. Tonight all I hear is frogs.', 'It\'s been a quiet night at the clinic. I\'m glad everyone is well.', 'If I pass my exam, I\'ll buy Haru-da another kettle.', 'My son lives in the city. The lights there are too bright to see the stars.'],
-  ['I read one page each night. That way I can enjoy this book a little longer.', 'I was counting the stars above my chimney. Can you see them from there?', 'Everyone tells me to sleep early. I still have so much to study!', 'Can you smell the shiuli, dear? The flowers open at night.'],
-  ['Thank you for lighting the lamp, son. Ride home safely.', 'It\'s late. I can tell even without looking at my clock.', 'Listen! I can hear someone humming in the house at the end of the lane.', 'My mother lit this lamp when I was little. I was afraid of ghosts in the dark.'],
-  ['You\'ve kept my papers dry all week. Thank you, son.', 'The lamp is burning well now. You should get some rest.', 'When I go away to college, I\'ll miss our little arguments here.', 'I\'ve packed some food for you. Pick it up in the morning, dear.'],
+  ['Now I can see the small print in my book. Thank you, son.', 'Please leave the lamp on. Patients sometimes come at two in the morning.', 'You see a note under a cup. It says, "Haru-da, I\'ve gone home. Rini."', 'I keep this lamp on for anyone walking home late.'],
+  ['My wife used to light that lamp. You did it just the way she did.', 'Thank you. It\'s late, so please go home and get some sleep.', 'Haru-da has washed the cups and turned them upside down on a tray.', 'I\'ve cooked extra rice again. Would you like some before you go?'],
+  ['Can you hear the crickets? They\'re loud tonight.', 'I can hear frogs all the way up here on the balcony.', 'Two moths fly round the lamp. One settles on the shutter.', 'Mishti snores in her sleep. I miss that little sound when she\'s away.'],
+  ['I used to hear whispers from the last bench. Tonight all I hear is frogs.', 'It\'s been a quiet night at the clinic. I\'m glad everyone is well.', 'Rini filled Bhulu\'s bowl with water before she went home.', 'My son lives in the city. The lights there are too bright to see the stars.'],
+  ['I read one page each night. That way I can enjoy this book a little longer.', 'I was counting the stars above my chimney. Can you see them from there?', 'You hear Putu purring behind the shutter.', 'Can you smell the shiuli, dear? The flowers open at night.'],
+  ['Thank you for lighting the lamp, son. Ride home safely.', 'It\'s late. I can tell even without looking at my clock.', 'You see a row of little paw marks on the step.', 'My mother lit this lamp when I was little. I was afraid of ghosts in the dark.'],
+  ['You\'ve kept my papers dry all week. Thank you, son.', 'The lamp is burning well now. You should get some rest.', 'You hear Bhulu snoring softly under the bench.', 'I\'ve packed some food for you. Pick it up in the morning, dear.'],
 ];
+export const NIGHT_WORD = 'Son, can you tell me again what today\'s word "{w}" means?'; // Mastermoshai, when the day's word has been learnt
 // The locked house needs no lamp. It is awake only at night.
 export const NIGHT_LOCK = ['You don\'t need to light a lamp here. There\'s already a light upstairs.', 'By the light upstairs, you see someone reading this morning\'s paper.', 'You hear a sleepy bleat near the step. Someone upstairs whispers, "Shh."', 'In the lamplight you see someone fold a blanket neatly three times.', 'There\'s one pithe left on the plate by the window.', 'You see someone dip a brush in water. It taps against the glass.', 'She\'s painting by lamplight. You recognise the lamp you lit in her painting.',
   'She folds a sheet of newspaper into another bird.', 'The window is open just a little. You can smell fresh paint.', 'She looks at a tulsi leaf in a glass beside her lamp.', 'She sits up straight by the lamp, just like a pupil in class.', 'You hear a spoon stirring tea. Does she still take two spoons of sugar?', 'She\'s put a chair by the window for the morning.', 'You watch Nirupama slowly sign her name in the corner of a painting.',

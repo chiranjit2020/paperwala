@@ -1,6 +1,6 @@
 import { W, H, G, AT, POND, STALLS, BAJAR, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, freeze, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
-import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS } from './content.js';
+import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_WORD, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS } from './content.js';
 import { buildPets, pets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
 import { buildTown, stepTown, drawTown, drawTraffic, townAt, napAt, vendorGreets, drawLoad, rickAt, soon, drawNirupama, touched, strangerAt } from './town.js';
 import { buildCinema, stepScene, drawScene, drawFar, drawRails, drawTrain, drawTrainLight, night, drawPosts, drawShutter, sceneLights, hushEyes, actorAt, playing, setStage, SCENES, THOUGHTS, DREAMS, LIGHTS, bench, porch, onStage } from './cinema.js';
@@ -351,7 +351,7 @@ function frame() {
   const talk = performance.now() < talkEnd ? 1 : 0;
   if (plate && me.x > AT.lock - 60 && !me.toss) { c.save(); c.translate(AT.lock + 28, G - 14); c.fillStyle = '#c9ced0'; c.strokeStyle = 'rgba(60,60,70,.7)'; c.lineWidth = 1.1; c.beginPath(); c.ellipse(0, 0, 21, 5, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#f2e3c0'; for (const z of [-10, 0, 10]) { c.beginPath(); c.ellipse(z, -4, 6, 4, 0.2, 0, 7); c.fill(); c.stroke(); } if (plate === 'note') { c.rotate(-0.15); c.fillStyle = '#fffaf0'; c.fillRect(20, -19, 22, 17); c.strokeRect(20, -19, 22, 17); c.beginPath(); c.moveTo(24, -13); c.lineTo(38, -13); c.moveTo(24, -8); c.lineTo(34, -8); c.stroke(); } c.restore(); }
   props(c, t); drawTown(c, t, cam, cam + vw, asleep(), bub?.w === 'bajar' ? errand.job.v : -1, talk);
-  if (AT.tea > cam - 60 && AT.tea - 360 < cam + vw) BENCH.forEach((b, i) => (nightRide ? i === 2 || !asleep() : !asleep()) && !(i === 2 && onStage('rini')) && sitter(c, i, AT.tea + b.x, G + 12, t, { act: i === 2 ? riniDoes() : '', talk: bench[i] || (bub?.w === i ? talk : 0), greet: benchGreet[i], blink: (t + i * 1.3) % 4.3 < 0.13 }));
+  if (AT.tea > cam - 60 && AT.tea - 360 < cam + vw) BENCH.forEach((b, i) => !asleep() && !(i === 2 && (riniHome || onStage('rini'))) && sitter(c, i, AT.tea + b.x, G + 12, t, { act: i === 2 ? riniDoes() : '', talk: bench[i] || (bub?.w === i ? talk : 0), greet: benchGreet[i], blink: (t + i * 1.3) % 4.3 < 0.13 }));
   if (tea && (tea.sit > 0 || tea.y < 60)) walker(c, t);
   if (visit && visit.y < 60) onFoot(c, visit.x, G + visit.y, { ...visit, blink: t % 4.1 < 0.12 }, t);
   folk.forEach((f, i) => { if (i === 1) return; if (f.k > 0) neighbour(c, i, HOUSES[i].x + mix(6, 90, f.k) - (i === 2 ? haruGo * 196 : 0), G + mix(2, 20, f.k) - (i === 2 && haruGo > 0 && haruGo < 1 ? Math.abs(Math.sin(haruGo * 20)) * 3 : 0), f.k, t, bub?.s === i && bub.w === undefined && !bub.crowd ? talk : 0, (t + i) % 3.7 < 0.13, f.greet); });
@@ -479,7 +479,7 @@ function touch(e) {
   if (day >= 2 && near(LAMP, G - 171, 42)) { lampOn = !lampOn; tap(); return; }
   if (Math.abs(x - POND) < 110 && Math.abs(y - G - 14) < 30) { rings.push({ x, y: G + 14, a: 0 }, { x, y: G + 14, a: -0.25 }); plop(); return; }
   if (near(PUMP, G - 25, 48)) { puff('steam', PUMP - 26, G - 6, 8, 12); plop(); setTimeout(plop, 180); return; }
-  { const i = BENCH.findIndex(b => near(AT.tea + b.x + b.face * 8, G - 45, 34) || near(AT.tea + b.x, G - 75, 26)); if (i >= 0 && !asleep() && !(i === 2 && onStage('rini'))) { benchGreet[i] = 1; mind(BENCH[i].name); buzz(8); if (i) tone(1250, 0.25, 0.03); else rustle(); return; } }
+  { const i = BENCH.findIndex(b => near(AT.tea + b.x + b.face * 8, G - 45, 34) || near(AT.tea + b.x, G - 75, 26)); if (i >= 0 && !asleep() && !(i === 2 && (riniHome || onStage('rini')))) { benchGreet[i] = 1; mind(BENCH[i].name); buzz(8); if (i) tone(1250, 0.25, 0.03); else rustle(); return; } }
   if (near(AT.tea + 78, G - 50, 50)) { puff('steam', AT.tea + 78, G - 80, 12); tone(1500, 0.6, 0.02, 0, 'sine', 2300); return; }
   if (Math.abs(x - AT.mashi) < 110 && y > G - 250 && y < G - 170) { gust = 1; rustle(); return; }
   if (Math.abs(x - AT.lock) < 115 && y > G - 265 && y < G) { curtain = 1; mind('The locked house'); thud(); buzz(10); return; }
@@ -530,6 +530,7 @@ let subAt = 0;
 function subtitle(who, text) { clearTimeout(subAt); const e = $('sub'); if (!text) { e.classList.remove('on'); return; } $('subwho').textContent = who ? who + ': ' : ''; $('subsay').textContent = text; e.classList.toggle('told', !who); e.classList.add('on'); }
 function aside(who, text) { if (playing()) return; subtitle(who, text); subAt = setTimeout(() => subtitle(), 2200 + text.length * 45); } // what somebody is thinking
 const voice = who => who === 'fox' ? howl(1) : who === 'putu' ? meow() : bark(who === 'soshi' ? 1.22 : 1);
+let riniHome = false; // she goes home at sunset. Settled before a ride begins, so she never leaves in the middle of a talk.
 const riniDoes = () => env.h >= 5 && env.h < 7.5 ? 'tea' : Math.floor(clock / 45) % 2 ? 'write' : 'read'; // one cup in the morning, then her books
 const mind = n => { if (mode === 'idle' && THOUGHTS[n]) aside(n, other(n) || (n === 'Rini' ? THOUGHTS.Rini[riniDoes()] : THOUGHTS[n])); };
 setStage({
@@ -546,11 +547,12 @@ function murmur(dt, n, talk) { // the bajar and the tea stall by day, crickets b
   bed('night', sheet * (1 - air.rain * 0.75) * 0.17 * clamp((env.dark - 0.45) * 3));
 }
 function stepLife(dt) { // what goes on while nobody is delivering anything
+  if (mode === 'idle' && !playing()) { const h = hour(); riniHome = h >= sky.sunset || h < 5; }
   const n = asleep(), free = mode === 'idle', fresh = wasNight === null; if (n && free && tea) { tea = null; teaCam = 0; if (finished()) me.x = LAMP - 74; } if (!n && free && !tea && wasNight && finished()) rest(); wasNight = n;
   if (free) folk.forEach((f, i) => { const o = i < 4 && !n && !(i === 1 && onStage('sen')) && !(i === 1 && porch[1] === 0 && playing()) && (porch[i] || Math.sin(clock * 0.07 + i * 2.1) > -0.35 && env.h > 5) ? 1 : 0; if (o !== f.to) f.to = o; });
   newDay(paperDay()); const h = stepHabits(dt, { night: n, free, day, soon: soon(), cam, vw, lure, pets, still: playing() }); if (free && h.porch && !playing()) { if (!folk[1].to) folk[1].greet = 1; folk[1].to = 1; }
   murmur(dt, n, h.talk);
-  stepScene(dt, { L: cam, R: cam + vw, mid: cam + vw / 2, night: n, h: env.h, rain: air.rain, wind: air.wind, idle: idle(), user: view.user, me: me.x, seen: save.films ||= [], mark(id) { save.films = [...save.films.filter(q => q !== id), id]; keep(); } });
+  stepScene(dt, { L: cam, R: cam + vw, mid: cam + vw / 2, night: n, h: env.h, rain: air.rain, wind: air.wind, idle: idle(), user: view.user, me: me.x, seen: save.films ||= [], rini: !riniHome, mark(id) { save.films = [...save.films.filter(q => q !== id), id]; keep(); } });
   return { linger: free && n && !nightRide, lamp: day >= 2 ? LAMP : AT.tea, fresh };
 }
 function soundIcon() {
@@ -619,7 +621,7 @@ function stepTea(dt) {
   if (T.ph === 'walk' && to(AT.tea + SEAT, 14)) { T.dir = 1; T.walk = 0; next('sit'); }
   else if (T.ph === 'sit') { T.sit = clamp(T.sit + dt * 2.2); if (T.sit === 1 && haruGo === 1) { next('pour'); pour(); } }
   else if (T.ph === 'pour' && T.t > 1.2) { T.cup = true; tone(1250, 0.3, 0.04); buzz(10); next('drink'); }
-  else if (T.ph === 'drink' && !T.said && T.t > 3.4 && teaCam === 1) { T.said = true; const known = Object.keys(save.words).map(Number).filter(i => i < wordNo()); if (day % 2 === 0 && known.length > 1) { benchGreet[2] = 1; quiz(known[(day * 5) % known.length], { s: 2, w: 2, by: 'Rini', at: AT.tea + BENCH[2].x }, w => `Quick, before my exam! What does "${w}" mean?`, () => next('last')); return; } const b = BENCH_TALK[day < 9 ? day - 1 : 8 + ((day - 9) >> 1) % (BENCH_TALK.length - 8)]; benchGreet[b.w] = 1; say({ s: 2, w: b.w, by: BENCH[b.w].name, at: AT.tea + BENCH[b.w].x, t: b.t, go: 'Finish the tea' }, () => next('last')); }
+  else if (T.ph === 'drink' && !T.said && T.t > 3.4 && teaCam === 1) { T.said = true; const known = Object.keys(save.words).map(Number).filter(i => i < wordNo()); if (!riniHome && day % 2 === 0 && known.length > 1) { benchGreet[2] = 1; quiz(known[(day * 5) % known.length], { s: 2, w: 2, by: 'Rini', at: AT.tea + BENCH[2].x }, w => `Quick, before my exam! What does "${w}" mean?`, () => next('last')); return; } let q = day < 9 ? day - 1 : 8 + ((day - 9) >> 1) % (BENCH_TALK.length - 8); while (riniHome && BENCH_TALK[q].w === 2) q--; const b = BENCH_TALK[q]; benchGreet[b.w] = 1; say({ s: 2, w: b.w, by: BENCH[b.w].name, at: AT.tea + BENCH[b.w].x, t: b.t, go: 'Finish the tea' }, () => next('last')); }
   else if (T.ph === 'last') { T.sip = clamp(T.t / 1.3); if (T.t > 1.4) { T.cup = false; T.sip = 0; smash(); buzz([6, 20, 6]); puff('dust', T.x + 30, G + 14, 6, 14); next('rise'); } }
   else if (T.ph === 'rise') { T.sit = clamp(T.sit - dt * 2.2); if (!T.sit) next('back'); }
   else if (T.ph === 'back' && to(me.x - 8, 104)) { const d = T.done; tea = null; mode = 'stop'; d(); }
@@ -675,14 +677,13 @@ function lightLamps() {
 function atLamp(i, go) {
   const n = nightNo();
   if (i === 4) { litTo[4] = 1; return after(1300, () => { curtain = 0.6; say({ s: 4, by: '', t: save.flower === nightKey() && !save.seenFlower ? (save.seenFlower = 1, keep(), NIGHT_FLOWER) : NIGHT_LOCK[n < NIGHT_LOCK.length ? n : [1, 5, 6][n % 3]], go: 'Good night' }, go); }); }
-  const [x, y] = LAMPS[i], ask = LAMP_ASK[i], on = go;
-  if (i === 2) { panTo = seeAt = AT.tea - 170; go = () => { panTo = 0; on(); }; } // turn to the bench, where Rini is
-  after(i === 2 ? 1100 : 0, () => say({ s: i, by: '', at: x, up: G - y + 34, t: ask[n % ask.length], go: LIGHT }, () => {
+  const [x, y] = LAMPS[i], ask = LAMP_ASK[i];
+  after(0, () => say({ s: i, by: '', at: x, up: G - y + 34, t: ask[n % ask.length], go: LIGHT }, () => {
     litTo[i] = 1; buzz(14); noise1(); [0, 0.12].forEach(d => tone([392, 440, 523, 587][i], 1.6, 0.045, d));
     after(1200, () => {
-      if (i === 2 && finished() && save.words[wordNo()]) { benchGreet[2] = 1; return quiz(wordNo(), { s: 2, w: 2, by: 'Rini', at: AT.tea + BENCH[2].x }, w => `One last question. What does "${w}" mean?`, go); }
-      const who = i === 2 ? { w: 2, by: 'Rini', at: AT.tea + BENCH[2].x } : { by: ['Mastermoshai', 'Dr. Sen', '', 'Mashima'][i] + ', from inside', at: x, up: G - y + 34 }; if (i === 2) benchGreet[2] = 1;
-      say({ s: i, ...who, t: NIGHT[n % NIGHT.length][i], go: 'Good night' }, go);
+      const who = { by: i === 2 ? '' : ['Mastermoshai', 'Dr. Sen', '', 'Mashima'][i] + ', from inside', at: x, up: G - y + 34 }; // nobody is at the stall
+      if (i === 0 && finished() && save.words[wordNo()]) return quiz(wordNo(), { s: 0, ...who }, w => NIGHT_WORD.replace('{w}', w), go);
+      say({ s: i, ...who, t: NIGHT[n % NIGHT.length][i], go: i === 2 ? 'Ride on' : 'Good night' }, go);
     });
   }));
 }

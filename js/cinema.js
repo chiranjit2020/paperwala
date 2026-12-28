@@ -138,7 +138,7 @@ export const SCENES = [
     await S.walk(p, x - 84, 40); p.ph = 'sit'; await S.tell('Putu sits near Nimai\'s fish stall.'); await S.tell('She\'s getting closer to the fish.'); await S.walk(p, x - 24, 24); await S.tween(p, { y: G - 22 }, 0.25); fish = true; mew(); n.hi = 1; S.tween(p, { y: G + 60 }, 0.3); S.walk(p, x + 96, 250, G + 60); await S.say(n, 'Putu! Leave that fish alone!');
     p.ph = 'sit'; p.dir = -1; r.hi = 1; await S.say(r, 'At least she took the small one!'); await S.say(n, 'That\'s the second fish she\'s taken since Tuesday!'); await S.out(p, 1, 90);
   } },
-  { id: 'hilsa', bn: 'ইলিশ না চিংড়ি', en: 'Hilsa or Prawn', at: AT.tea - 235, when: w => day(w), async play(S) {
+  { id: 'hilsa', bn: 'ইলিশ না চিংড়ি', en: 'Hilsa or Prawn', at: AT.tea - 235, when: w => w.rini && day(w), async play(S) {
     const say = async (i, t) => { bench[i] = 1; await S.say(null, t, ['Bishu-kaka', 'Gopal the postman', 'Rini'][i]); bench[i] = 0; };
     await say(1, 'I like hilsa best.'); await say(0, 'I prefer prawns.'); await say(1, 'A prawn is not even a fish!'); await say(0, 'I know. I still like prawns better!'); await S.wait(0.7); await say(2, 'Mashima is cooking both today.'); await S.wait(0.9); await say(1, 'Then I\'ll have some prawns too.'); await say(0, 'Save me a piece of hilsa!');
   } },
@@ -175,24 +175,24 @@ export const SCENES = [
     hoot(); await S.walk(p, x + 58, 52); p.ph = 'sit'; await S.tell('Putu has been watching the owl for one hour.'); await S.tween(o, { turn: 1 }, 0.8); hoot(); await S.tell('The owl has been watching Putu for two hours.'); await S.tween(o, { turn: -1 }, 1.2); p.hi = 1; mew(); await S.wait(0.8); await S.tell('Both of them are looking for mice.'); o.fly = 1; await S.tween(o, { x: S.view.L - 120, y: G - 420 }, 2.6); await S.out(p, 1, 60);
   } },
   // Rini's own stories
-  { id: 'onecup', bn: 'আর এক কাপ?', en: 'One More Cup?', at: AT.tea - 40, when: w => day(w), async play(S, x) {
+  { id: 'onecup', bn: 'আর এক কাপ?', en: 'One More Cup?', at: AT.tea - 40, when: w => w.rini && day(w), async play(S, x) {
     const rini = async s => { bench[2] = 1; await S.say(null, s, 'Rini'); bench[2] = 0; }, haru = s => S.say(null, s, 'Haru-da'), fruit = []; porch[2] = 1;
     S.prop(G + 90, c => { for (const f of fruit) { c.fillStyle = '#a9c65a'; c.strokeStyle = '#5f7a34'; c.lineWidth = 1.2; c.beginPath(); c.arc(f.x, f.y, 6, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#5b4a30'; c.fillRect(f.x - 1, f.y - 8, 2, 3); } });
     const give = async () => { const f = { x: AT.tea + 74, y: G - 46 }; fruit.push(f); await Promise.all([S.tween(f, { x: AT.tea - 172 + fruit.length * 11 }, 0.8), (async () => { await S.tween(f, { y: G - 118 }, 0.4); await S.tween(f, { y: G - 50 }, 0.4); })()]); plop(); };
     await S.wait(0.6); await haru('Rini, will you have another cup of tea?'); await rini('Yes, please, Haru-da. I\'ve got so much to study!'); const d = S.add('sen', S.view.L - 60, G + 62); await S.walk(d, x - 40, 62); d.dir = -1; await S.say(d, 'Rini, how many cups have you had today?'); await rini('One, two, three... This will be my fourth.'); await S.wait(0.4); await S.say(d, 'One cup a day is enough, dear. Have some water now.');
     await haru('I\'ll give you a guava instead, Rini.'); await give(); await rini('Oh, good! Haru-da, may I have two?'); pip(); await give(); await S.out(d, -1, 56);
   } },
-  { id: 'boat', bn: 'কাগজের নৌকো', en: 'The Paper Boat', at: POND - 60, cast: ['tuktuki'], when: w => day(w) && dry(w), async play(S, x) {
+  { id: 'boat', bn: 'কাগজের নৌকো', en: 'The Paper Boat', at: POND - 60, cast: ['tuktuki'], when: w => w.rini && day(w) && dry(w), async play(S, x) {
     const r = S.add('rini', S.view.L - 50, G + 70), u = S.add('tuktuki', S.view.L - 100, G + 74), b = { x: 0, y: 0, on: 0 };
     S.prop(G + 69, (c, t) => { if (!b.on) { b.x = r.x + r.dir * 24; b.y = G + 18; } c.translate(b.x, b.y + (b.on ? Math.sin(t * 2) * 1.2 : 0)); c.rotate(b.on ? Math.sin(t * 1.6) * 0.06 : 0); c.fillStyle = '#fffaf0'; c.strokeStyle = 'rgba(74,59,50,.75)'; c.lineWidth = 1.2; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-8, -3); c.lineTo(0, -15); c.lineTo(8, -3); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-17, -6); c.lineTo(17, -6); c.lineTo(9, 4); c.lineTo(-9, 4); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = '#c8402f'; c.beginPath(); c.moveTo(-6, -2); c.lineTo(5, -2); c.stroke(); });
     S.walk(u, x - 92, 62); await S.walk(r, x - 24, 62); r.dir = -1; await S.say(r, 'Look, Tuktuki! I made a paper boat.'); await S.say(u, 'What paper did you use, Didi?'); await S.say(r, 'My old maths test paper. I got very low marks in that one.'); r.dir = 1; b.on = 1; await S.tween(b, { x: POND - 44, y: G + 34 }, 0.9); plop(); S.tween(b, { x: POND + 78 }, 9); u.hi = 1; await S.say(u, 'Look how well it floats!'); r.dir = -1; await S.say(r, 'I got better marks in the next test. I\'m keeping that paper!'); r.hi = 1; await S.wait(0.8);
     await Promise.all([S.out(r, -1, 60), S.out(u, -1, 56)]);
   } },
-  { id: 'bush', bn: 'স্কুলের নাটক', en: 'The School Play', when: w => day(w) && dry(w), async play(S, x) {
+  { id: 'bush', bn: 'স্কুলের নাটক', en: 'The School Play', when: w => w.rini && day(w) && dry(w), async play(S, x) {
     const r = S.add('rini', S.view.L - 50, G + 66); S.prop(G + 66.5, (c, t) => put(c, A.branch, r.x + r.dir * 23, G + 36, Math.sin(t * 1.4) * 0.03 + Math.sin(r.step) * 0.05 * r.walk, 0.8, 0.8));
     await S.walk(r, x - 20, 52); await S.say(r, 'I\'m a bush in our school play. I have to stand very still.'); const d = S.pet(bhulu, S.view.R + 60, G + 74, -1); await S.walk(d, x + 58, 70); await S.tell('Bhulu comes up and sniffs the leafy branch in Rini\'s hand.'); await S.say(r, 'Arre, Bhulu! I\'m not a real bush.'); d.ph = 'sit'; d.t = 0; woof(); await S.wait(0.8); await S.tell('Bhulu sits down beside Rini and won\'t budge.'); r.hi = 1; await S.say(r, 'All right, Bhulu. You can be in the play too!'); d.hi = 1; await Promise.all([S.out(r, -1, 50), (async () => { await S.wait(0.6); await S.out(d, -1, 56); })()]);
   } },
-  { id: 'class', bn: 'রিনির ক্লাস', en: 'Rini\'s Class', cast: ['bablu', 'tuktuki'], when: w => day(w) && dry(w), async play(S, x) {
+  { id: 'class', bn: 'রিনির ক্লাস', en: 'Rini\'s Class', cast: ['bablu', 'tuktuki'], when: w => w.rini && day(w) && dry(w), async play(S, x) {
     const r = S.add('rini', S.view.L - 50, G + 64), b = S.add('bablu', S.view.R + 50, G + 70, -1), u = S.add('tuktuki', S.view.R + 100, G + 74, -1); let sum = '7 x 8';
     S.prop(G + 64.5, c => { c.translate(r.x + r.dir * 27, G + 4); c.fillStyle = '#8a5f38'; c.beginPath(); c.roundRect(-21, -15, 42, 30, 3); c.fill(); c.fillStyle = '#34423f'; c.fillRect(-17, -11, 34, 22); c.fillStyle = '#f6efdc'; c.font = '700 13px Vesper,serif'; c.textAlign = 'center'; c.fillText(sum, 0, 5); });
     S.walk(b, x + 34, 60); S.walk(u, x + 92, 60); await S.walk(r, x - 72, 56); await S.wait(0.8); await S.say(r, 'Bablu, Tuktuki, class has started! Bablu, what\'s seven times eight?'); await S.say(b, 'Is it... fifty-four?'); u.hi = 1; await S.say(u, 'Fifty-six, Didi!'); pip(); sum = '2 x 2'; await S.say(r, 'Very good, Tuktuki! Bablu, try an easier one. What\'s two times two?'); b.hi = 1; await S.say(b, 'Four! I know that one!'); r.hi = 1; await S.say(r, 'Class is over. You\'ve all passed!'); await Promise.all([S.out(b, 1, 78), S.out(u, 1, 74), S.out(r, -1, 56)]);
