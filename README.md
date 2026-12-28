@@ -20,6 +20,6 @@ Preview any moment: `?day=4&time=17&weather=rain` (weather: clear, cloudy, fog, 
 - `js/earn.js` ads (off until an AdSense id is set; preview with `?ads=test`)
 - `tools/news.mjs` collects real headlines into `news.json`
 
-Papers are delivered only from 6 am until 12 noon. At other times, the game offers lamps and practice puzzles.
+Papers are delivered only from 6 am until 12 noon, except a new player's first paper. At other times, the game offers lamps and practice puzzles.
 
 Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Fallback news from [Wikipedia](https://en.wikipedia.org/) (CC BY-SA 4.0). Fonts: Rozha One and Vesper Libre (SIL OFL 1.1).

@@ -46,7 +46,8 @@ const PRESS = 6, NOON = 12, paperDate = () => new Date(Date.now() - PRESS * 36e5
 const early = () => (test ? false : new Date().getHours() < PRESS) || (new URLSearchParams(location.search).has('time') && hour() < PRESS);
 const opened = paperDay(), finished = () => save.last === paperDay();
 // From noon it is too late for papers. A round that has begun may still be finished.
-const tooLate = () => (!test || new URLSearchParams(location.search).has('time')) && hour() >= NOON, shut = () => early() || tooLate(), practice = () => finished() || shut();
+// Somebody new may deliver the very first paper at any hour, so there is a game to see. From day 2 the hours count.
+const tooLate = () => (!test || new URLSearchParams(location.search).has('time')) && hour() >= NOON, shut = () => save.done > 0 && (early() || tooLate()), practice = () => finished() || shut();
 let day = save.done + (finished() ? 0 : 1);
 
 /* ---------- painted sprites ---------- */
@@ -730,7 +731,7 @@ function home() {
   $('when').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
   $('air').textContent = `${report()} ${sky.place?.mine ? 'where you are' : 'in the village'}`; $('mine').hidden = !!sky.place?.mine;
   waiting = shut(); $('wait').hidden = !waiting; $('wait').textContent = early() ? 'Papers come at 6 am.' : 'Papers come tomorrow at 6 am.'; me.papers = waiting || finished() ? 0 : 5;
-  const n = early() && !finished() ? day - 1 : day; $('days').hidden = !n; $('days').lastChild.textContent = n; $('days').setAttribute('aria-label', `Day ${n}`); // a new day starts only when its papers come
+  const n = waiting && early() && !finished() ? day - 1 : day; $('days').hidden = !n; $('days').lastChild.textContent = n; $('days').setAttribute('aria-label', `Day ${n}`); // a new day starts only when its papers come
   const lamps = late() && save.night !== nightKey(), done = practice(), puzzle = finished() ? 'Another puzzle' : waiting ? 'Practice puzzle' : 'Open the bundle';
   $('go').hidden = false; $('go').textContent = lamps && done ? 'Light the lamps' : puzzle;
   $('alt').hidden = !lamps; $('alt').textContent = done ? puzzle : 'Light the lamps';
