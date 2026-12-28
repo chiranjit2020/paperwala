@@ -50,6 +50,8 @@ export const whoop = () => { tone(392, 0.24, 0.045, 0, 'sine', 988); tone(784, 0
 export const pip = () => { tone(784, 0.13, 0.06, 0, 'sine', 659); tone(1175, 0.22, 0.045, 0.09, 'sine', 1047); };
 // k: 1 a cow, higher for the calf, lower for the buffalo
 export const moo = (k = 1) => { if (clip('cow-1', 0.24, near(k > 1 ? 1.35 : k))) return; tone(150 * k, 1.1, 0.05, 0, 'triangle', 118 * k); tone(300 * k, 0.9, 0.018, 0.04, 'sawtooth', 236 * k); };
+export const peep = () => [0, 0.17].forEach(d => { tone(740, 0.12, 0.035, d, 'triangle'); tone(932, 0.12, 0.022, d, 'triangle'); });
+export const boom = k => { noise(0.5, 0.05 * k, 420); tone(95, 0.5, 0.07 * k, 0, 'sine', 48); noise(0.9, 0.012 * k, 5200); }; // a firework, far away
 export const kring = () => { for (let i = 0; i < 5; i++) { tone(2100, 0.14, 0.02, i * 0.07); tone(2650, 0.1, 0.012, i * 0.07 + 0.02); } };
 export const caw = n => { for (let i = 0; i < n; i++) { const d = i * 0.27 + Math.random() * 0.05; tone(560, 0.17, 0.022, d, 'sawtooth', 430); tone(840, 0.15, 0.01, d, 'triangle', 640); } };
 // hukka-hua: what a Bengali fox says, and then what all the others say

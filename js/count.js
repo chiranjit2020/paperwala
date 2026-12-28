@@ -4,7 +4,7 @@
 export const COUNTER = 'paperwala';
 
 const OFF = 'paperwala.nocount'; // set by the button on privacy.html
-const q = new URLSearchParams(location.search), preview = ['day', 'time', 'weather', 'pets', 'town', 'ads', 'missed', 'puzzle'].some(k => q.has(k));
+const q = new URLSearchParams(location.search), preview = ['day', 'time', 'weather', 'pets', 'town', 'ads', 'missed', 'puzzle', 'newyear'].some(k => q.has(k));
 export function allowed() {
   if (!COUNTER || preview || location.protocol !== 'https:' || navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return false;
   try { return !localStorage.getItem(OFF); } catch { return false; }

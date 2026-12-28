@@ -13,6 +13,7 @@ Preview any moment: `?day=4&time=17&weather=rain` (weather: clear, cloudy, fog, 
 - `js/puzzle.js` the One Round puzzle
 - `js/torn.js` the Torn Page puzzle
 - `js/cross.js` the Wednesday crossword (preview with `?puzzle=crossword`)
+- `js/festival.js` New Year decorations, 30 December to 3 January (preview with `?newyear=eve` or `?newyear=new`)
 - `js/count.js` the anonymous player counter
 - `js/store.js` saves progress in localStorage, with a second copy in IndexedDB
 - `js/protest.js` the neighbours complain after a missed paper or three nights of unlit lamps (preview with `?missed=both`)

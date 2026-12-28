@@ -1,8 +1,8 @@
 import { W, H, G, AT, POND, STALLS, BAJAR, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, dropGrain, freeze, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
-import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_WORD, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS, CROSSWORD } from './content.js';
+import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_WORD, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS, CROSSWORD, NEW_YEAR } from './content.js';
 import { buildPets, pets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
-import { buildTown, stepTown, drawTown, drawTraffic, townAt, napAt, vendorGreets, drawLoad, rickAt, soon, drawNirupama, touched, strangerAt } from './town.js';
+import { buildTown, stepTown, drawTown, drawTraffic, townAt, napAt, vendorGreets, drawLoad, rickAt, soon, drawNirupama, touched, strangerAt, headlamp } from './town.js';
 import { buildCinema, stepScene, drawScene, drawFar, drawRails, drawTrain, drawTrainLight, night, drawPosts, drawShutter, sceneLights, hushEyes, actorAt, playing, setStage, SCENES, THOUGHTS, DREAMS, LIGHTS, bench, porch, onStage } from './cinema.js';
 import { makePuzzle, mount } from './puzzle.js';
 import { mount as mountTorn, gridFor } from './torn.js';
@@ -15,7 +15,8 @@ import { today } from './news.js';
 import * as counter from './count.js';
 import { load, store } from './store.js';
 import { missed, gather, disperse, spot, settled, gathered, stepCrowd, drawCrowd } from './protest.js';
-import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, howl, rainSound, ambient, bed, hum } from './sound.js';
+import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, howl, rainSound, ambient, bed, hum, peep, boom } from './sound.js';
+import { festival, yearOf, paintDecor, drawDecor, shineDecor, decorLights, stepDecor, decorAt, party, stepSky, drawSky } from './festival.js';
 import { makeCross, mount as mountCross } from './cross.js';
 import { stepHabits, newDay, casts, wick, other, warm, plate as keptPlate, drawCup, shine } from './habits.js';
 
@@ -45,7 +46,7 @@ audio.on = save.sound;
 // The paper reaches the village at 6 in the morning, so the paperwala's day runs from 6 to 6. Nothing is delivered before 6 or after noon.
 const PRESS = 6, NOON = 12, paperDate = () => new Date(Date.now() - PRESS * 36e5), paperDay = () => key(paperDate());
 const early = () => (test ? false : new Date().getHours() < PRESS) || (new URLSearchParams(location.search).has('time') && hour() < PRESS);
-const opened = paperDay(), finished = () => save.last === paperDay();
+const fest = festival(paperDate()), opened = paperDay(), finished = () => save.last === paperDay();
 // From noon it is too late for papers. A round that has begun may still be finished.
 // Somebody new may deliver the very first paper at any hour, so there is a game to see. From day 2 the hours count.
 const tooLate = () => (!test || new URLSearchParams(location.search).has('time')) && hour() >= NOON, shut = () => save.done > 0 && (early() || tooLate()), practice = () => finished() || shut();
@@ -81,7 +82,7 @@ function build() {
   // Paint both layers together so the seeded brush strokes keep their order.
   L.surface = sprite(264, 112, q, surface => {
     surface.translate(132 - POND, 76 - G);
-    L.lane = sprite(W, H - LANE_Y, q, at(LANE_Y, c => paintLane(c, day, surface)));
+    L.lane = sprite(W, H - LANE_Y, q, at(LANE_Y, c => { paintLane(c, day, surface); if (fest) paintDecor(c, yearOf(paperDate())); }));
   });
   L.mid = sprite(MID_W, 150, Math.min(q, 1), at(G - 140, paintMid)); // softer, because it is further away
   reseed(17); S = {};
@@ -261,6 +262,7 @@ function nightfall(c, rgb) {
     LAMPS.forEach(([p, y], i) => { const v = lampK(i); pool(p, y + 26, 190, 150, 0.85 * v); pool(p, G + 70, 170, 46, 0.55 * v); });
     if (!asleep()) { pool(AT.tea - 20, G - 60, 230, 150, 0.8); pool(AT.tea - 20, G + 70, 200, 50, 0.5); } // the stall is open
     pool(AT.lock + 26, G - 198, 90, 90, 0.7 * (0.4 + 0.6 * lampK(4)));
+    if (fest) for (const [p, y] of decorLights()) pool(p, y, 120, 105, 0.6); { const h = headlamp(); if (h) { pool(h[0] + h[1] * 40, G + 76, 90, 40, 0.8); pool(h[0] - h[1] * 90, G + 10, 130, 120, 0.4); } }
     for (const [p, y] of sceneLights()) { pool(p, y, 130, 120, 0.9); pool(p, G + 74, 120, 36, 0.5); }
     if (!gone()) { if (!tea && !visit) pool(me.x + 78, G + 88, 150, 62, 0.85); pool(me.x + 8, G + 40, 105, 120, 0.5); } // his own lamp, and enough light to see his face
   }
@@ -351,7 +353,7 @@ function frame() {
       if (a > 0.03) { folk.forEach((f, i) => { if (f.k > 0.5 && i !== 1 && casts(i)) castShadow(c, HOUSES[i].x + 90, G + 21, 15, 20 + low * 34, a * 0.9, clamp((HOUSES[i].x + 90 - sunX) / 300, -1.1, 1.1)); }); if (visit) castShadow(c, visit.x, G + visit.y, 14, 20 + low * 34, a * 0.9, clamp((visit.x - sunX) / 300, -1.1, 1.1));
         const k = clamp((me.x - sunX) / 260, -1.1, 1.1); c.save(); c.translate(me.x, G + 106); c.transform(1, 0, -k * 0.6, -(0.2 + low * 0.24), 0, 0); c.strokeStyle = c.fillStyle = `rgba(62,44,84,${a})`; c.lineWidth = 4; for (const q of [-43, 45]) { c.beginPath(); c.arc(q, -29, 29, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-43, -29); c.lineTo(-14, -72); c.lineTo(33, -74); c.lineTo(0, -28); c.closePath(); c.stroke(); if (!tea && !visit) { c.beginPath(); c.moveTo(-14, -66); c.lineTo(2, -4); c.lineTo(12, -4); c.lineTo(13, -70); c.lineTo(20, -112); c.lineTo(24, -140); c.quadraticCurveTo(12, -166, -2, -140); c.lineTo(-6, -112); c.closePath(); c.fill(); } c.restore(); } }
   }
-  if (day >= 2) drawPosts(c, cam, cam + vw); if (asleep()) drawShutter(c); if (day >= 3 && warm(asleep() && !nightRide)) drawCup(c, t);
+  if (day >= 2) drawPosts(c, cam, cam + vw); if (fest) drawDecor(c, t, cam - 20, cam + vw + 20, { day, calm, wind: wd }); if (asleep()) drawShutter(c); if (day >= 3 && warm(asleep() && !nightRide)) drawCup(c, t);
   // sarees on the line
   CLOTHS.forEach(([q], i) => { const im = S.cloth[i], n = 9; for (let r = 0; r < n; r++) { const k = r / n, dx = (Math.sin(t * (1.6 + wd * 2) - k * 2.4 + i) * 3 - 5 * wd) * k * (0.5 + wd * 2.4); c.drawImage(im.c, 0, im.c.height * k, im.c.width, im.c.height / n + 1, AT.mashi + q - 4 + dx, G - 237 + im.h * k, im.w, im.h / n + 0.6); } });
   // the curtain upstairs
@@ -403,12 +405,14 @@ function frame() {
     if (!asleep()) spill(c, AT.tea - 12, a * 0.35, 120);
     if (day >= 2) for (const x of LIGHTS) if (x !== LAMP || lampOn) spill(c, x, a * 0.4, 104);
     for (const [x] of sceneLights()) spill(c, x, a, 70);
+    if (fest) shineDecor(c, t, cam - 20, cam + vw + 20, { day, calm, dark: clamp(env.dark * 1.4) }); { const h = headlamp(); if (h) spill(c, h[0] + h[1] * 40, a, 60, true); }
     if (!tea && !visit && !gone()) spill(c, me.x + 66, a, nightRide ? 85 : 58, true);
     c.restore();
   }
   if (env.dark > 0.15) { const f = clamp(env.dark * 1.3) * (0.92 + Math.sin(t * 9) * 0.03); const q = i => f * (0.4 + 0.6 * lampK(i)); glow(AT.master - 70, G - 76, 80, q(0)); if (!asleep()) { glow(AT.tea - 40, G - 104, 120, f); glow(AT.tea + 78, G - 40, 50, f); } if (asleep()) upstairs(c, t); glow(AT.lock + 26, G - 198, asleep() ? 100 : 62, q(4) * (0.8 + curtain * 0.5)); glow(AT.doctor - 59, G - 200, 60, q(1) * 0.8); glow(AT.mashi + 78, G - 60, 50, q(3) * 0.6); LAMPS.forEach(([x, y], i) => { const k = lampK(i); if (k > 0) { glow(x, y, 120 * k, f * k * 0.6); glow(x, y, 26, f * k * 1.5); } }); if (day >= 2) for (const x of LIGHTS) if (x !== LAMP || lampOn) { glow(x, G - 171, 100, f * 0.6); glow(x, G - 171, 26, f * 1.5); } for (const [x, y] of sceneLights()) { glow(x, y, 110, f); glow(x, y, 24, f * 1.4); } petEyes(c, cam, env.dark); if (!tea && !visit && !gone()) glow(me.x + 42, G + 30, nightRide ? 110 : 60, f * 0.9); }
   if (env.dark > 0.5 && air.rain < 0.2) fireflies(c, t);
   c.restore();
+  if (fest) drawSky(c, env.dark);
   if (air.rain) rain(t);
   if (flash > 0) { c.fillStyle = `rgba(236,238,255,${flash * 0.22})`; c.fillRect(0, -oy, vw, VH + 1); }
 }
@@ -479,6 +483,7 @@ function touch(e) {
   { const i = LAMPS.findIndex(l => near(l[0], l[1], 46)); if (i >= 0 && nightRide && mode === 'stop' && bub?.go === LIGHT && target === i) return $('opts').firstChild.click(); if (i >= 0) { tone(1400, 0.4, 0.02); return; } }
   if (Math.abs(x - AT.doctor - 38) < 26 && y > G - 190 && y < G - 10 && mode !== 'stop') { basket.y = Math.min(1, basket.y + 0.4); tap(); return; }
   if (scare(x, y, 46)) { caw(2); buzz(8); return; }
+  if (fest) { const d = decorAt(x, y); if (d) { buzz(6); if (d === 'star') [784, 988, 1319].forEach((f, i) => tone(f, 0.7, 0.025, i * 0.08)); else if (d === 'balloon') tone(300, 0.16, 0.05, 0, 'sine', 420); else rustle(); if (mode === 'idle') aside('', NEW_YEAR.tap[d]); return; } }
   { const p = petAt(x, y); if (p) { voice(p.who); mind({ fox: 'Fox', putu: 'Putu', bhulu: 'Bhulu', soshi: 'Soshi' }[p.who]); buzz(10); return; } }
   { const a = actorAt(x, y); if (a) { tone(660, 0.18, 0.035, 0, 'sine', 780); return; } }
   { const n = napAt(x, y); if (n) { buzz(6); if (mode === 'idle') aside(n, 'is fast asleep.'); return; } }
@@ -488,7 +493,7 @@ function touch(e) {
     if (y > G - 130 && !near(LAMP, G - 171, 42)) { Object.assign(lure, { x, y: Math.min(y, G + 120), to: 1, t: 5 }); tone(1568, 0.7, 0.012, 0, 'sine', 2093); return; }
   }
   if (!gone() && Math.abs(x - me.x) < 75 && y > G - 110 && y < G + 120) { me.ring = 1; bell(); buzz([12, 60, 12]); scatter = 1; return; }
-  { const w = townAt(x, y, asleep()); if (w) { buzz(10); mind(touched); if (w === 'ring') kring(); else if (w === 'song') [392, 440, 523, 440, 587, 523, 440, 392].forEach((f, i) => tone(f, 0.5, 0.04, i * 0.22, 'triangle')); else if (w === 'moo') moo(); else if (w === 'low') moo(0.72); else if (w === 'calf') moo(1.7); else { tone(660, 0.18, 0.035, 0, 'sine', 780); tone(880, 0.22, 0.03, 0.13); } return; } }
+  { const w = townAt(x, y, asleep()); if (w) { buzz(10); mind(touched); if (w === 'ring') kring(); else if (w === 'peep') peep(); else if (w === 'song') [392, 440, 523, 440, 587, 523, 440, 392].forEach((f, i) => tone(f, 0.5, 0.04, i * 0.22, 'triangle')); else if (w === 'moo') moo(); else if (w === 'low') moo(0.72); else if (w === 'calf') moo(1.7); else { tone(660, 0.18, 0.035, 0, 'sine', 780); tone(880, 0.22, 0.03, 0.13); } return; } }
   if (goatAt && near(AT.lock + 80, G - 8, 60)) { tone(300, 0.5, 0.03, 0, 'sine', 220); return; }
   if (!goatAt && day >= 5 && near(GOAT, G, 58)) { goatHop = 1; bleat(); buzz(10); return; }
   if (day >= 2 && near(LAMP, G - 171, 42)) { lampOn = !lampOn; tap(); return; }
@@ -759,7 +764,7 @@ function openBundle() {
   extra = 0; delivering = true;
   $('pdate').textContent = paperDate().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); $('pno').textContent = `No. ${day}`; $('pair').textContent = report();
   $('phead').textContent = save.paper.h; $('pbody').textContent = save.paper.b;
-  const c = save.lit && save.lit !== nightKey() ? LAMP_THANKS : CLASSIFIEDS[(day - 1) % CLASSIFIEDS.length]; $('cad').textContent = c.t; $('cadb').textContent = c.b; $('cadl').hidden = !c.url;
+  const c = fest ? NEW_YEAR[fest].notice : save.lit && save.lit !== nightKey() ? LAMP_THANKS : CLASSIFIEDS[(day - 1) % CLASSIFIEDS.length]; $('cad').textContent = c.t; $('cadb').textContent = c.b; $('cadl').hidden = !c.url;
   if (c.url) { $('cadl').href = c.url; $('cadl').textContent = 'Advertisement'; }
   const [n0, nw, n1] = WORDS[wordNo()].note.split(/[[\]]/), wb = document.createElement('button'); wb.type = 'button'; wb.className = 'word'; wb.textContent = nw; wb.setAttribute('aria-label', `${nw}, word of the day. Tap to hear it.`); wb.onclick = () => { speak(nw); buzz(8); }; $('note').replaceChildren(n0, wb, n1); mended = false; $('start').textContent = isCross() ? 'Solve the crossword' : 'Plan the round'; $('cross0').hidden = !isCross(); $('cross0').textContent = CROSSWORD.notice; if (isTorn()) return openPuzzle(); showPaper();
 }
@@ -840,15 +845,17 @@ setup(() => { audio.on = false; rainSound(0); }, () => { audio.on = save.sound; 
 function ride() {
   show(null); document.body.classList.add('riding'); bell(); me.ring = 1;
   const d = DAYS[day - 1]; script = d ? d.talk : [0, 2].map(k => QUIET[(day + k) % QUIET.length]).sort((a, b) => a.s - b.s);
-  if (!script.some(t => t.s === 2)) script = [...script, TEA_OFFERS[day % TEA_OFFERS.length]];
+  if (!script.some(t => t.s === 2)) script = [...script, fest ? NEW_YEAR[fest].tea : TEA_OFFERS[day % TEA_OFFERS.length]];
   if (wednesday) { const i = [1, 0, 3].find(i => !script.some(t => t.s === i)); if (i !== undefined) script = [...script, askClue(i)]; }
-  for (const i of [0, 1, 3, 4]) if (!script.some(t => t.s === i)) script = [...script, { s: i, t: (i === 3 && keptPlate(day)) || turn(DOOR[i]), ...(i === 4 ? { by: '' } : {}) }]; // everyone has something to say
+  for (const i of [0, 1, 3, 4]) if (!script.some(t => t.s === i)) script = [...script, { s: i, t: fest ? turn(NEW_YEAR[fest][i]) : (i === 3 && keptPlate(day)) || turn(DOOR[i]), ...(i === 4 ? { by: '' } : {}) }]; // everyone has something to say
   Object.assign(errand, { done: false, load: '', job: DAYS[day - 1]?.job || ERRANDS[(day - 1) % ERRANDS.length] });
   nightRide = flower = false; visit = null; seeCam = 0; Object.assign(basket, { y: 0, to: 0, full: false, gift: false });
   tea = null; teaCam = haruGo = 0; goatWalk = false; plate = '';
   goatAt = script.some(t => t.goat); Object.assign(me, { x: 130, papers: 5, v: 0 }); throws.length = 0; target = 0; mode = 'ride'; for (const f of folk) f.k = f.to = 0;
 }
+let midnight = false;
 function step(dt) {
+  if (fest) { stepDecor(dt); const p = calm || air.rain > 0.3 ? 0 : party(fest, hour(), new Date()); stepSky(dt, p, vw, k => boom(k === 1 ? 0.8 : 0.4)); if (p === 1 && !midnight && hour() < 1 && mode === 'idle' && !playing()) { midnight = true; aside('', NEW_YEAR.midnight); } }
   clock += dt; const fade = (o, k, r) => { o[k] = Math.max(0, o[k] - dt * r); };
   for (const p of throws) { const was = p.t; p.t += dt * 1.9; if (was < 1 && p.t >= 1) { pip(); buzz(12); if (!p.y) puff('dust', p.b, G + 8, 6, 30); else if (p.y > G - 100) { basket.full = true; p.gone = true; } } }
   if (throws.some(p => p.gone)) throws.splice(0, throws.length, ...throws.filter(p => !p.gone));

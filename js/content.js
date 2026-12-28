@@ -437,3 +437,24 @@ export const CROSSWORD = {
   yes: { 0: ['Quite right, son. It\'s {w}.', 'Yes, {w} fits. Well done, son.'], 1: ['That\'s it. It\'s {w}. Thanks!', 'Yes, {w} fits perfectly.'], 3: ['Of course it\'s {w}! Thank you, dear.', 'Yes, dear. I\'ll put down {w}.'] },
   no: { 0: ['Not quite, son. Ah, it\'s {w}.', 'Good try, son. Now I see it. It\'s {w}.'], 1: ['That doesn\'t fit. Ah, it must be {w}.', 'Thanks for trying. I\'ve got it now. It\'s {w}.'], 3: ['I don\'t think so, dear. Oh, it\'s {w}!', 'That won\'t fit, dear. Now I know. It\'s {w}.'] },
 };
+
+// The days around New Year. 2 is Haru-da's offer of tea and cake: ask, if he sits, if he rides on.
+export const NEW_YEAR = {
+  eve: {
+    0: ['My pupils made those paper stars, son. Will you read the paper aloud to me?', 'Come, sit down, son. Could you read the first page of the paper aloud to me?'],
+    1: ['Mind the lights on my balcony. Shall I lower the basket or will you throw the paper up?', 'I can see the whole banner from here. Shall I send the basket down or will you toss the paper up?'],
+    2: ['Come, have some tea and a slice of my fruit cake.', 'Here, this piece has plenty of raisins.', 'All right, I\'ll keep a slice for you.'],
+    3: ['Mishti\'s after the marigolds, dear. While I tie her up, will you water the tulsi?', 'I\'ve been making garlands all morning, dear. Could you water the tulsi for me?'],
+    4: ['There\'s a red paper star in the upstairs window.'],
+    notice: { t: 'NEW YEAR DECORATIONS', b: 'We\'re decorating the lane for the New Year. Everyone is welcome to help.' } },
+  new: {
+    0: ['Happy New Year, son. Will you read today\'s paper aloud to me?', 'I\'ve put up the new calendar, son. Could you read the paper aloud to me?'],
+    1: ['Happy New Year! Shall I let the basket down or will you throw the paper up here?', 'I\'ve moved the balloons aside. Shall I lower the basket or will you toss the paper up?'],
+    2: ['Have you tried my fruit cake? Come, have a slice with your tea.', 'Sit here. I\'ve just put the kettle on.', 'Then stop on your way back. I\'ll save you some.'],
+    3: ['Happy New Year, dear. Before you go, will you water the tulsi?', 'Leave the star up a few more days, dear. Could you give the tulsi some water?'],
+    4: ['The paper star is still up in the window.'],
+    notice: { t: 'HAPPY NEW YEAR', b: 'We wish all our readers and their families a very happy New Year.' } },
+  midnight: 'It\'s midnight! The fireworks have started by the pond.',
+  tap: { banner: 'The cloth banner says Happy New Year.', star: 'There\'s a little bulb inside the paper star.', balloon: 'The balloon bobs up and down on its string.' },
+};
+for (const k of ['eve', 'new']) { const [t, yes, no] = NEW_YEAR[k][2]; NEW_YEAR[k].tea = { s: 2, t, o: tea(yes, no) }; }

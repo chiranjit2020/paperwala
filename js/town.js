@@ -62,6 +62,8 @@ export function buildTown() {
   P.nitai = make({ name: 'Nitai-dadu', skin: '#b07c58', top: '#8a7a68', wrap: '#efe6d2', brow: '#e6dfd2', carry: 'bag', over: muffler('#3f8f7a', '#f3ead6'), dress: x => { ear(x, '#b07c58'); hair(x, '#efe9dd'); tache(x, '#efe9dd', 1.200); specs(x); wash(x, smooth([[-14, 2], [0, 7], [14, 3], [15, 10], [0, 14], [-15, 9]]), '#3f8f7a', { ...soft, blooms: 1 }); } });
   P.subol = make({ name: 'Subol', skin: '#8a583c', top: '#5f8fa6', wrap: '#b8664a', weave: checks('#f0dcc0'), hold: true, dress: x => { ear(x, '#8a583c'); hair(x, dark); tache(x, dark, 0.7); } }); P.subol.ha = part(18, 18, 9, 9, x => { wash(x, ell(0, 0, 6, 5.500, 10), '#fbf5e6', soft); ink(x, [[-4, -2], [4, 1]], 1, 0.6); ink(x, [[-4, 2], [3, 4]], 1, 0.6); });
   S = STALLS.map((_, i) => part(172, 100, 86, 88, x => counter(x, i))); cover = part(172, 80, 86, 68, covered);
+  P.bapi = make({ name: 'Bapi', skin: '#8f5d40', top: '#4f7fa8', low: '#54606e', shoe: '#2f2a2c', over: muffler('#e2a63a', '#7a3a2c'), dress: x => { ear(x, '#8f5d40'); hair(x, dark); wash(x, smooth([[15, -24], [4, -29], [-8, -26], [-17, -17], [-16, -27], [-8, -36], [4, -37], [13, -32]]), dark, { ...soft, blooms: 0 }); } });
+  P.joba = make({ name: 'Joba', skin: '#a87350', top: '#3f8f7a', low: '#f0e6d4', over: pallu('#e88a9a', '#3f8f7a'), lash: true, dress: x => { bun(x, dark); ear(x, '#a87350'); bindi(x); } });
 }
 const shadeLeg = { '#efe6d6': '#ddd2c0', '#bd8152': '#a56d42', '#6a6270': '#575060' }; let S = null, cover = null;
 
@@ -127,6 +129,30 @@ export function rickshaw(c, x, y, o, t) {
   c.restore();
 }
 
+// A battery toto: three small wheels, a flat roof and two benches face to face.
+function toto(c, x, y, o, t) {
+  c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round'; c.fillStyle = 'rgba(66,44,70,.22)'; c.beginPath(); c.ellipse(0, 1, 98, 5, 0, 0, 7); c.fill(); c.scale(o.dir, 1); c.translate(0, Math.sin(x / 13) * 0.6);
+  const line2 = 'rgba(38,56,50,.7)', shape = (col, pts, w = 1.4) => { c.fillStyle = col; c.strokeStyle = line2; c.lineWidth = w; c.beginPath(); pts(); c.fill(); c.stroke(); };
+  const wheel = q => { shape('#3b3636', () => c.arc(q, -15, 14.5, 0, 7)); c.fillStyle = '#c9c4b8'; c.beginPath(); c.arc(q, -15, 7.5, 0, 7); c.fill(); c.strokeStyle = '#6a6460'; c.lineWidth = 1.8; c.beginPath(); for (let i = 0; i < 5; i++) { const a = o.roll * 1.8 + i * 1.257; c.moveTo(q, -15); c.lineTo(q + Math.cos(a) * 7, -15 + Math.sin(a) * 7); } c.stroke(); };
+  for (const q of [-78, 36]) line(c, [[q + 7, -30], [q + 7, -158]], 3, '#8d9a94'); // far posts
+  shape('#a8483a', () => c.roundRect(-78, -96, 11, 44, 5)); shape('#c8584a', () => c.roundRect(-76, -58, 36, 11, 4)); shape('#c8584a', () => c.roundRect(-2, -58, 30, 11, 4));
+  const sit = (f, hx, hand, foot, lean, blink, mouth) => {
+    const hip = [hx, -62], neck = [hx + 2 + lean * 34, -105 + Math.sin(t * 1.7 + hx) * 0.5], sh = [hx + lean * 26, -97], n = Math.sin(t * 1.1 + hx) * 0.045; for (const q of [0, 6]) { const l = bend(hip, [foot + q, -27], 22, 22, -1); put(c, f.th, ...hip, l.a1); put(c, f.sh, ...l.m, l.a2); put(c, f.shoe, foot + q, -27); }
+    put(c, f.torso, ...hip, lean); put(c, f.hd, ...neck, n, HEAD, HEAD); face(c, ...neck, n, { blink, lash: f.lash, mouth }); const b = bend(sh, hand, 20, 21, 1); put(c, f.up, ...sh, b.a1); put(c, f.fo, ...b.m, b.a2); put(c, f.ha, ...b.end);
+  };
+  const hi = o.hi > 0; sit(P.joba, -58, hi ? [-32, -128 + Math.sin(t * 13) * 5] : [-38, -72], -28, 0.02, (t + 2) % 4.4 < 0.13, hi ? 0.6 : 0);
+  shape('#d8a95a', () => c.roundRect(-34, -34 - 15, 24, 15, 3)); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#ef9428' : '#f0b83a'; c.beginPath(); c.arc(-32 + i * 4, -51 - (i % 2) * 3, 4, 0, 7); c.fill(); } // a basket of marigolds for the bajar
+  line(c, [[74, -24], [62, -72], [54, -84]], 3.2, '#8f8b86'); sit(P.bapi, 16, [54, -83], 42, 0.1, (t + 1) % 3.9 < 0.13, hi ? 0.6 : 0); line(c, [[50, -85], [59, -82]], 4.5, '#3b3636');
+  wheel(-52); wheel(76);
+  shape('#2f8f7a', () => { c.moveTo(-88, -26); c.lineTo(-88, -58); c.quadraticCurveTo(-86, -64, -78, -62); c.lineTo(-34, -46); c.lineTo(-30, -30); c.lineTo(46, -30); c.lineTo(50, -24); c.lineTo(-36, -22); c.arc(-52, -15, 17, -0.4, Math.PI + 0.4, true); c.closePath(); });
+  shape('#2f8f7a', () => { c.moveTo(48, -28); c.quadraticCurveTo(56, -62, 64, -94); c.lineTo(70, -94); c.quadraticCurveTo(90, -72, 94, -36); c.quadraticCurveTo(84, -36, 78, -32); c.quadraticCurveTo(62, -34, 58, -24); c.closePath(); });
+  c.strokeStyle = '#f0c14a'; c.lineWidth = 3; c.beginPath(); c.moveTo(-85, -34); c.lineTo(-32, -36); c.moveTo(-28, -27); c.lineTo(44, -27); c.stroke(); for (const [a, b, k] of [[-74, -46, '#f3d27a'], [-56, -44, '#f08a7a'], [70, -62, '#f3d27a']]) { c.fillStyle = k; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(a + Math.cos(i * 1.257) * 3.4, b + Math.sin(i * 1.257) * 3.4, 2.1, 0, 7); c.fill(); } }
+  shape('#fff3c4', () => c.ellipse(88, -56, 4.5, 6.5, 0.15, 0, 7)); shape('#d8402f', () => c.rect(-91, -46, 4, 9), 1); c.fillStyle = 'rgba(214,236,240,.35)'; c.strokeStyle = '#7f8c88'; c.lineWidth = 2; c.beginPath(); c.moveTo(66, -94); c.lineTo(52, -154); c.lineTo(46, -154); c.lineTo(60, -94); c.closePath(); c.fill(); c.stroke();
+  line(c, [[-84, -60], [-84, -158]], 3.4, '#a9b4ae'); line(c, [[34, -30], [34, -158]], 3, '#a9b4ae');
+  shape('#c8402f', () => { c.moveTo(-98, -154); c.quadraticCurveTo(-96, -168, -80, -169); c.lineTo(46, -169); c.quadraticCurveTo(62, -167, 66, -154); c.closePath(); }); for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#f3ead6' : '#e2b04a'; c.beginPath(); c.arc(-93 + i * 10.3, -154, 5, 0, Math.PI); c.fill(); }
+  c.restore();
+}
+
 /* ---------- who is where ---------- */
 const actor = (key, x, y, o = {}) => ({ key, x, y, dir: 1, step: 0, walk: 0, hi: 0, tag: 0, ...o });
 const VENDORS = ['kamala', 'nimai', 'rahim'], vendors = VENDORS.map((k, i) => actor(k, STALLS[i] + 4, G + 6, { dir: i === 1 ? 1 : -1 }));
@@ -143,7 +169,7 @@ function bedtime(a, dt, dark) {
   if (Math.abs(d) > 0.5) { if (a.lie > 0) { a.lie = Math.max(0, a.lie - dt * 0.6); return; } a.dir = Math.sign(d); a.walk = Math.min(1, a.walk + dt * 3); a.x += Math.sign(d) * Math.min(Math.abs(d), 26 * dt); a.step += dt * 3.4; a.graze = 0; return; }
   a.x = to; a.walk = Math.max(0, a.walk - dt * 3); if (!a.walk) { a.dir = a.face; a.lie = Math.max(0, Math.min(1, a.lie + (dark ? dt : -dt) * 0.6)); }
 }
-const rick = { on: false, next: 9 + Math.random() * 14, x: 0, dir: 1, roll: 0, ped: 0, hi: 0, tag: 0 };
+const rick = { toto: Math.random() < 0.5, on: false, next: 9 + Math.random() * 14, x: 0, dir: 1, roll: 0, ped: 0, hi: 0, tag: 0 };
 const TRIPS = [['stranger'], ['shefali'], ['tuktuki', 'bablu'], ['baul']]; let trip = Math.floor(Math.random() * TRIPS.length), passers = [], nextTrip = 5 + Math.random() * 8;
 const busy = new URLSearchParams(location.search).get('town') === '1'; if (busy) { rick.next = 1; nextTrip = 1; }
 
@@ -157,8 +183,8 @@ export function stepTown(dt, w) {
   const wk = Math.min(1, herd.v / 24); Object.assign(farmer, { x: herd.x - herd.dir * 104, dir: herd.dir, step: herd.step * 1.35, walk: wk }); bulls.forEach((b, i) => Object.assign(b, { x: herd.x + herd.dir * (i ? 0 : 58), dir: herd.dir, step: herd.step + i * 1.3, walk: wk, graze: mix(b.graze || 0, herd.rest && !herd.turn ? 1 : 0, Math.min(1, dt * 1.6)) }));
   for (const a of [...cows, buffalo]) bedtime(a, dt, w.dark); settled = true;
   cows.forEach(k => { k.ph += dt; k.graze = mix(k.graze || 0, !w.dark && !k.walk && k.ph % 13 < 8 ? 1 : 0, Math.min(1, dt * 1.6)); });
-  if (!rick.on) { if (!w.night && !w.talking) rick.next -= dt; if (rick.next <= 0) { const right = Math.random() < 0.35; Object.assign(rick, { on: true, dir: right ? 1 : -1, x: right ? L : R }); } }
-  else { const v = 92 * dt; rick.x += v * rick.dir; rick.roll += v / 27; rick.ped += v / 27 * 0.9; if (rick.x < L - 20 || rick.x > R + 20) { rick.on = false; rick.next = busy ? 2 : 22 + Math.random() * 26; } }
+  if (!rick.on) { if (!w.night && !w.talking) rick.next -= dt; if (rick.next <= 0) { const right = Math.random() < 0.35; Object.assign(rick, { on: true, toto: !rick.toto, dir: right ? 1 : -1, x: right ? L : R }); } }
+  else { const v = (rick.toto ? 128 : 92) * dt; rick.x += v * rick.dir; rick.roll += v / 27; rick.ped += v / 27 * 0.9; if (rick.x < L - 20 || rick.x > R + 20) { rick.on = false; rick.next = busy ? 2 : 22 + Math.random() * 26; } }
   if (!passers.length) { if (!w.night && w.rain < 0.3 && !w.talking) nextTrip -= dt; if (nextTrip <= 0) { const right = Math.random() < 0.4; trip = (trip + 1) % TRIPS.length; passers = TRIPS[trip].map((k, i) => actor(k, (right ? L : R) - (right ? 1 : -1) * i * 46, G + 60 + i * 5, { dir: right ? 1 : -1, walk: 1, v: P[k].z < 0.8 ? 44 : 38, step: i * 2 })); } }
   else { for (const p of passers) { const still = p.hi > 0; p.walk = mix(p.walk, still ? 0 : 1, Math.min(1, dt * 6)); p.x += p.v * p.dir * dt * p.walk; p.step += p.v * dt * 0.17 / P[p.key].z * p.walk; } if (passers.every(p => p.x < L - 60 || p.x > R + 60)) { passers = []; nextTrip = busy ? 2 : 14 + Math.random() * 20; } }
 }
@@ -189,7 +215,7 @@ export function drawTown(c, t, L, R, night, who, talk) {
 // on the lane itself, behind the paperwala
 export function drawTraffic(c, t, L, R) {
   if (!P) return; for (const p of passers) if (inView(p.x, L, R)) show(c, p, t);
-  if (rick.on && inView(rick.x, L, R, 130)) { rickshaw(c, rick.x, G + 78, rick, t); label(c, rick.x, G - 94, rick, 'Madan\'s rickshaw'); }
+  if (rick.on && inView(rick.x, L, R, 130)) { (rick.toto ? toto : rickshaw)(c, rick.x, G + 78, rick, t); label(c, rick.x, G - 100, rick, rickName()); }
 }
 // the name of the sleeping animal that was touched, if any
 export function napAt(x, y) {
@@ -197,8 +223,8 @@ export function napAt(x, y) {
 }
 // returns what was touched, so the game can make its sound
 export function townAt(x, y, night) {
-  const hit = (a, w, h, base = a.y) => Math.abs(x - a.x) < w && y < base + 6 && y > base - h, poke = (a, s) => { a.hi = a.tag = 1; touched = a.name || (a === rick ? 'Madan\'s rickshaw' : a === buffalo ? 'Kalu, on holiday' : P[a.key].name); return s; };
-  if (rick.on && hit(rick, 85, 160, G + 78)) return poke(rick, 'ring'); for (const p of passers) if (hit(p, 26, 135 * P[p.key].z)) return poke(p, p.key === 'baul' ? 'song' : 'hello');
+  const hit = (a, w, h, base = a.y) => Math.abs(x - a.x) < w && y < base + 6 && y > base - h, poke = (a, s) => { a.hi = a.tag = 1; touched = a.name || (a === rick ? rickName() : a === buffalo ? 'Kalu, on holiday' : P[a.key].name); return s; };
+  if (rick.on && hit(rick, 85, 160, G + 78)) return poke(rick, rick.toto ? 'peep' : 'ring'); for (const p of passers) if (hit(p, 26, 135 * P[p.key].z)) return poke(p, p.key === 'baul' ? 'song' : 'hello');
   if (!night) { for (const a of [...queue, ...shoppers, farmer]) if (hit(a, 24, 135 * P[a.key].z)) return poke(a, 'hello'); for (const b of bulls) if (hit(b, 48, 90)) return poke(b, 'moo'); for (const v of vendors) if (hit(v, 60, 135)) return poke(v, 'hello'); }
   for (const k of cows) if (hit(k, 50 * (k.z || 1), 90 * (k.z || 1))) return poke(k, k.z ? 'calf' : 'moo'); if (hit(buffalo, 66, 60, G + 18)) return poke(buffalo, 'low'); return null;
 }
@@ -207,6 +233,8 @@ export function drawNirupama(c, x, y, t, talk) {
   if (!P) return; const f = P.nirupama, n = Math.sin(t * 0.9) * 0.04 + (talk ? Math.sin(t * 9) * 0.03 : 0); c.save(); c.beginPath(); c.rect(x - 45, y - 90, 90, 90); c.clip(); c.translate(x, y); c.scale(-0.8, 0.8); put(c, f.torso, 0, 22); put(c, f.hd, 1, -20, n, HEAD, HEAD); face(c, 1, -20, n, { blink: (t + 2) % 4.4 < 0.13, brow: f.brow, lash: true, mouth: talk ? Math.abs(Math.sin(t * 11)) : 0 }); c.restore();
 }
 export const soon = () => Math.min(rick.on ? 99 : rick.next, passers.length ? 99 : nextTrip); // seconds until somebody turns into the lane
+const rickName = () => rick.toto ? 'Bapi\'s toto' : 'Madan\'s rickshaw';
+export const headlamp = () => rick.on && rick.toto ? [rick.x + rick.dir * 96, rick.dir] : null;
 export const rickAt = () => rick.on ? rick.x + rick.dir * 90 : null;
 export const vendorGreets = i => { vendors[i].hi = 1; };
 // what he carries on the back for somebody
