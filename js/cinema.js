@@ -1,8 +1,8 @@
 // Something is always happening in the lane. Short scenes, staged like a film: a title, a few lines, and people who come and go.
-import { G, AT, BAJAR, STALLS, LAMP, W, wash, ink, ell, curve, rect, reseed } from './paint.js';
+import { G, AT, POND, BAJAR, STALLS, LAMP, W, wash, ink, ell, curve, rect, reseed } from './paint.js';
 import { part, put, neighbour, line } from './people.js';
 import { pets, fox } from './pets.js';
-import { cast, cattle, rickshaw, resident, passing, rickAt } from './town.js';
+import { cast, cattle, rickshaw, resident, passing, rickAt, isWaiting } from './town.js';
 import { tone, bark, meow, moo, kring, pip, plop, thud, whoop, smash, howl, hoot, whistle } from './sound.js';
 
 export const POSTS = [860, 1470, 3085, 4345], LIGHTS = [LAMP, ...POSTS]; // every bulb hangs at G - 171
@@ -57,9 +57,10 @@ function api(sc, w, x0) {
   };
   return S;
 }
-const NAMES = { kamala: 'Kamala-di', nimai: 'Nimai', rahim: 'Rahim-chacha', lady: 'Bula-pishi', babu: 'Haripada-babu', shefali: 'Shefali', tuktuki: 'Tuktuki', bablu: 'Bablu', baul: 'Gour, the Baul', madan: 'Madan', rider: 'Mithu-di', chor: 'The thief', haru: 'Haru-da' };
+const NAMES = { kamala: 'Kamala-di', nimai: 'Nimai', rahim: 'Rahim-chacha', lady: 'Bula-pishi', babu: 'Haripada-babu', shefali: 'Shefali', tuktuki: 'Tuktuki', bablu: 'Bablu', baul: 'Gour, the Baul', madan: 'Madan', rider: 'Mithu-di', chor: 'The thief', haru: 'Haru-da', rini: 'Rini', sen: 'Dr. Sen', poltu: 'Poltu', nitai: 'Nitai-dadu' };
+export const onStage = key => !!run?.S.actors.some(a => a.key === key); // so nobody is in two places at once
 
-export function stopScene() { if (!run) return; run.S.T.dead = true; for (const p of run.S.used) { p.act = false; if (p === fox) p.on = false; } bench.fill(0); porch.fill(0); for (const k of ['lady', 'babu', 'kamala', 'nimai', 'rahim']) resident(k).talk = 0; night.train = null; run = null; ui.sub(); ui.focus(null); }
+export function stopScene() { if (!run) return; run.S.T.dead = true; for (const p of run.S.used) { p.act = false; if (p === fox) p.on = false; } bench.fill(0); porch.fill(0); for (const k of ['lady', 'babu', 'kamala', 'nimai', 'rahim', 'poltu', 'nitai']) resident(k).talk = 0; night.train = null; run = null; ui.sub(); ui.focus(null); }
 // w: { L, R, mid, night, h, rain, wind, idle, user, seen: [ids], mark(id), folk }
 export function stepScene(dt, w) {
   night.open = clamp(night.open + (w.night && !night.hush ? dt * 0.12 : -dt * (night.hush ? 3 : 0.3))); night.hush = Math.max(0, night.hush - dt);
@@ -80,7 +81,7 @@ export function stepScene(dt, w) {
 }
 let asked = new URLSearchParams(location.search).get('scene'); // ?scene=kite previews one
 export function drawScene(c, t) {
-  if (!run || !A) return; const S = run.S, all = [...S.actors.map(a => [a.y, () => (a.key === 'haru' ? neighbour(c, 2, a.x, a.y - Math.abs(Math.sin(a.step)) * 3 * a.walk, 1, t, a.talk, t % 3.7 < 0.13, a.hi) : a.cow ? cattle(c, a.cow, a.x, a.y, a, t) : a.key === 'cycle' ? rickshaw(c, a.x, a.y, a, t) : cast(c, a, t))]), ...S.props.filter(p => !p.gone).map(p => [p.y, () => p.draw(c, t, p)])];
+  if (!run || !A) return; const S = run.S, all = [...S.actors.map(a => [a.y, () => (a.key === 'haru' ? neighbour(c, 2, a.x, a.y - Math.abs(Math.sin(a.step)) * 3 * a.walk, 1, t, a.talk, t % 3.7 < 0.13, a.hi) : a.key === 'sen' ? (c.translate(a.x, 0), c.scale(-a.dir, 1), neighbour(c, 1, 0, a.y - Math.abs(Math.sin(a.step)) * 3 * a.walk, a.k ?? 1, t, a.talk, t % 3.9 < 0.13, a.hi)) : a.cow ? cattle(c, a.cow, a.x, a.y, a, t) : a.key === 'cycle' ? rickshaw(c, a.x, a.y, a, t) : cast(c, a, t))]), ...S.props.filter(p => !p.gone).map(p => [p.y, () => p.draw(c, t, p)])];
   for (const [, f] of all.sort((a, b) => a[0] - b[0])) { c.save(); f(); c.restore(); }
 }
 export function actorAt(x, y) { const a = run?.S.actors.find(a => Math.abs(x - a.x) < 30 && y < a.y + 6 && y > a.y - 140); if (a) { a.hi = 1; a.tag = 1; } return a; }
@@ -173,6 +174,34 @@ export const SCENES = [
     const o = { x: LAMP - 35, y: G - 176, turn: 0, fly: 0 }, p = S.pet(putu, S.view.R + 50, G + 58, -1); S.prop(G + 40, (c, t) => { const f = o.fly > 0 ? Math.sin(t * 15) : 0; c.translate(o.x, o.y); if (o.fly) for (const d of [-1, 1]) { c.fillStyle = '#d8bd90'; c.beginPath(); c.moveTo(d * 5, -20); c.quadraticCurveTo(d * 26, -30 - f * 16, d * 42, -14 - f * 26); c.quadraticCurveTo(d * 20, -8 - f * 6, d * 5, -8); c.fill(); } put(c, A.owl, 0, 0); put(c, A.face, Math.sin(o.turn) * 4, -31, Math.sin(t * 0.7) * 0.12 + o.turn * 0.25); });
     hoot(); await S.walk(p, x + 58, 52); p.ph = 'sit'; await S.tell('Putu has been watching the owl for one hour.'); await S.tween(o, { turn: 1 }, 0.8); hoot(); await S.tell('The owl has been watching Putu for two hours.'); await S.tween(o, { turn: -1 }, 1.2); p.hi = 1; mew(); await S.wait(0.8); await S.tell('Both of them are looking for mice.'); o.fly = 1; await S.tween(o, { x: S.view.L - 120, y: G - 420 }, 2.6); await S.out(p, 1, 60);
   } },
+  // Rini's own stories
+  { id: 'onecup', bn: 'আর এক কাপ?', en: 'One More Cup?', at: AT.tea - 40, when: w => day(w), async play(S, x) {
+    const rini = async s => { bench[2] = 1; await S.say(null, s, 'Rini'); bench[2] = 0; }, haru = s => S.say(null, s, 'Haru-da'), fruit = []; porch[2] = 1;
+    S.prop(G + 90, c => { for (const f of fruit) { c.fillStyle = '#a9c65a'; c.strokeStyle = '#5f7a34'; c.lineWidth = 1.2; c.beginPath(); c.arc(f.x, f.y, 6, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#5b4a30'; c.fillRect(f.x - 1, f.y - 8, 2, 3); } });
+    const give = async () => { const f = { x: AT.tea + 74, y: G - 46 }; fruit.push(f); await Promise.all([S.tween(f, { x: AT.tea - 172 + fruit.length * 11 }, 0.8), (async () => { await S.tween(f, { y: G - 118 }, 0.4); await S.tween(f, { y: G - 50 }, 0.4); })()]); plop(); };
+    await S.wait(0.6); await haru('Rini, will you have another cup of tea?'); await rini('Yes, please, Haru-da. I\'ve got so much to study!'); const d = S.add('sen', S.view.L - 60, G + 62); await S.walk(d, x - 40, 62); d.dir = -1; await S.say(d, 'Rini, how many cups have you had today?'); await rini('One, two, three... This will be my fourth.'); await S.wait(0.4); await S.say(d, 'One cup a day is enough, dear. Have some water now.');
+    await haru('I\'ll give you a guava instead, Rini.'); await give(); await rini('Oh, good! Haru-da, may I have two?'); pip(); await give(); await S.out(d, -1, 56);
+  } },
+  { id: 'boat', bn: 'কাগজের নৌকো', en: 'The Paper Boat', at: POND - 60, cast: ['tuktuki'], when: w => day(w) && dry(w), async play(S, x) {
+    const r = S.add('rini', S.view.L - 50, G + 70), u = S.add('tuktuki', S.view.L - 100, G + 74), b = { x: 0, y: 0, on: 0 };
+    S.prop(G + 69, (c, t) => { if (!b.on) { b.x = r.x + r.dir * 24; b.y = G + 18; } c.translate(b.x, b.y + (b.on ? Math.sin(t * 2) * 1.2 : 0)); c.rotate(b.on ? Math.sin(t * 1.6) * 0.06 : 0); c.fillStyle = '#fffaf0'; c.strokeStyle = 'rgba(74,59,50,.75)'; c.lineWidth = 1.2; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-8, -3); c.lineTo(0, -15); c.lineTo(8, -3); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(-17, -6); c.lineTo(17, -6); c.lineTo(9, 4); c.lineTo(-9, 4); c.closePath(); c.fill(); c.stroke(); c.strokeStyle = '#c8402f'; c.beginPath(); c.moveTo(-6, -2); c.lineTo(5, -2); c.stroke(); });
+    S.walk(u, x - 92, 62); await S.walk(r, x - 24, 62); r.dir = -1; await S.say(r, 'Look, Tuktuki! I made a paper boat.'); await S.say(u, 'What paper did you use, Didi?'); await S.say(r, 'My old maths test paper. I got very low marks in that one.'); r.dir = 1; b.on = 1; await S.tween(b, { x: POND - 44, y: G + 34 }, 0.9); plop(); S.tween(b, { x: POND + 78 }, 9); u.hi = 1; await S.say(u, 'Look how well it floats!'); r.dir = -1; await S.say(r, 'I got better marks in the next test. I\'m keeping that paper!'); r.hi = 1; await S.wait(0.8);
+    await Promise.all([S.out(r, -1, 60), S.out(u, -1, 56)]);
+  } },
+  { id: 'bush', bn: 'স্কুলের নাটক', en: 'The School Play', when: w => day(w) && dry(w), async play(S, x) {
+    const r = S.add('rini', S.view.L - 50, G + 66); S.prop(G + 66.5, (c, t) => put(c, A.branch, r.x + r.dir * 23, G + 36, Math.sin(t * 1.4) * 0.03 + Math.sin(r.step) * 0.05 * r.walk, 0.8, 0.8));
+    await S.walk(r, x - 20, 52); await S.say(r, 'I\'m a bush in our school play. I have to stand very still.'); const d = S.pet(bhulu, S.view.R + 60, G + 74, -1); await S.walk(d, x + 58, 70); await S.tell('Bhulu comes up and sniffs the leafy branch in Rini\'s hand.'); await S.say(r, 'Arre, Bhulu! I\'m not a real bush.'); d.ph = 'sit'; d.t = 0; woof(); await S.wait(0.8); await S.tell('Bhulu sits down beside Rini and won\'t budge.'); r.hi = 1; await S.say(r, 'All right, Bhulu. You can be in the play too!'); d.hi = 1; await Promise.all([S.out(r, -1, 50), (async () => { await S.wait(0.6); await S.out(d, -1, 56); })()]);
+  } },
+  { id: 'class', bn: 'রিনির ক্লাস', en: 'Rini\'s Class', cast: ['bablu', 'tuktuki'], when: w => day(w) && dry(w), async play(S, x) {
+    const r = S.add('rini', S.view.L - 50, G + 64), b = S.add('bablu', S.view.R + 50, G + 70, -1), u = S.add('tuktuki', S.view.R + 100, G + 74, -1); let sum = '7 x 8';
+    S.prop(G + 64.5, c => { c.translate(r.x + r.dir * 27, G + 4); c.fillStyle = '#8a5f38'; c.beginPath(); c.roundRect(-21, -15, 42, 30, 3); c.fill(); c.fillStyle = '#34423f'; c.fillRect(-17, -11, 34, 22); c.fillStyle = '#f6efdc'; c.font = '700 13px Vesper,serif'; c.textAlign = 'center'; c.fillText(sum, 0, 5); });
+    S.walk(b, x + 34, 60); S.walk(u, x + 92, 60); await S.walk(r, x - 72, 56); await S.wait(0.8); await S.say(r, 'Bablu, Tuktuki, class has started! Bablu, what\'s seven times eight?'); await S.say(b, 'Is it... fifty-four?'); u.hi = 1; await S.say(u, 'Fifty-six, Didi!'); pip(); sum = '2 x 2'; await S.say(r, 'Very good, Tuktuki! Bablu, try an easier one. What\'s two times two?'); b.hi = 1; await S.say(b, 'Four! I know that one!'); r.hi = 1; await S.say(r, 'Class is over. You\'ve all passed!'); await Promise.all([S.out(b, 1, 78), S.out(u, 1, 74), S.out(r, -1, 56)]);
+  } },
+  { id: 'guava', bn: 'পল্টুর জন্য একটা পেয়ারা', en: 'A Guava for Poltu', at: AT.doctor + 10, when: w => day(w) && isWaiting('poltu') && isWaiting('nitai'), async play(S, x) {
+    const p = resident('poltu'), n = resident('nitai'), f = { on: false, x: 0, y: 0 }; S.prop(G + 90, c => { if (!f.on) return; c.fillStyle = '#a9c65a'; c.strokeStyle = '#5f7a34'; c.lineWidth = 1.2; c.beginPath(); c.arc(f.x, f.y, 6, 0, 7); c.fill(); c.stroke(); });
+    await S.say(p, 'Nitai-dadu, I fell off a guava tree.'); await S.say(n, 'Does it hurt, son?'); await S.say(p, 'No, Dadu. But I dropped all the guavas!'); const d = S.add('sen', x + 44, G + 26, -1, { k: 0.02 }); await S.tween(d, { k: 1 }, 0.9); await S.say(d, 'Who\'s next?'); p.hi = 1; await S.say(p, 'Please let Nitai-dadu go first.');
+    Object.assign(f, { on: true, x: n.x + 16, y: n.y - 50 }); await Promise.all([S.say(n, 'Thank you, son. Here, this guava is for you.'), S.tween(f, { x: p.x + 16, y: p.y - 44 }, 1.4)]); pip(); p.hi = 1; await S.say(d, 'Poltu, stand on the ground and eat it this time.'); await S.tween(d, { k: 0 }, 0.8);
+  } },
 ];
 
 /* ---------- what is on their minds ---------- */
@@ -180,8 +209,9 @@ export const THOUGHTS = {
   'Kamala-di': 'is piling up her tomatoes to catch the buyers\' eye.', Nimai: 'is counting his fish. One is missing. Where\'s Putu?', 'Rahim-chacha': 'is keeping his sweetest orange aside for a shy customer.', 'Bula-pishi': 'came for salt two hours ago and stayed to chat.', 'Haripada-babu': 'is trying to remember what he came to buy.',
   Shefali: 'is humming a song to herself.', Tuktuki: 'is playing a game. She can only step in the wheel marks on the road.', Bablu: 'has a little frog in his school bag.', 'Gour, the Baul': 'plays a one-stringed instrument as he sings.', 'Kartik the farmer': 'is calling to his bullocks as he walks.', 'Madan\'s rickshaw': 'has a peacock painted on the hood. Madan\'s brother-in-law had planned to paint a tiger.',
   'A stranger': 'has come to ask about a bucket. Bhulu is barking at him.',
+  'Gobinda': 'has his arm in a sling. He slipped in his field and lost a slipper too.', 'Minoti-di': 'has a toothache. Her little girl tied the cloth round her face.', 'Poltu': 'wants to see the plaster on his forehead. Has anyone got a mirror?', 'Nitai-dadu': 'has a cough. His granddaughter knitted that long muffler for him.', 'Subol': 'is showing everyone how big the fish was, bandaged hand and all.',
   Lokkhi: 'is looking for fresh grass.', 'Lokkhi\'s calf': 'is looking for its mother.', Raja: 'is resting beside the plough.', Badshah: 'is still chewing yesterday\'s grass.', 'Kalu, on holiday': 'has been resting in the same spot since Monday.',
-  Bhulu: 'can smell someone cooking lunch nearby.', Soshi: 'is looking for her friend Bhulu.', Putu: 'goes from house to house looking for fish.', 'Bishu-kaka': 'has read the page about sweets four times.', 'Gopal the postman': 'has one letter left to deliver. He\'s resting his feet first.', Rini: 'knows the answer. She is waiting to be asked.',
+  Bhulu: 'can smell someone cooking lunch nearby.', Soshi: 'is looking for her friend Bhulu.', Putu: 'goes from house to house looking for fish.', 'Bishu-kaka': 'has read the page about sweets four times.', 'Gopal the postman': 'has one letter left to deliver. He\'s resting his feet first.', Rini: { tea: 'is taking small sips of her one cup of tea for the day.', read: 'is reading a book with one finger under each word.', write: 'is working out a long sum in her notebook.' },
   Mastermoshai: 'is correcting the newspaper in red ink.', 'Dr. Sen': 'is checking how long Haru-da takes to boil water.', 'Haru-da': 'has made nine hundred cups of tea this month. He checks the smell of every cup.', Mashima: 'lives alone but cooks for six. Neighbours often join her for lunch.', 'The thief': 'waits until ten o\'clock to sneak out.', Fox: 'is hiding near the trees.', 'The locked house': 'has gone quiet upstairs.',
 };
 export const DREAMS = ['Mastermoshai dreams that every pupil has finished the homework.', 'Dr. Sen dreams that every clock shows the same time.', 'Haru-da dreams that someone else is making tea for him at home.', 'Mashima dreams that guests are sitting in all six chairs at her table.', 'Someone upstairs is still awake.'];

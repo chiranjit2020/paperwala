@@ -13,6 +13,9 @@ Preview any moment: `?day=4&time=17&weather=rain` (weather: clear, cloudy, fog, 
 - `js/puzzle.js` the One Round puzzle
 - `js/torn.js` the Torn Page puzzle
 - `js/count.js` the anonymous player counter
+- `js/store.js` saves progress in localStorage, with a second copy in IndexedDB
+- `js/protest.js` the neighbours complain after a missed paper or three nights of unlit lamps (preview with `?missed=both`)
+- `js/cinema.js` short scenes in the lane (preview with `?scene=onecup`, `boat`, `bush`, `class` or `guava`)
 - `js/words.js` the word of the day, in English and Bengali
 - `js/earn.js` ads (off until an AdSense id is set; preview with `?ads=test`)
 - `tools/news.mjs` collects real headlines into `news.json`

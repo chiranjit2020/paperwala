@@ -282,18 +282,26 @@ function cup(c, x, y, t) {
 }
 const sipping = k => ease(Math.max(0, Math.min(1, k * 6, (1 - k) * 6)));
 
-// s: { talk, greet, blink }
+// her school book held open, or the notebook on her knees
+function book(c, x, y, act, t) {
+  c.save(); c.translate(x, y); c.rotate(act === 'write' ? 0.05 : 0.22); c.lineWidth = 1.1; c.strokeStyle = 'rgba(74,48,34,.7)'; c.lineJoin = 'round';
+  if (act === 'write') { c.fillStyle = '#fbf5e6'; c.beginPath(); c.moveTo(-15, -2); c.lineTo(13, -4); c.lineTo(16, 3); c.lineTo(-13, 5); c.closePath(); c.fill(); c.stroke(); }
+  else { c.fillStyle = '#a8432f'; c.beginPath(); c.moveTo(-9, -13); c.lineTo(9, -13); c.lineTo(9, 11); c.lineTo(-9, 11); c.closePath(); c.fill(); c.stroke(); const flip = (t * 0.11) % 1, w = flip > 0.94 ? Math.cos((flip - 0.94) * 52) : 1; c.fillStyle = '#fbf5e6'; c.beginPath(); c.moveTo(-9, -12); c.lineTo(-9 - 6 * w, -15); c.lineTo(-9 - 6 * w, 8); c.lineTo(-9, 11); c.closePath(); c.fill(); c.stroke(); c.fillStyle = '#f3d27a'; c.fillRect(-3, -7, 8, 5); }
+  c.restore();
+}
+// s: { talk, greet, blink, act } act is only for Rini: tea, read or write
 export function sitter(c, i, x, y, t, s) {
   const f = P.bench[i], face1 = BENCH[i].face, br = Math.sin(t * 1.7 + i * 2) * 0.6, hip = [0, -37], neck = [1, -79 - br];
   c.save(); c.translate(x, y); c.scale(face1 * 1.06, 1.06); c.lineCap = c.lineJoin = 'round';
   for (const [q, o] of [[17, 0], [25, 1]]) { const tap = i === 2 && o ? Math.max(0, Math.sin(t * 3)) * 2 : 0, l = bend([hip[0] + o * 2, hip[1]], [q, -6 - tap], 28, 31, -1); put(c, f.th, hip[0] + o * 2, hip[1], l.a1); put(c, f.sh, ...l.m, l.a2); put(c, P.shoe, q, -3 - tap, 0, 0.9, 0.9); }
   put(c, f.body, ...hip, -0.02, 1, 1 + br * 0.008);
-  const k = (t * 0.13 + i * 0.41) % 1, sip = i ? sipping((k - 0.55) / 0.25) : 0, g = s.greet > 0 ? ease(Math.min(1, s.greet * 4, (1 - s.greet) * 4)) : 0;
-  const nod = (s.talk ? Math.sin(t * 9) * 0.04 : 0) + Math.sin(t * 0.8 + i * 3) * 0.04 - sip * 0.16 + (i ? 0 : 0.1 * (1 - g)) - g * 0.08;
+  const busy = s.act === 'read' || s.act === 'write', k = (t * 0.13 + i * 0.41) % 1, sip = i && !busy ? sipping((k - 0.55) / 0.25) : 0, g = s.greet > 0 ? ease(Math.min(1, s.greet * 4, (1 - s.greet) * 4)) : 0;
+  const nod = (s.talk ? Math.sin(t * 9) * 0.04 : 0) + Math.sin(t * 0.8 + i * 3) * 0.04 - sip * 0.16 + (i && !busy ? 0 : 0.1 * (1 - g)) - g * 0.08;
   put(c, f.head, ...neck, nod, HEAD, HEAD); face(c, ...neck, nod, { brow: f.brow, lash: f.lash, blink: s.blink, mouth: s.talk ? Math.abs(Math.sin(t * 11)) : 0 });
-  const sh = [1, -71 - br]; let h = i ? v2([23, -50], [17, -83], sip) : [25, -56]; h = v2(h, [27, -94], i ? g : g * 0.4);
-  const b = bend(sh, h, 21, 22, 1); put(c, f.up, ...sh, b.a1);
-  if (i) cup(c, b.end[0] + 3, b.end[1] - 2, t); else { const turn = (t * 0.15) % 1, w = turn > 0.9 ? Math.abs(Math.cos((turn - 0.9) * 31.4)) * 0.5 + 0.5 : 1; put(c, P.sheet, b.end[0] + 5, b.end[1] - 6, 0.1 + Math.sin(t * 1.1) * 0.02, w, 1); }
+  const sh = [1, -71 - br]; let h = busy ? (s.act === 'write' ? [22 + Math.sin(t * 5) * 2.5, -47 + Math.sin(t * 9)] : [24, -54]) : i ? v2([23, -50], [17, -83], sip) : [25, -56]; h = v2(h, [27, -94], i ? g : g * 0.4);
+  if (busy) book(c, s.act === 'write' ? 24 : 30, s.act === 'write' ? -41 : -60, s.act, t);
+  const b = bend(sh, h, 21, 22, 1); put(c, f.up, ...sh, b.a1); if (s.act === 'write') line(c, [[b.end[0] + 2, b.end[1] + 4], [b.end[0] - 3, b.end[1] - 9]], 2.2, '#d9902f');
+  if (busy) ; else if (i) cup(c, b.end[0] + 3, b.end[1] - 2, t); else { const turn = (t * 0.15) % 1, w = turn > 0.9 ? Math.abs(Math.cos((turn - 0.9) * 31.4)) * 0.5 + 0.5 : 1; put(c, P.sheet, b.end[0] + 5, b.end[1] - 6, 0.1 + Math.sin(t * 1.1) * 0.02, w, 1); }
   put(c, f.fo, ...b.m, b.a2); put(c, f.ha, ...b.end); c.restore();
 }
 

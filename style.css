@@ -289,14 +289,25 @@ body:has(#alt:not([hidden])) #alt{margin-left:max(-92px,calc(-25vw + 5px))}
 #about{position:fixed;top:calc(6px + env(safe-area-inset-top));right:calc(94px + env(safe-area-inset-right));width:44px;height:44px;padding:12px;color:var(--over);transition:opacity .4s}
 #about svg{width:20px;height:20px;display:block}
 #title h1{max-width:calc(100% - 126px)}
-.wx{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;margin-top:-8px}
+.wx{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;min-height:44px;margin-top:-8px} /* as tall as the button, also when it is hidden */
 #title .wx p{margin:0}
 #mine{border:0;background:none;color:inherit;font-size:14px;min-height:44px;padding:0 6px;margin-left:-6px;text-align:left;text-shadow:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 @media (max-width:600px),(max-height:480px){#title p,#mine{line-height:1.5}#title #when{margin-top:4px}.wx{margin-top:-11.5px}}
-/* the loader: a small bicycle on plain paper. Each wheel is its own svg so it keeps turning while the village is painted */
+/* the loader: a small bicycle, a lantern or a cup of tea on plain paper. Each moving part is its own svg so it keeps turning while the village is painted */
 #loader{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:16px;background:#f6efe0;color:#4a3b32;transition:opacity .5s}
 .bike{position:relative;width:120px;height:74px}
-.bike svg{position:absolute;inset:0;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#loader :is(.lamp,.cup),#loader:is([data-k="1"],[data-k="2"]) .bike{display:none}
+#loader[data-k="1"] .lamp,#loader[data-k="2"] .cup{display:block}
+#loader .lamp{position:relative;width:60px;height:90px;transform-origin:50% 0;animation:swing 2.8s ease-in-out infinite alternate;will-change:transform}
+#loader .cup{position:relative;width:90px;height:90px}
+.flame{transform-origin:50% 70%;animation:flicker 1.1s ease-in-out infinite alternate;will-change:transform,opacity}
+.steam{animation:steam 2.4s linear infinite both;will-change:transform,opacity}
+.steam:nth-child(3){animation-delay:.5s}
+.steam:nth-child(4){animation-delay:1s}
+@keyframes swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes flicker{from{transform:scale(.86,.8);opacity:.7}to{transform:none;opacity:1}}
+@keyframes steam{0%{transform:translateY(8px);opacity:0}40%{opacity:.8}100%{transform:translateY(-8px);opacity:0}}
+:is(.bike,.lamp,.cup) svg{position:absolute;inset:0;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .bike .wheel{width:44px;height:44px;inset:28px auto auto 2px;animation:wheel 1.5s linear infinite;will-change:transform}
 .bike .wheel+.wheel{left:74px}
 #loader p{margin:0;font-size:16px}
@@ -306,3 +317,9 @@ body:not(.loading) #loader{opacity:0;pointer-events:none}
 .dots i:nth-child(2){animation-delay:.25s}
 .dots i:nth-child(3){animation-delay:.5s}
 @keyframes dot{0%,70%,100%{opacity:.1}30%{opacity:1}}
+/* the day counter: a leaf from a wall calendar, always in the corner, on the ride too */
+#days{position:fixed;top:calc(54px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));min-width:36px;padding:5px 6px 1px;border:1.9px solid var(--over);border-radius:6px;background:color-mix(in srgb,var(--halo) 45%,transparent);color:var(--over);text-align:center;pointer-events:none;transition:opacity .4s}
+#days:before{content:"";position:absolute;top:-5px;left:9px;right:9px;height:7px;border:solid var(--over);border-width:0 1.9px}
+#days span{display:block;font-size:12px;line-height:1.2}
+#days b{display:block;font-size:19px;line-height:1.15;font-variant-numeric:lining-nums tabular-nums}
+#title.away~#days{opacity:0}

@@ -400,3 +400,31 @@ export const ASIDES = {
   'Haripada-babu': 'has been coming to the bajar every day for years. He still hasn\'t bought anything.',
   Putu: 'was inside the locked shop a minute ago. Now she\'s outside.',
 };
+
+/* ---------- the morning after missed papers or unlit lamps ---------- */
+// By person: 0 Mastermoshai, 1 Dr. Sen, 2 Haru-da, 3 Mashima. days: more than one paper missed. The last lamp line asks him to come tonight.
+export const CROSS = {
+  paper: [
+    ['You forgot my paper yesterday, son. I had to borrow Haru\'s copy.', 'I sat on the verandah with my glasses on, son. Where was yesterday\'s paper?', 'You missed my house yesterday, son. Have you got a copy of yesterday\'s paper?'],
+    ['I like to read before I see my patients. You didn\'t bring my paper yesterday.', 'My patients kept asking for yesterday\'s paper. Why didn\'t you bring it?', 'I looked for yesterday\'s paper twice. Did you forget to leave it here?'],
+    ['Where were you yesterday? Everyone at the stall wanted the paper.', 'You missed the stall yesterday! Even the last customer asked for the paper.', 'Yesterday the boys waited through two cups of tea for the sports page!'],
+    ['I went to the gate three times yesterday, dear. You didn\'t bring my paper.', 'Did you forget me yesterday, dear? I kept waiting for my paper.', 'You didn\'t come yesterday, dear. I had to go next door to read the paper.'],
+  ],
+  days: [
+    ['No paper for so many days, son. We were beginning to worry. Are you all right?', 'You\'ve missed several days, son. I asked Haru if he\'d heard from you. Are you well?'],
+    ['You haven\'t brought the paper for days. Have you been keeping well?', 'I\'ve had no paper for days. I was worried about you. How are you feeling?'],
+    ['No paper at the stall for days! We were all worried. What happened?', 'For days now my customers have been asking about you and the paper. All well?'],
+    ['So many days without a paper, dear! I was worried. Have you been ill?', 'You haven\'t brought my paper for days, dear. Is everything all right at home?'],
+  ],
+  lamps: [
+    ['You haven\'t lit the lamps these past few nights, son. I can hardly see the steps.', 'Must I remind you, son? The lamps have been out for several nights now.', 'Please come after sunset tonight and light all the lamps, son.'],
+    ['The lamps have been out for several nights. My patients can barely see the gate.', 'You haven\'t lit the lamps these past few nights. Is everything all right?', 'Please come after sunset tonight to light the lamps. My patients walk home.'],
+    ['So many nights without the lamps! Everyone at the stall is asking for you.', 'You keep leaving the lamps unlit night after night! Come light them and have some tea.', 'Come after sunset tonight and light the lamps. I\'ll keep some tea for you.'],
+    ['You haven\'t lit the lamps these past few nights, dear. I nearly fell yesterday.', 'So many nights without the lamps, dear! How am I to find Mishti in the dark?', 'Do come after sunset tonight and light the lamps, dear. I\'ll be at the gate.'],
+  ],
+  sorry: ['I\'m sorry, everyone.', 'I\'m sorry I missed work.', 'Please forgive me.'],
+  unwell: ['I wasn\'t well.', 'I was feeling unwell.'],
+  forgive: ['It\'s all right, dear. I\'m glad you came and told us.', 'There, dear, I\'m not cross any more. Have you had breakfast?', 'Of course I forgive you, dear. Just let us know next time.', 'All right, son. No need to say sorry again. Come and sit with me.'],
+  care: ['Oh dear, are you feeling better now? Come, sit down for a bit.', 'Have you eaten anything, dear? I\'ll get you some puffed rice.', 'If you\'re still feeling weak, son, go home and rest. We\'ll manage.'],
+  signs: { paper: ['OUR PAPER?', 'PAPERS PLEASE', 'BRING OUR PAPERS'], lamps: ['LIGHT THE LAMPS', 'LANE TOO DARK', 'LAMPS PLEASE'] },
+};
