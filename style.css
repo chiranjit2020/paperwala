@@ -293,9 +293,16 @@ body:has(#alt:not([hidden])) #alt{margin-left:max(-92px,calc(-25vw + 5px))}
 #title .wx p{margin:0}
 #mine{border:0;background:none;color:inherit;font-size:14px;min-height:44px;padding:0 6px;margin-left:-6px;text-align:left;text-shadow:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 @media (max-width:600px),(max-height:480px){#title p,#mine{line-height:1.5}#title #when{margin-top:4px}.wx{margin-top:-11.5px}}
-/* the loader: one wheel on plain paper */
+/* the loader: a small bicycle on plain paper. Each wheel is its own svg so it keeps turning while the village is painted */
 #loader{position:fixed;inset:0;z-index:50;display:grid;place-content:center;justify-items:center;gap:16px;background:#f6efe0;color:#4a3b32;transition:opacity .5s}
-#loader svg{width:58px;height:58px;animation:wheel 1.5s linear infinite;will-change:transform}
+.bike{position:relative;width:120px;height:74px}
+.bike svg{position:absolute;inset:0;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.bike .wheel{width:44px;height:44px;inset:28px auto auto 2px;animation:wheel 1.5s linear infinite;will-change:transform}
+.bike .wheel+.wheel{left:74px}
 #loader p{margin:0;font-size:16px}
 body:not(.loading) #loader{opacity:0;pointer-events:none}
 @keyframes wheel{to{transform:rotate(1turn)}}
+.dots i{display:inline-block;margin-left:1px;font-style:normal;animation:dot 1.5s ease-in-out infinite both;will-change:opacity}
+.dots i:nth-child(2){animation-delay:.25s}
+.dots i:nth-child(3){animation-delay:.5s}
+@keyframes dot{0%,70%,100%{opacity:.1}30%{opacity:1}}
