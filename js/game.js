@@ -41,10 +41,12 @@ if (test) { const o = DAYS[test - 2]?.talk.flatMap(t => t.o || []).find(o => o.h
 save.words ||= {};
 if (test) save.words = Object.fromEntries(Array.from({ length: Math.min(test - 1, WORDS.length) }, (_, i) => [i, 1]));
 audio.on = save.sound;
-// The paper reaches the village at 6 in the morning, so the paperwala's day runs from 6 to 6. Nothing is delivered between midnight and 6.
-const PRESS = 6, paperDate = () => new Date(Date.now() - PRESS * 36e5), paperDay = () => key(paperDate());
+// The paper reaches the village at 6 in the morning, so the paperwala's day runs from 6 to 6. Nothing is delivered before 6 or after noon.
+const PRESS = 6, NOON = 12, paperDate = () => new Date(Date.now() - PRESS * 36e5), paperDay = () => key(paperDate());
 const early = () => (test ? false : new Date().getHours() < PRESS) || (new URLSearchParams(location.search).has('time') && hour() < PRESS);
-const opened = paperDay(), finished = () => save.last === paperDay(), practice = () => finished() || early();
+const opened = paperDay(), finished = () => save.last === paperDay();
+// From noon it is too late for papers. A round that has begun may still be finished.
+const tooLate = () => (!test || new URLSearchParams(location.search).has('time')) && hour() >= NOON, shut = () => early() || tooLate(), practice = () => finished() || shut();
 let day = save.done + (finished() ? 0 : 1);
 
 /* ---------- painted sprites ---------- */
@@ -692,7 +694,7 @@ function nightDone() {
   counter.count('night-round');
   save.night = save.lit = nightKey(); keep(); [523, 440, 392, 330].forEach((f, i) => tone(f, 1.4, 0.035, i * 0.3));
   $('eline').textContent = 'The lane is lit.'; $('egrow').textContent = 'Someone upstairs is still awake.'; $('eword').hidden = $('stamp').hidden = true;
-  $('eback').textContent = practice() ? nextBundle() : 'Today\'s papers are still waiting for you.'; $('again').hidden = true; $('close').textContent = 'Good night'; show('end');
+  $('eback').textContent = nextBundle(); $('again').hidden = true; $('close').textContent = 'Good night'; show('end');
 }
 
 /* ---------- the neighbours are cross ---------- */
@@ -727,8 +729,8 @@ function home() {
   if (view.user) return;
   $('when').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
   $('air').textContent = `${report()} ${sky.place?.mine ? 'where you are' : 'in the village'}`; $('mine').hidden = !!sky.place?.mine;
-  waiting = early(); $('wait').hidden = !waiting; if (waiting) me.papers = 0;
-  const n = waiting && !finished() ? day - 1 : day; $('days').hidden = !n; $('days').lastChild.textContent = n; $('days').setAttribute('aria-label', `Day ${n}`); // a new day starts only when its papers come
+  waiting = shut(); $('wait').hidden = !waiting; $('wait').textContent = early() ? 'Papers come at 6 am.' : 'Papers come tomorrow at 6 am.'; me.papers = waiting || finished() ? 0 : 5;
+  const n = early() && !finished() ? day - 1 : day; $('days').hidden = !n; $('days').lastChild.textContent = n; $('days').setAttribute('aria-label', `Day ${n}`); // a new day starts only when its papers come
   const lamps = late() && save.night !== nightKey(), done = practice(), puzzle = finished() ? 'Another puzzle' : waiting ? 'Practice puzzle' : 'Open the bundle';
   $('go').hidden = false; $('go').textContent = lamps && done ? 'Light the lamps' : puzzle;
   $('alt').hidden = !lamps; $('alt').textContent = done ? puzzle : 'Light the lamps';
@@ -890,7 +892,7 @@ function loop(now) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (paperDay() !== opened && mode === 'idle' && !delivering) location.reload(); else refresh(newSky); });
 // a page left open notices midnight and 6 o'clock by itself
-setInterval(() => { if (document.hidden || mode !== 'idle' || delivering || document.querySelector('.veil:not([hidden])')) return; if (paperDay() !== opened) location.reload(); else if (early() !== waiting) home(); }, 15e3);
+setInterval(() => { if (document.hidden || mode !== 'idle' || delivering || document.querySelector('.veil:not([hidden])')) return; if (paperDay() !== opened) location.reload(); else if (shut() !== waiting) home(); }, 15e3);
 setInterval(() => { if (!document.hidden) refresh(newSky); }, 10 * 60e3);
 addEventListener('resize', size);
 await new Promise(r => { requestAnimationFrame(() => setTimeout(r)); setTimeout(r, 400); }); // let the loader appear before the painting starts
