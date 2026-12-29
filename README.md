@@ -10,6 +10,7 @@ Preview any moment: `?day=4&time=17&weather=rain` (weather: clear, cloudy, fog, 
 
 - `js/content.js` story text and newspaper ads
 - `js/paint.js`, `js/people.js` artwork and characters
+- `js/clay.js` a trial of Rini as a stop-motion clay puppet (only loads with `?clay=rini`)
 - `js/puzzle.js` the One Round puzzle
 - `js/torn.js` the Torn Page puzzle
 - `js/cross.js` the Wednesday crossword (preview with `?puzzle=crossword`)
