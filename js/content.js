@@ -500,3 +500,15 @@ export const DUSTBIN = {
   pick: {"wrapper": ["The biscuit wrapper is in the dustbin now.", "The wind can't blow that wrapper across the lane now."], "peel": ["You put the banana peel in the dustbin.", "Now no one will slip on that banana peel."], "cup": ["The paper cup is in the dustbin now.", "You picked up the empty cup and put it in the dustbin."]},
   scene: {"bablu1": "I like this biscuit. It's so crunchy!", "tell1": "Bablu drops the biscuit wrapper on the lane.", "tuktuki1": "Bablu, you dropped your wrapper. There's a dustbin just here.", "bablu2": "Oh, I hadn't seen the new dustbin. I'll pick up the wrapper.", "tell2": "Bablu puts the wrapper in the dustbin.", "tuktuki2": "I'm glad you picked it up. Mishti the goat could have eaten it!", "bablu3": "From now on, I'll keep wrappers in my pocket till I find a dustbin."},
 };
+
+// The brick house: what the workers say when they are tapped, and the finished house.
+export const BUILD = {
+  plot: {"karim": "I've marked the four corners of the house with pegs.", "lakhan": "I'm working along the string for the foundation.", "shibu": "We've just unloaded the first lot of bricks.", "moyna": "I'll clear a little space here for the sand and cement."},
+  walls: {"karim": "I check each row of bricks to see if it's straight.", "lakhan": "I'm mixing sand and cement for the next row of bricks.", "shibu": "I'll pass the bricks to Karim-mistri.", "moyna": "It's easier to carry the pan on my head with a folded cloth under it."},
+  frames: {"karim": "Let me check the door frame once more before we fix it in place.", "lakhan": "I'll hammer in the last two nails on this window frame.", "shibu": "I'm holding the frame steady while Lakhan works.", "moyna": "I've brought some cement to fill the gaps around the frames."},
+  roof: {"karim": "We'll finish laying the roof by this evening.", "lakhan": "I'm mixing the stone chips with the sand and cement now.", "shibu": "I'm helping Karim-mistri spread the concrete.", "moyna": "I've carried six pans of concrete up to the roof this morning."},
+  paint: {"karim": "Our work here is done. It's been a good seven days.", "lakhan": "I've put up the old TV antenna on the roof.", "shibu": "I'll load the bamboo poles onto the van.", "moyna": "I've finished painting the wall facing the lane."},
+  hoof: ["Mishti stepped in the wet cement just outside the door.", "The cement has set now. Her little hoof prints will stay there."],
+  antenna: {"bad": ["The picture is still a bit blurred.", "I can hear them, but I can't see their faces clearly.", "There are lines across the screen. Turn it a little more, please."], "good": ["Yes, the picture is clear now!", "That's fine. Leave the antenna there.", "I can see everyone clearly now. Thank you!"]},
+  door: ["A small brick house now stands beside the lane.", "The paint on the front door is still fresh.", "You can hear the TV through the open window."],
+};

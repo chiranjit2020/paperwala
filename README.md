@@ -18,7 +18,7 @@ Preview any moment: `?day=4&time=17&weather=rain` (weather: clear, cloudy, fog, 
 - `js/picnic.js` the bonfire picnic far away in the fields, 30 and 31 December (preview with `?newyear=picnic&time=20` or `?newyear=eve&time=20`)
 - `js/bin.js` the dustbin, and the litter that can be tapped into it
 - `js/bag.js` the bag under the lamp post, a story of nine mornings, and the repair shop beside the tea stall (`?bag=1` to `?bag=10` previews each morning)
-- `js/house.js` the brick house that grows from Day 38 (so far Days 38 to 41)
+- `js/house.js` the brick house that grows from Day 38 to Day 44
 - `js/grove.js` the mango grove, its four children, and the pretend chanda for Saraswati Pujo in the three weeks before it (preview with `?day=4&time=8&pujo=ask`, `again` or `last`)
 - `js/count.js` the anonymous player counter
 - `js/store.js` saves progress in localStorage, with a second copy in IndexedDB
