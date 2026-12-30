@@ -18,7 +18,7 @@ import { missed, gather, disperse, spot, settled, gathered, stepCrowd, drawCrowd
 import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, howl, rainSound, ambient, bed, hum, peep, boom, crackle, giggle, hears, wake } from './sound.js';
 import { picnic, drawPicnic, shinePicnic, picnicAt, CAMP, BOX, SEEN_FROM } from './picnic.js';
 import { chanda, dateOf, preview, call, ready, cheer, letGo, where, stepGrove, drawGrove, drawKids, kidAt } from './grove.js';
-import { festival, lastNight as yearEnd, yearOf, paintDecor, drawDecor, shineDecor, decorLights, stepDecor, decorAt, party, stepSky, drawSky } from './festival.js';
+import { progress, painted, festival, lastNight as yearEnd, yearOf, paintDecor, drawDecor, shineDecor, decorLights, stepDecor, decorAt, party, stepSky, drawSky } from './festival.js';
 import { makeCross, mount as mountCross } from './cross.js';
 import { stepHabits, newDay, casts, wick, other, warm, plate as keptPlate, drawCup, shine } from './habits.js';
 
@@ -79,7 +79,9 @@ function repaint() {
 const wipe = () => { clearTimeout(wiped); wiped = setTimeout(repaint, 60); }; // the canvases come back one after another
 // Not every browser tells, so a small painted mark is looked at now and then.
 const checkMark = () => { if (marked && !wiped && rescues < 5 && !main.isContextLost?.() && !intact()) { rescues++; wipe(); } };
+let hung = 0; const decorate = () => { if (fest) progress(fest, yearEnd(paperDate()), hour()); }; // how far the New Year decorating has got
 function build() {
+  decorate(); hung = painted();
   if (S) { releaseSprites(S.live); releaseSprites(S.skies); releaseSprites(S); releaseSprites(L); }
   const q = Math.min(s * DPR(), 1.5), at = (y, fn) => c => { c.translate(0, -y); fn(c); };
   L = { far: sprite(1760, 290, q, at(FAR_Y, paintFar)) };
@@ -888,7 +890,7 @@ function atGrove(go) {
 }
 let midnight = false;
 function step(dt) {
-  if (fest) { stepDecor(dt); const p = calm || air.rain > 0.3 ? 0 : party(fest, hour(), new Date()); stepSky(dt, p, vw, k => boom(k === 1 ? 0.8 : 0.4)); if (p === 1 && !midnight && hour() < 1 && mode === 'idle' && !playing()) { midnight = true; aside('', NEW_YEAR.midnight); } }
+  if (fest) { decorate(); stepDecor(dt); const p = calm || air.rain > 0.3 ? 0 : party(fest, hour(), new Date()); stepSky(dt, p, vw, k => boom(k === 1 ? 0.8 : 0.4)); if (p === 1 && !midnight && hour() < 1 && mode === 'idle' && !playing()) { midnight = true; aside('', NEW_YEAR.midnight); } }
   clock += dt; const fade = (o, k, r) => { o[k] = Math.max(0, o[k] - dt * r); };
   for (const p of throws) { const was = p.t; p.t += dt * 1.9; if (was < 1 && p.t >= 1) { pip(); buzz(12); if (!p.y) puff('dust', p.b, G + 8, 6, 30); else if (p.y > G - 100) { basket.full = true; p.gone = true; } } }
   if (throws.some(p => p.gone)) throws.splice(0, throws.length, ...throws.filter(p => !p.gone));
@@ -965,7 +967,7 @@ function loop(now) {
   const zz = Math.max(1, view.z) * (calm ? 1 : 1 + 0.085 * clamp(lean) * clamp(lean) * (3 - 2 * clamp(lean))), moved = Math.abs(zz - zoom) > 1e-5; zoom = zz; if (moved && bub) place(true);
   if (!calm) cam = clamp(cam + Math.sin(clock * 0.35) * 3 * (mode === 'idle' && !view.user ? 1 : 0), 0, W - vw); frame(); bars(now);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; barsAt = 0; if (paperDay() !== opened && mode === 'idle' && !delivering) location.reload(); else refresh(newSky); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; barsAt = 0; if (paperDay() !== opened && mode === 'idle' && !delivering) location.reload(); else { if (fest && mode === 'idle' && painted() !== hung) repaint(); refresh(newSky); } });
 // a page left open notices midnight and 6 o'clock by itself
 setInterval(() => { if (document.hidden || mode !== 'idle' || delivering || document.querySelector('.veil:not([hidden])')) return; if (paperDay() !== opened) location.reload(); else if (shut() !== waiting) home(); }, 15e3);
 setInterval(() => { if (!document.hidden) refresh(newSky); }, 10 * 60e3);

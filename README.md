@@ -14,7 +14,7 @@ Preview any moment: `?day=4&time=17&weather=rain` (weather: clear, cloudy, fog, 
 - `js/puzzle.js` the One Round puzzle
 - `js/torn.js` the Torn Page puzzle
 - `js/cross.js` the Wednesday crossword (preview with `?puzzle=crossword`)
-- `js/festival.js` New Year decorations, 30 December to 3 January (preview with `?newyear=eve` or `?newyear=new`)
+- `js/festival.js` New Year decorations, 30 December to 3 January, put up bit by bit until 5 pm on the 31st (preview with `?newyear=eve` or `?newyear=new`)
 - `js/picnic.js` the bonfire picnic far away in the fields, 30 and 31 December (preview with `?newyear=picnic&time=20` or `?newyear=eve&time=20`)
 - `js/grove.js` the mango grove, its four children, and the pretend chanda for Saraswati Pujo in the three weeks before it (preview with `?day=4&time=8&pujo=ask`, `again` or `last`)
 - `js/count.js` the anonymous player counter
