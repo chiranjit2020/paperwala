@@ -138,6 +138,16 @@ export function tree(c, x, g, s = 1, col = '#6d8c58') {
   for (const [dx, dy, r] of [[-44, -118, 46], [42, -122, 48], [0, -168, 56], [-6, -112, 48]])
     wash(c, ell(x + dx * s, g + dy * s, r * s * 1.1, r * s * 0.9), shade(col, R() * 0.2 - 0.05), { a: 0.6, amt: 0.2, depth: 3, rim: 0.22 });
 }
+// A mango: a short thick trunk, one long bough for a swing, and a wide dark crown. It flowers from January and bears fruit from April.
+function mango(c, x, g) {
+  const bark = '#7b6250'; wash(c, [[x - 19, g], [x - 12, g - 34], [x - 13, g - 112], [x + 12, g - 116], [x + 13, g - 40], [x + 22, g]], bark, { depth: 2 });
+  wash(c, [...curve([x + 4, g - 92], [x + 40, g - 128], [x + 98, g - 134]), ...curve([x + 98, g - 141], [x + 40, g - 141], [x + 2, g - 118])], bark, { depth: 2, blooms: 1 }); wash(c, [[x - 6, g - 88], [x - 62, g - 142], [x - 56, g - 150], [x + 2, g - 112]], bark, { depth: 2, blooms: 1 });
+  for (let i = 0; i < 6; i++) ink(c, [[x - 9 + i * 4, g - 8 - R() * 20], [x - 8 + i * 3.4, g - 60 - R() * 40]], 1.2, 0.35, '#43342c');
+  for (const [dx, dy, r, k] of [[-88, -158, 44, 0.16], [90, -166, 44, 0.12], [-46, -152, 44, 0.2], [46, -160, 46, 0.18], [0, -166, 50, 0.1], [-62, -204, 48, 0.02], [62, -208, 48, 0.04], [0, -226, 56, -0.06]]) wash(c, ell(x + dx, g + dy, r * 1.12, r * 0.86, 16), shade('#4f7f4c', k), { a: 0.66, amt: 0.15, depth: 3, rim: 0.24 });
+  for (let i = 0; i < 90; i++) { const a = R() * 6.28, r = Math.sqrt(R()), px = x + Math.cos(a) * r * 122, py = g - 188 + Math.sin(a) * r * 74, d = jit(6); ink(c, curve([px, py], [px + d * 0.7, py + 8], [px + d * 1.3, py + 17], 4), 3, 0.3, i % 3 ? '#2f5a3a' : '#9dba66'); } // long hanging leaves
+  if (M < 3) for (let i = 0; i < 34; i++) { const a = R() * 6.28, r = Math.sqrt(R()), px = x + Math.cos(a) * r * 118, py = g - 196 + Math.sin(a) * r * 68; for (let k = 0; k < 5; k++) wash(c, ell(px + jit(2 + k), py - 11 + k * 3.4, 1.6 + k * 0.7, 1.7, 6), '#e6cf78', { depth: 1, blooms: 0, rim: 0.2, under: false }); }
+  if (M > 2 && M < 6) for (let i = 0; i < 15; i++) { const px = x + (i - 7) * 15 + jit(6), py = g - 136 - R() * 62; ink(c, [[px, py - 16], [px, py - 6]], 1.1, 0.7); wash(c, ell(px, py, 5, 6.6, 9), M === 3 ? '#8fae56' : '#e8b04a', { depth: 1, blooms: 1 }); }
+}
 function tuft(c, x, y, s, col = '#6f8f55') {
   for (let i = -2; i <= 2; i++) ink(c, curve([x + i * 2, y], [x + i * 3 * s, y - 9 * s], [x + i * 6 * s, y - 15 * s], 4), 1.7, 0.7, col);
 }
@@ -299,10 +309,11 @@ export function cloth(c, [, w, h, k]) {
 export const SPRITES = {
   palm: [300, 440, c => palm(c, 140, 434, 335, 24)], palm2: [300, 440, c => palm(c, 165, 434, 350, -22)],
   tree: [300, 310, c => tree(c, 150, 304, 1.28, '#5d8a55')], tree2: [300, 310, c => tree(c, 150, 304, 1.28, '#86a04e')], banana: [180, 200, c => banana(c, 90, 194, 1.02)],
+  mango: [300, 310, c => mango(c, 150, 304)],
 };
-export const PLANTS = [['palm', 170, 1], ['tree', AT.master + 236, 1], ['banana', AT.master + 316, 0.9], ['tree2', AT.doctor - 226, 0.8], ['palm', AT.doctor + 196, 1.02], ['banana', AT.doctor + 160, 0.85],
-  ['palm2', AT.tea - 306, 1.02], ['banana', AT.tea + 186, 0.95], ['tree2', BAJAR - 96, 1.05], ['palm', BAJAR + 300, 0.95], ['tree', BAJAR + 96, 0.95], ['palm', POND + 150, 0.86], ['palm2', POND + 196, 0.72], ['tree', AT.mashi + 236, 1.06], ['tree2', AT.lock - 236, 0.9], ['banana', AT.lock + 154, 1.05], ['palm', AT.lock + 226, 1]]
-  .map(([sp, x, k], i) => ({ sp, x, k, ph: i * 1.7, kick: 0 }));
+export const PLANTS = [['palm', 170, 1], ['mango', AT.master + 236, 0.94], ['banana', AT.master + 316, 0.9], ['mango', AT.doctor - 226, 0.88], ['palm', AT.doctor + 196, 1.02], ['banana', AT.doctor + 160, 0.85],
+  ['palm2', AT.tea - 306, 1.02], ['banana', AT.tea + 186, 0.95], ['tree2', BAJAR - 96, 1.05], ['palm', BAJAR + 300, 0.95], ['tree', BAJAR + 96, 0.95], ['palm', POND + 150, 0.86], ['palm2', POND + 196, 0.72], ['tree', AT.mashi + 236, 1.06], ['tree2', AT.lock - 236, 0.9], ['banana', AT.lock + 154, 1.05], ['palm', AT.lock + 226, 1], ['mango', 798, 0.8], ['mango', 978, 0.84], ['mango', 866, 1.04, [74, 150]]] // the last three and the two mangoes above are the grove; the swing hangs from the biggest
+  .map(([sp, x, k, swing], i) => ({ sp, x, k, swing, ph: i * 1.7, kick: 0 }));
 
 /* ---------- layers, each painted once and then only slid sideways ---------- */
 export function paintFar(c) {
@@ -337,12 +348,13 @@ function palmFar(c, x, g, h) {
   ink(c, curve([x, g], [x + 3, g - h / 2], [x + 12, g - h], 6), 4, 0.45, '#7f9590');
   for (let i = 0; i < 8; i++) { const a = -Math.PI * (i / 7); ink(c, curve([x + 12, g - h], [x + 12 + Math.cos(a) * 26, g - h + Math.sin(a) * 26 - 6], [x + 12 + Math.cos(a) * 46, g - h + Math.sin(a) * 18 + 14], 6), 4.5, 0.42, '#7f9a8c'); }
 }
-export function paintLane(c, day, surface = c) {
+// front: a separate picture for the fence and the milestone, so the children can play behind them
+export function paintLane(c, day, surface = c, front = c) {
   reseed(99);
   // field and ground
   wash(c, [...Array.from({ length: 9 }, (_, i) => [-30 + (i * (W + 60)) / 8, G - 29 + (i % 2 ? -5 : 4)]), [W + 30, H + 30], [-30, H + 30]], SEASON === 'monsoon' ? '#7fae5c' : '#9db25a', { blooms: 80, a: 0.86 });
   haystack(c, 224, G + 4); haystack(c, 1630, G + 4, 1.0); haystack(c, 1694, G + 10, 0.66);
-  fence(c, 800, 1000, G + 22); milestone(c, 912, G + 34); pump(c, PUMP, G + 18); scarecrow(c, 4092, G + 8); fence(c, 3970, 4050, G + 24); fence(c, 4136, 4220, G + 24);
+  fence(front, 800, 1000, G + 22); milestone(front, 912, G + 34); pump(c, PUMP, G + 18); scarecrow(c, 4092, G + 8); fence(c, 3970, 4050, G + 24); fence(c, 4136, 4220, G + 24);
   // pond
   wash(c, ell(POND, G + 14, 118, 18, 22), '#7fa9ae', { blooms: 6 });
   for (const [x, y] of [[-56, 10], [-16, 19], [44, 9], [64, 18]]) wash(surface, ell(POND + x, G + y, 11, 3.6, 9), '#6d9560', { depth: 1, blooms: 1 });

@@ -1,6 +1,6 @@
 import { W, H, G, AT, POND, STALLS, BAJAR, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, dropGrain, freeze, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
-import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_WORD, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS, CROSSWORD, NEW_YEAR } from './content.js';
+import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_WORD, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS, CROSSWORD, NEW_YEAR, CHANDA, PICNIC } from './content.js';
 import { buildPets, pets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
 import { buildTown, stepTown, drawTown, drawTraffic, townAt, napAt, vendorGreets, drawLoad, rickAt, soon, drawNirupama, touched, strangerAt, headlamp } from './town.js';
 import { buildCinema, stepScene, drawScene, drawFar, drawRails, drawTrain, drawTrainLight, night, drawPosts, drawShutter, sceneLights, hushEyes, actorAt, playing, setStage, SCENES, THOUGHTS, DREAMS, LIGHTS, bench, porch, onStage } from './cinema.js';
@@ -15,11 +15,14 @@ import { today } from './news.js';
 import * as counter from './count.js';
 import { load, store } from './store.js';
 import { missed, gather, disperse, spot, settled, gathered, stepCrowd, drawCrowd } from './protest.js';
-import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, howl, rainSound, ambient, bed, hum, peep, boom } from './sound.js';
-import { festival, yearOf, paintDecor, drawDecor, shineDecor, decorLights, stepDecor, decorAt, party, stepSky, drawSky } from './festival.js';
+import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, howl, rainSound, ambient, bed, hum, peep, boom, crackle, giggle, hears, wake } from './sound.js';
+import { picnic, drawPicnic, shinePicnic, picnicAt, CAMP, BOX, SEEN_FROM } from './picnic.js';
+import { chanda, dateOf, preview, call, ready, cheer, letGo, where, stepGrove, drawGrove, drawKids, kidAt } from './grove.js';
+import { festival, lastNight as yearEnd, yearOf, paintDecor, drawDecor, shineDecor, decorLights, stepDecor, decorAt, party, stepSky, drawSky } from './festival.js';
 import { makeCross, mount as mountCross } from './cross.js';
 import { stepHabits, newDay, casts, wick, other, warm, plate as keptPlate, drawCup, shine } from './habits.js';
 
+let clay = null; if (new URLSearchParams(location.search).get('clay') === 'rini') import('./clay.js').then(m => { m.buildClay(); clay = m; }).catch(() => {}); // a trial: Rini in clay
 const $ = id => document.getElementById(id), cv = $('scene'), main = cv.getContext('2d', { alpha: false }), back = document.createElement('canvas'); let ctx = main;
 // Quality: the game times its own frames and paints fewer pixels on a phone that cannot keep up. Once a day it tries one step sharper again.
 const QUALITY = [1, 0.8, 0.65, 0.5], QKEY = 'paperwala.q'; let qual = 0, slow = 0, timed = 0, spent = 0, half = false;
@@ -42,7 +45,7 @@ save = { ...save, ...await load(!test) };
 if (test) { const o = DAYS[test - 2]?.talk.flatMap(t => t.o || []).find(o => o.h); save = { ...save, done: test - 1, last: '', paper: test === 1 ? FIRST_PAPER : o || QUIET_PAPER }; }
 save.words ||= {};
 if (test) save.words = Object.fromEntries(Array.from({ length: Math.min(test - 1, WORDS.length) }, (_, i) => [i, 1]));
-audio.on = save.sound;
+audio.on = save.sound; wake();
 // The paper reaches the village at 6 in the morning, so the paperwala's day runs from 6 to 6. Nothing is delivered before 6 or after noon.
 const PRESS = 6, NOON = 12, paperDate = () => new Date(Date.now() - PRESS * 36e5), paperDay = () => key(paperDate());
 const early = () => (test ? false : new Date().getHours() < PRESS) || (new URLSearchParams(location.search).has('time') && hour() < PRESS);
@@ -80,10 +83,11 @@ function build() {
   const q = Math.min(s * DPR(), 1.5), at = (y, fn) => c => { c.translate(0, -y); fn(c); };
   L = { far: sprite(1760, 290, q, at(FAR_Y, paintFar)) };
   // Paint both layers together so the seeded brush strokes keep their order.
+  const front = {}; L.fence = sprite(240, 90, q, f => { front.x = f; f.translate(-785, 40 - G); // the fence and milestone, in front of the mango grove
   L.surface = sprite(264, 112, q, surface => {
     surface.translate(132 - POND, 76 - G);
-    L.lane = sprite(W, H - LANE_Y, q, at(LANE_Y, c => { paintLane(c, day, surface); if (fest) paintDecor(c, yearOf(paperDate())); }));
-  });
+    L.lane = sprite(W, H - LANE_Y, q, at(LANE_Y, c => { paintLane(c, day, surface, front.x); if (fest) paintDecor(c, yearOf(paperDate())); }));
+  }); });
   L.mid = sprite(MID_W, 150, Math.min(q, 1), at(G - 140, paintMid)); // softer, because it is further away
   reseed(17); S = {};
   for (const k in SPRITES) S[k] = sprite(...SPRITES[k].slice(0, 2), q, SPRITES[k][2]);
@@ -132,7 +136,7 @@ function build() {
     x.fillStyle = '#c18e54'; x.fillRect(60, 66, 30, 48);
     x.fillStyle = '#bd4932'; x.fillRect(49, 109, 40, 10);
   });
-  buildPeople(); buildPets(); buildCrow(); buildTown(); buildCinema();
+  buildPeople(); clay?.buildClay(); buildPets(); buildCrow(); buildTown(); buildCinema();
   mark?.close?.(); { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16); mark = freeze(c); } marked = intact(); // a browser that hides pixels cannot be asked
 }
 let base = 1, out = 1, oy = 0, VH = H; // out < 1 shows more of the village, with more sky above and more grass below
@@ -259,6 +263,7 @@ function nightfall(c, rgb) {
     const pool = (px, y, rx, ry, a) => { px -= cam; if (a < 0.02 || px < -rx - 40 || px > vw + rx + 40) return; x.globalAlpha = Math.min(1, a * f); x.drawImage(S.light, px - rx, y - ry, rx * 2, ry * 2); };
     if (day >= 2) for (const p of LIGHTS) if (p !== LAMP || lampOn) { if (p > cam - 220 && p < cam + vw + 220) { x.globalAlpha = f * 0.85; x.drawImage(S.cone, p - cam - 150, G - 176, 300, 262); } pool(p, G + 76, 215, 58, 0.8); pool(p, G - 150, 120, 110, 0.55); }
     if (night.train !== null) { x.globalAlpha = f * 0.62; x.drawImage(glim, 0, BANK, vw, 64); }
+    if (away) pool(farX(CAMP) + cam, G - 74, 168, 104, away.fire * campSeen);
     LAMPS.forEach(([p, y], i) => { const v = lampK(i); pool(p, y + 26, 190, 150, 0.85 * v); pool(p, G + 70, 170, 46, 0.55 * v); });
     if (!asleep()) { pool(AT.tea - 20, G - 60, 230, 150, 0.8); pool(AT.tea - 20, G + 70, 200, 50, 0.5); } // the stall is open
     pool(AT.lock + 26, G - 198, 90, 90, 0.7 * (0.4 + 0.6 * lampK(4)));
@@ -285,6 +290,16 @@ function railway(c, t) {
   const on = night.train !== null && env.dark > 0.5, y = G - 48, wd = calm ? 0 : wind(), now = [cam.toFixed(1), vw, s, qual, leafKey, day].join(); // without a train the picture is kept until the view moves
   if (on || now !== bankFor) { bankFor = on ? '' : now; strip(bank, t, wd, x => { drawRails(x, vw, farX(0), y); if (on) drawTrain(x, vw, y); }); if (on) strip(glim, t, wd, x => drawTrainLight(x, vw, y)); }
   c.drawImage(bank, 0, BANK, vw, 64);
+}
+// The picnic far away in the fields. The lane is cut out of its picture, the same way as the train.
+const camp = document.createElement('canvas'); let away = null, campSeen = 0;
+function drawCamp(c, t) {
+  campSeen = 0; if (!away) return; const X = farX(CAMP), x0 = X - BOX.w / 2; if (x0 > vw + 40 || x0 + BOX.w < -40) return; campSeen = hid(X) * (1 - air.fog * 0.7);
+  const q = Math.min(1.5, DPR() * s), w = Math.ceil(BOX.w * q), h = Math.ceil(BOX.h * q), x = camp.x ||= camp.getContext('2d'), wd = calm ? 0 : wind(); if (camp.width !== w || camp.height !== h) { camp.width = w; camp.height = h; }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, w, h); x.setTransform(q, 0, 0, q, -x0 * q, -BOX.y * q); drawPicnic(x, X, away, t, env.dark, wd);
+  x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 1; x.translate(-cam, 0); const im = L.lane.c, r = im.width / W, a = Math.max(0, cam + x0), b = Math.min(W, cam + x0 + BOX.w);
+  for (let i = 0; i < 4; i++) { x.drawImage(im, a * r, (BOX.y - LANE_Y) * r, (b - a) * r, BOX.h * r, a, BOX.y, b - a, BOX.h); for (const p of PLANTS) if (Math.abs(nearer(p) - cam - X) < 330) plant(x, p, t, wd); }
+  c.globalAlpha = 1 - air.fog * 0.7; c.drawImage(camp, x0, BOX.y, BOX.w, BOX.h); c.globalAlpha = 1;
 }
 function spill(c, x, strength, width, cycle = false) {
   if (strength < 0.03 || x < cam - width || x > cam + vw + width) return;
@@ -325,7 +340,7 @@ function frame() {
   }
   c.setTransform(d, 0, 0, d, 0, oy * d); c.globalAlpha = 1; c.drawImage(back, 0, -oy, vw, back.height / back.k);
 
-  c.save(); c.translate(vw / 2, GY); c.scale(zoom, zoom); c.translate(-vw / 2, -GY); railway(c, t); c.translate(-cam, 0);
+  c.save(); c.translate(vw / 2, GY); c.scale(zoom, zoom); c.translate(-vw / 2, -GY); railway(c, t); drawCamp(c, t); c.translate(-cam, 0);
   const wd = calm ? 0 : wind();
   for (const p of PLANTS) plant(c, p, t, wd);
   { const im = L.lane.c, r = im.width / W, x0 = Math.max(0, Math.floor(cam) - 2), w = Math.min(W - x0, Math.ceil(vw) + 4), h = G + 144 - LANE_Y; c.drawImage(im, x0 * r, 0, w * r, h * r, x0, LANE_Y, w, h); }
@@ -367,13 +382,15 @@ function frame() {
   else if (day >= 5) { const j = Math.abs(Math.sin(goatHop * Math.PI * 2)) * 24 * goatHop; c.save(); c.translate(GOAT, G + 34 - j); c.rotate(Math.sin(t * 0.9) * 0.012 - goatHop * 0.12); c.drawImage(S.goat.c, -48, -84, 110, 90); c.restore(); }
   const talk = performance.now() < talkEnd ? 1 : 0;
   if (plate && me.x > AT.lock - 60 && !me.toss) { c.save(); c.translate(AT.lock + 28, G - 14); c.fillStyle = '#c9ced0'; c.strokeStyle = 'rgba(60,60,70,.7)'; c.lineWidth = 1.1; c.beginPath(); c.ellipse(0, 0, 21, 5, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#f2e3c0'; for (const z of [-10, 0, 10]) { c.beginPath(); c.ellipse(z, -4, 6, 4, 0.2, 0, 7); c.fill(); c.stroke(); } if (plate === 'note') { c.rotate(-0.15); c.fillStyle = '#fffaf0'; c.fillRect(20, -19, 22, 17); c.strokeRect(20, -19, 22, 17); c.beginPath(); c.moveTo(24, -13); c.lineTo(38, -13); c.moveTo(24, -8); c.lineTo(34, -8); c.stroke(); } c.restore(); }
-  props(c, t); drawTown(c, t, cam, cam + vw, asleep(), bub?.w === 'bajar' ? errand.job.v : -1, talk);
-  if (AT.tea > cam - 60 && AT.tea - 360 < cam + vw) BENCH.forEach((b, i) => !asleep() && !(i === 2 && (riniHome || onStage('rini'))) && sitter(c, i, AT.tea + b.x, G + 12, t, { act: i === 2 ? riniDoes() : '', talk: bench[i] || (bub?.w === i ? talk : 0), greet: benchGreet[i], blink: (t + i * 1.3) % 4.3 < 0.13 }));
+  props(c, t); { const kids = talk && bub?.kid; drawGrove(c, t, cam, cam + vw, nearer(PLANTS.find(p => p.swing)), calm); drawKids(c, t, cam, cam + vw, true, kids); c.drawImage(L.fence.c, 785, G - 40, 240, 90); }
+  drawTown(c, t, cam, cam + vw, asleep(), bub?.w === 'bajar' ? errand.job.v : -1, talk);
+  if (AT.tea > cam - 60 && AT.tea - 360 < cam + vw) BENCH.forEach((b, i) => !asleep() && !(i === 2 && (riniHome || onStage('rini'))) && (i === 2 && clay ? (c, i, ...a) => clay.clayRini(c, ...a) : sitter)(c, i, AT.tea + b.x, G + 12, t, { act: i === 2 ? riniDoes() : '', talk: bench[i] || (bub?.w === i ? talk : 0), greet: benchGreet[i], blink: (t + i * 1.3) % 4.3 < 0.13 }));
   if (tea && (tea.sit > 0 || tea.y < 60)) walker(c, t);
   if (visit && visit.y < 60) onFoot(c, visit.x, G + visit.y, { ...visit, blink: t % 4.1 < 0.12 }, t);
   folk.forEach((f, i) => { if (i === 1) return; if (f.k > 0) neighbour(c, i, HOUSES[i].x + mix(6, 90, f.k) - (i === 2 ? haruGo * 196 : 0), G + mix(2, 20, f.k) - (i === 2 && haruGo > 0 && haruGo < 1 ? Math.abs(Math.sin(haruGo * 20)) * 3 : 0), f.k, t, bub?.s === i && bub.w === undefined && !bub.crowd ? talk : 0, (t + i) % 3.7 < 0.13, f.greet); });
   drawTraffic(c, t, cam, cam + vw); drawScene(c, t); drawPets(c, t); drawCrows(c, t, cam, cam + vw);
   for (const p of throws) { const e = Math.min(1, p.t), x = mix(p.a, p.b, e), y = mix(G - 36, p.y ?? G + 4, e) - Math.sin(e * Math.PI) * (p.y ? 26 : 62); c.save(); c.translate(x, y); c.rotate(e < 1 ? e * 11 : 0.06); c.scale(1, e < 1 ? 1 : 1 - Math.sin(clamp(p.t - 1, 0, 0.3) * 10.5) * 0.35); c.fillStyle = '#fbf4e2'; c.strokeStyle = 'rgba(74,59,50,.75)'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-15, -4, 30, 8, 3); c.fill(); c.stroke(); c.fillStyle = '#c8402f'; c.fillRect(-1.5, -4, 3, 8); c.restore(); }
+  drawKids(c, t, cam, cam + vw, false, talk && bub?.kid);
   drawCrowd(c, t, bub?.crowd ? talk && bub.s : -1, calm);
   if (!gone()) rider(c, me.x, G + 106, { ...me, off: !!tea || !!visit, move: clamp(me.v / 120), blink: t % 4.1 < 0.12 || (t % 4.1 > 0.3 && t % 4.1 < 0.38), wind: clamp(me.v / 150 + wd * 0.5, 0, 1.3) }, t);
   drawLoad(c, errand.load, me.x - 43, G + 40 - me.papers * 5.5, t);
@@ -398,13 +415,14 @@ function frame() {
     c.fillStyle = `rgba(255,244,214,${a})`; c.beginPath(); c.arc(0, 0, 23, -Math.PI / 2, Math.PI / 2); c.ellipse(0, 0, Math.abs(q) * 23, 23, 0, Math.PI / 2, -Math.PI / 2, q > 0); c.fill(); c.fillStyle = `rgba(214,190,150,${a * 0.35 * full})`; for (const [u, v, w] of [[7, -7, 4.5], [11, 5, 3], [3, 9, 2.4]]) { c.beginPath(); c.arc(u, v, w, 0, 7); c.fill(); } c.restore();
   }
   c.save(); c.translate(vw / 2, GY); c.scale(zoom, zoom); c.translate(-vw / 2, -GY);
-  if (env.dark > 0.5) drawFar(c, t, farX, hid, vw);
+  if (env.dark > 0.5) drawFar(c, t, farX, q => away && Math.abs(q - farX(CAMP)) < 150 ? 0 : hid(q), vw);
   if (env.dark > 0.15) { // light on the ground
     const a = clamp((env.dark - 0.15) * 1.35) * (1 - air.fog * 0.45); c.save(); c.translate(-cam, 0); c.globalCompositeOperation = 'lighter';
     for (let i = 0; i < LAMPS.length; i++) spill(c, LAMPS[i][0], a * lampK(i) * 0.4, 96);
     if (!asleep()) spill(c, AT.tea - 12, a * 0.35, 120);
     if (day >= 2) for (const x of LIGHTS) if (x !== LAMP || lampOn) spill(c, x, a * 0.4, 104);
     for (const [x] of sceneLights()) spill(c, x, a, 70);
+    if (away) shinePicnic(c, farX(CAMP) + cam, away, t, clamp(env.dark * 1.4) * campSeen, wd);
     if (fest) shineDecor(c, t, cam - 20, cam + vw + 20, { day, calm, dark: clamp(env.dark * 1.4) }); { const h = headlamp(); if (h) spill(c, h[0] + h[1] * 40, a, 60, true); }
     if (!tea && !visit && !gone()) spill(c, me.x + 66, a, nightRide ? 85 : 58, true);
     c.restore();
@@ -485,8 +503,10 @@ function touch(e) {
   if (scare(x, y, 46)) { caw(2); buzz(8); return; }
   if (fest) { const d = decorAt(x, y); if (d) { buzz(6); if (d === 'star') [784, 988, 1319].forEach((f, i) => tone(f, 0.7, 0.025, i * 0.08)); else if (d === 'balloon') tone(300, 0.16, 0.05, 0, 'sine', 420); else rustle(); if (mode === 'idle') aside('', NEW_YEAR.tap[d]); return; } }
   { const p = petAt(x, y); if (p) { voice(p.who); mind({ fox: 'Fox', putu: 'Putu', bhulu: 'Bhulu', soshi: 'Soshi' }[p.who]); buzz(10); return; } }
+  { const k = kidAt(x, y); if (k) { giggle(); buzz(8); mind(k[0].toUpperCase() + k.slice(1)); return; } }
   { const a = actorAt(x, y); if (a) { tone(660, 0.18, 0.035, 0, 'sine', 780); return; } }
   { const n = napAt(x, y); if (n) { buzz(6); if (mode === 'idle') aside(n, 'is fast asleep.'); return; } }
+  if (away && campSeen > 0.5 && picnicAt(x - cam - farX(CAMP), y)) { if (away.fire > 0.1) { crackle(); if (!hears('picnic')) [262, 330, 392, 523].forEach((f, i) => tone(f, 0.9, 0.025, i * 0.09, 'triangle')); } else rustle(); buzz(6); if (mode === 'idle' && away.people && !away.cheer) aside('', away.fire > 0.5 ? turn(PICNIC.tap[away.party ? 'party' : 'eve']) : PICNIC.day); return; }
   if (mode === 'idle' && asleep()) {
     if (hushEyes((x - cam - vw / 2) * zoom + vw / 2, y, q => farX(q))) { tone(240, 0.3, 0.03, 0, 'sine', 120); return; }
     const i = HOUSES.findIndex(h => Math.abs(x - h.x) < 120 && y > G - h.roof && y < G); if (i >= 0) { if (i === 4) curtain = 1; tone(392, 1.2, 0.025); tone(523, 1.4, 0.02, 0.25); aside('', i === 2 && day >= 3 && warm(true) ? other('stall') || DREAMS[i] : DREAMS[i]); return; }
@@ -513,7 +533,7 @@ function touch(e) {
 const view = { on: false, user: false, x: 0, z: 1, tx: 0, tz: 1, k: 0, v: 0 }, fingers = new Map(), lure = { x: 0, y: 0, k: 0, to: 0, t: 0 }; let press = null, busyAt = 0;
 const gone = () => mode === 'idle' && !nightRide && asleep() && save.night === nightKey(); // lamps lit, he has gone home to bed
 const loading = () => document.body.classList.contains('loading'), FARMOST = () => clamp(innerWidth / base / 2600, 0.6, 1), idle = () => mode === 'idle' && !document.querySelector('.veil:not([hidden])') && !document.body.classList.contains('dim') && !loading();
-const farX = x => x - clamp(cam / Math.max(1, W - vw)) * (Math.max(MID_W, vw) - vw), hid = q => { const x = (q - vw / 2) / zoom + vw / 2 + cam; let a = 1; for (const h of HOUSES) a = Math.min(a, clamp((Math.abs(x - h.x) - 122) / 18)); for (const g of STALLS) a = Math.min(a, clamp((Math.abs(x - g) - 82) / 12)); for (const p of PLANTS) if (p.sp.startsWith('tree')) a = Math.min(a, clamp((Math.abs(x - nearer(p)) - 104 * p.k) / 14)); return a; };
+const farX = x => x - clamp(cam / Math.max(1, W - vw)) * (Math.max(MID_W, vw) - vw), hid = q => { const x = (q - vw / 2) / zoom + vw / 2 + cam; let a = 1; for (const h of HOUSES) a = Math.min(a, clamp((Math.abs(x - h.x) - 122) / 18)); for (const g of STALLS) a = Math.min(a, clamp((Math.abs(x - g) - 82) / 12)); for (const p of PLANTS) if (p.sp.startsWith('tree') || p.sp === 'mango') a = Math.min(a, clamp((Math.abs(x - nearer(p)) - 104 * p.k) / 14)); return a; };
 function steer() { // the hand takes over from the director
   if (view.user) return; Object.assign(view, { on: true, user: true, x: cam + vw / 2, z: zoom * out, k: 1 }); $('title').classList.add('away'); $('go').hidden = $('alt').hidden = true; $('back').hidden = false; if (!save.looked) { save.looked = 1; keep(); }
 }
@@ -564,6 +584,7 @@ function murmur(dt, n, talk) { // the bajar and the tea stall by day, crickets b
   if ((murmurAt -= dt) > 0) return; murmurAt = 0.25;
   const x = cam + vw / 2, by = (a, r) => clamp(1 - Math.max(0, Math.abs(x - a) - vw * 0.2) / r), sheet = document.querySelector('.veil:not([hidden])') ? 0.35 : 1, dry = 1 - air.rain * 0.6, open = !n && env.h > 5.5 && env.h < sky.sunset + 0.8 ? 1 : 0;
   bed('bajar', open * sheet * dry * (0.05 + 0.23 * by(BAJAR, 850))); bed('chat', sheet * (open * dry * (0.03 + 0.17 * by(AT.tea - 200, 650)) + (talk ? 0.035 : 0)));
+  bed('picnic', away?.people && away.fire > 0.5 && !document.body.classList.contains('loading') ? sheet * (0.05 + 0.17 * by(SEEN_FROM, 1100)) : 0); // their song, softly, from across the fields
   bed('night', sheet * (1 - air.rain * 0.75) * 0.17 * clamp((env.dark - 0.45) * 3));
 }
 function stepLife(dt) { // what goes on while nobody is delivering anything
@@ -572,7 +593,7 @@ function stepLife(dt) { // what goes on while nobody is delivering anything
   if (free) folk.forEach((f, i) => { const o = i < 4 && !n && !(i === 1 && onStage('sen')) && !(i === 1 && porch[1] === 0 && playing()) && (porch[i] || Math.sin(clock * 0.07 + i * 2.1) > -0.35 && env.h > 5) ? 1 : 0; if (o !== f.to) f.to = o; });
   newDay(paperDay()); const h = stepHabits(dt, { night: n, free, day, soon: soon(), cam, vw, lure, pets, still: playing() }); if (free && h.porch && !playing()) { if (!folk[1].to) folk[1].greet = 1; folk[1].to = 1; }
   murmur(dt, n, h.talk);
-  stepScene(dt, { L: cam, R: cam + vw, mid: cam + vw / 2, night: n, h: env.h, rain: air.rain, wind: air.wind, idle: idle(), user: view.user, me: me.x, seen: save.films ||= [], rini: !riniHome, mark(id) { save.films = [...save.films.filter(q => q !== id), id]; keep(); } });
+  stepScene(dt, { L: cam, R: cam + vw, mid: cam + vw / 2, night: n, h: env.h, rain: air.rain, wind: air.wind, idle: idle(), user: view.user, me: me.x, seen: save.films ||= [], rini: !riniHome, picnic: away?.people && !away.cheer && away.fire > 0.9 && env.dark > 0.5 ? (away.party ? 'party' : 'eve') : '', mark(id) { save.films = [...save.films.filter(q => q !== id), id]; keep(); } });
   return { linger: free && n && !nightRide, lamp: day >= 2 ? LAMP : AT.tea, fresh };
 }
 function soundIcon() {
@@ -582,7 +603,7 @@ function soundIcon() {
 $('sound').onclick = () => { audio.on = save.sound = !save.sound; soundIcon(); keep(); if (save.sound) bell(); rainSound(sky.rain); };
 
 /* ---------- bubbles ---------- */
-let bub = null, bubAt = 0; const VOICE = [['Rini', 330], ['Nirupama', 262], ['You', 150]];
+let bub = null, bubAt = 0; const VOICE = [['Rini', 330], ['Nirupama', 262], ['You', 150], ['Montu', 430], ['Phuli', 520], ['Jhumpa', 480], ['Laltu', 580]];
 function place(only) {
   const h = HOUSES[bub.s], who = bub.s < 4, b = $('bubble'), w = b.offsetWidth, x = (((bub.at ?? h.x + (bub.s === 1 ? 0 : who ? 90 : 0)) - cam - vw / 2) * zoom + vw / 2) * s, left = clamp(x - w * (who ? 0.62 : 0.5), 16, innerWidth - w - 16);
   b.style.left = left + 'px'; b.style.bottom = Math.min(innerHeight - (GY + (G - (bub.up ?? (bub.s === 1 ? 304 : who ? 154 : h.roof + 4)) - GY) * zoom) * s, innerHeight - b.offsetHeight - 70) + 'px';
@@ -592,6 +613,7 @@ function say(t, done) {
   bub = t; bubAt = performance.now(); if (t.goat) goatAt = true; if (t.s === 4) curtain = 1;
   const words = t.t.split(' '), b = $('bubble'); $('who').textContent = t.by ?? HOUSES[t.s].name;
   $('say').replaceChildren(...words.flatMap((w, i) => { const e = document.createElement('span'); e.textContent = w; e.style.animationDelay = i * 60 + 'ms'; return [e, ' ']; }));
+  document.getElementById('slip')?.remove(); if (t.money || t.slip) { const e = document.createElement('div'), row = (tag, text) => { const n = document.createElement(tag); n.textContent = text; e.append(n); }; e.id = 'slip'; if (t.slip) { const [name, thanks, from, sum, year] = t.slip; e.className = 'receipt'; row('b', `${name} ${year}`); row('span', thanks); row('strong', sum); row('small', from); } else row('small', t.money); $('say').after(e); } $('opts').classList.toggle('money', !!t.money);
   talkEnd = bubAt + words.length * 60 + 250; $('opts').style.animationDelay = Math.min(900, words.length * 40) + 'ms';
   $('opts').replaceChildren(); b.hidden = false; for (const e of [b, $('opts')]) { e.style.animationName = 'none'; void e.offsetWidth; e.style.animationName = ''; } { const k = VOICE.find(([w]) => $('who').textContent.startsWith(w)); if (k) hum(k[1], words.length); else { tone(523, 0.35, 0.035); tone(659, 0.4, 0.03, 0.09); } }
   const close = cb => { b.onclick = null; b.classList.add('out'); setTimeout(() => { b.classList.remove('out'); b.hidden = true; bub = null; cb(); }, 170); };
@@ -615,7 +637,7 @@ function quiz(i, who, lead, done) {
 const teacher = done => quiz(wordNo(), { s: 0 }, w => `Today's word in the Patrika is "${w}". What does it mean?`, done);
 function book() {
   const got = Object.keys(save.words).map(Number).filter(i => WORDS[i]).sort((a, b) => b - a);
-  $('bcount').textContent = got.length ? `${got.length} ${got.length === 1 ? 'word' : 'words'} so far. Tap one to hear it.` : 'Empty for now. Mastermoshai will give you the first word on your round.'; $('films').textContent = save.films?.length ? `Scenes you have seen in the lane: ${save.films.length} of ${SCENES.length}.` : '';
+  $('bcount').textContent = got.length ? `${got.length} ${got.length === 1 ? 'word' : 'words'} so far. Tap one to hear it.` : 'Empty for now. Mastermoshai will give you the first word on your round.'; $('films').textContent = save.films?.length ? `Scenes you have seen in the lane: ${save.films.length} of ${SCENES.filter(q => !q.season).length}.` : '';
   $('blist').replaceChildren(...got.map(i => { const w = WORDS[i], li = document.createElement('li'), b = document.createElement('button'), put = (n, t, k) => { const e = document.createElement(n); e.textContent = t; if (k) e.lang = k; b.append(e, ' '); };
     b.type = 'button'; b.onclick = () => { speak(w.w); buzz(8); }; put('b', w.w); put('i', w.p); put('span', w.en); put('span', w.bn, 'bn'); put('small', w.note.replace(/[[\]]/g, '')); li.append(b); return li; }));
   show('book');
@@ -849,9 +871,19 @@ function ride() {
   if (wednesday) { const i = [1, 0, 3].find(i => !script.some(t => t.s === i)); if (i !== undefined) script = [...script, askClue(i)]; }
   for (const i of [0, 1, 3, 4]) if (!script.some(t => t.s === i)) script = [...script, { s: i, t: fest ? turn(NEW_YEAR[fest][i]) : (i === 3 && keptPlate(day)) || turn(DOOR[i]), ...(i === 4 ? { by: '' } : {}) }]; // everyone has something to say
   Object.assign(errand, { done: false, load: '', job: DAYS[day - 1]?.job || ERRANDS[(day - 1) % ERRANDS.length] });
+  coming = day > 1 ? chanda(save, paperDay()) : null; letGo();
   nightRide = flower = false; visit = null; seeCam = 0; Object.assign(basket, { y: 0, to: 0, full: false, gift: false });
   tea = null; teaCam = haruGo = 0; goatWalk = false; plate = '';
   goatAt = script.some(t => t.goat); Object.assign(me, { x: 130, papers: 5, v: 0 }); throws.length = 0; target = 0; mode = 'ride'; for (const f of folk) f.k = f.to = 0;
+}
+// the children play in the grove while it is light and dry
+const sunny = () => !asleep() && env.h > sky.sunrise + 0.2 && env.h < sky.sunset - 0.2 && air.rain < 0.15, GROVE = 905; let coming = null;
+// They run out and ask for chanda. What he gives is only pretend, and is remembered in the save.
+function atGrove(go) {
+  const A = coming, when = `on ${dateOf(A.pujo)}`, by = (key, more) => ({ s: 0, w: 'grove', kid: key, by: key[0].toUpperCase() + key.slice(1), at: where(key), up: key === 'laltu' ? 92 : 122, ...more }), note = o => { if (preview) return; save.chanda = { year: A.year, ...o }; keep(); };
+  const leave = () => { cheer(); me.wave = 1; letGo(); go(); }, give = n => () => { const [key, lines] = CHANDA.thanks[n]; note({ sum: n }); cheer(); giggle(); buzz([10, 40, 10]); [659, 784, 988].forEach((f, i) => tone(f, 0.6, 0.04, 0.1 + i * 0.09));
+    say(by(key, { t: turn(lines), go: 'Next' }), () => say(by('montu', { t: turn(CHANDA.receipt).replace('{sum}', `₹${n}`), slip: [...CHANDA.slip, `₹${n}`, A.year], go: CHANDA.go }), leave)); };
+  say(by('montu', { t: turn(A.days === 1 ? CHANDA.last : A.again ? CHANDA.again : CHANDA.ask).replace('{when}', when), money: CHANDA.pretend, o: [...[20, 50, 100].map(n => ({ l: `₹${n}`, next: give(n) })), { l: CHANDA.no, next: () => { note({ no: paperDay() }); say(by('montu', { t: turn(CHANDA.reply), go: CHANDA.go }), leave); } }] }), leave);
 }
 let midnight = false;
 function step(dt) {
@@ -861,6 +893,8 @@ function step(dt) {
   if (throws.some(p => p.gone)) throws.splice(0, throws.length, ...throws.filter(p => !p.gone));
   stepCrows(dt, { cam, vw, night: asleep(), rain: air.rain }); if (mode === 'ride' && me.v > 20 && scare(me.x + 70, G + 70, 88)) caw(2); else if (!asleep() && air.rain < 0.3 && Math.random() < dt * 0.02) caw(1 + Math.floor(Math.random() * 2));
   { const x = rickAt(); if (x !== null && scare(x, G + 70, 75) && x > cam && x < cam + vw) caw(1); }
+  away = fest && env ? picnic(fest, yearEnd(paperDate()), hour(), sky.sunset) : null; if (away && air.rain > 0.3) away = null; // rain sends them home
+  stepGrove(dt, { cam, vw, me: me.x, riding: mode === 'ride' && !nightRide, calm, play: !!env && sunny() });
   stepCrowd(dt); stepView(dt); const life = stepLife(dt);
   stepTown(dt, { day, cam, vw, dark: !!env && (env.h > sky.sunset + 0.6 || env.h < sky.sunrise - 0.3), night: asleep(), rain: air.rain, talking: ['stop', 'visit', 'tea'].includes(mode) || playing() });
   stepPets(dt, { cam, vw, me: me.x, riding: mode === 'ride', night: asleep(), rain: air.rain, ...life, stranger: strangerAt(), cry(who) { if (!document.querySelector('.veil:not([hidden])')) voice(who); } });
@@ -889,11 +923,12 @@ function step(dt) {
   if (sky.storm && !calm && Math.random() < dt * 0.07) { flash = 1; stale = true; { let x = 0.15 + Math.random() * 0.7; bolt = Array.from({ length: 9 }, (_, i) => [x += (Math.random() - 0.5) * 0.09, 20 + i * 58]); } tone(62, 2.6, 0.12, 0.7, 'triangle', 38); }
   if (Math.random() < dt * 0.22) ambient(env.dark > 0.6, air.rain);
   if (mode !== 'ride') { me.v = 0; return; }
-  const mart = !nightRide && target === 3 && !errand.done, h = HOUSES[target], stop = mart ? STALLS[errand.job.v] - 104 : h ? h.x - 46 : W - 150, left = stop - me.x, want = clamp(left * 1.6, 22, 240); me.v += (want - me.v) * Math.min(1, dt * (want > me.v ? 1.7 : 7));
+  const mart = !nightRide && target === 3 && !errand.done, kids = !nightRide && target === 1 && coming && me.x <= GROVE && sunny(), h = HOUSES[target], stop = kids ? GROVE : mart ? STALLS[errand.job.v] - 104 : h ? h.x - 46 : W - 150, left = stop - me.x, want = clamp(left * 1.6, 22, 240); me.v += (want - me.v) * Math.min(1, dt * (want > me.v ? 1.7 : 7));
   const v = Math.min(left, me.v * dt); me.x += v; me.roll += v / 29.5; if (left > 95) me.pedal += v / 29.5 * 0.5; rideShift = clamp((me.x - 130) / (W - 300)) * 0.7;
   if (Math.random() < dt * me.v * 0.04 && !air.rain) puff('dust', me.x - 44, G + 104, 1, 8);
-  const t = h && script.find(q => q.s === target); if (t && !mart && target < 4 && left < 230 && !folk[target].to) { folk[target].to = 1; folk[target].greet = 1; if (target === 1) basket.to = 1; }
+  const t = h && script.find(q => q.s === target); if (kids && left < 230) call(GROVE); if (t && !mart && !kids && target < 4 && left < 230 && !folk[target].to) { folk[target].to = 1; folk[target].greet = 1; if (target === 1) basket.to = 1; }
   if (left > 1) return;
+  if (kids) { mode = 'stop'; const wait = setInterval(() => { if (!ready()) return; clearInterval(wait); atGrove(() => { coming = null; mode = 'ride'; }); }, 100); return; }
   if (mart) { mode = 'stop'; errand.done = true; vendorGreets(errand.job.v); return after(450, () => atBajar(() => { mode = 'ride'; })); }
   if (!h && nightRide) { mode = 'idle'; return nightDone(); }
   if (!h) { mode = 'done'; between().then(() => { mode = 'idle'; finish(false); }); return; }

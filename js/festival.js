@@ -1,8 +1,9 @@
-// New Year in the lane: from 30 December to 3 January, every year. (?newyear=eve or ?newyear=new shows it on any day)
+// New Year in the lane: from 30 December to 3 January, every year. (?newyear=eve, ?newyear=new or ?newyear=picnic, the evening before the eve, shows it on any day)
 import { wash, ink, ell, rect, curve, trace, G, AT, BAJAR, LAMP } from './paint.js';
 const ask = new URLSearchParams(location.search).get('newyear'), clamp = v => Math.max(0, Math.min(1, v));
 // day: the paper's date, which runs from 6 to 6
 export function festival(day) { const m = day.getMonth(), d = day.getDate(); return ask ? (ask === 'new' ? 'new' : 'eve') : m === 11 && d >= 30 ? 'eve' : m === 0 && d <= 3 ? 'new' : ''; }
+export const lastNight = day => (ask ? ask === 'eve' : day.getMonth() === 11 && day.getDate() === 31); // the paper's date again
 export const yearOf = day => day.getFullYear() + (day.getMonth() === 11 ? 1 : 0);
 
 const HUES = ['#ff5a4a', '#ffc53d', '#5fd08a', '#58b7ff', '#ff8fc4'], POST = x => x - 35;
