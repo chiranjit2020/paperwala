@@ -1,10 +1,10 @@
 // Painted puppets. Every limb is painted once as a small watercolor sprite, then posed each frame.
-import { wash, ink, ell, curve, rect, rng, reseed, grain, freeze, SEASON, trace } from './paint.js';
+import { wash, ink, ell, curve, rect, rng, reseed, grain, freeze, SEASON, trace, kiln, beat, stride } from './paint.js';
 
 const Q = 3;
 export function part(w, h, ax, ay, fn) {
   const c = document.createElement('canvas'); c.width = w * Q; c.height = h * Q;
-  const x = c.getContext('2d'); x.scale(Q, Q); x.translate(ax, ay); fn(x); grain(x, c.width, c.height);
+  const x = c.getContext('2d'); x.scale(Q, Q); x.translate(ax, ay); x.clay = kiln.on && w < 125; fn(x); if (!x.clay) grain(x, c.width, c.height);
   return { c: freeze(c), w, h, ax, ay };
 }
 export function put(c, p, x, y, rot = 0, sx = 1, sy = 1) {
@@ -169,6 +169,7 @@ export function bend(a, b, l1, l2, dir) { // two-bone reach
 export const HEAD = 1.22;
 export function face(c, x, y, rot, { blink, mouth, brow = '#33241f', lash }) {
   c.save(); c.translate(x, y); c.rotate(rot); c.scale(HEAD, HEAD); c.lineCap = 'round';
+  if (kiln.live && kiln.face) { kiln.face(c, { blink, mouth, brow, lash }); return c.restore(); }
   for (const [q, k] of [[4, 1], [13.500, 0.86]]) {
     c.strokeStyle = '#2b1b16';
     if (blink) { c.lineWidth = 1.4; c.beginPath(); c.arc(q, -14.6, 2.7 * k, 0.25, 2.9); c.stroke(); }
@@ -257,6 +258,7 @@ export function rider(c, x, y, a, t) {
 
 // k: how far out of the door (0-1). Neighbours face left, towards him.
 export function neighbour(c, i, x, y, k, t, talk, blink, greet) {
+  t = beat(t);
   const f = P.folk[i]; if (!f || k <= 0) return;
   const e = ease(k), walk = k < 1 ? Math.abs(Math.sin(k * 14)) * 2.5 : 0, br = Math.sin(t * 1.8 + i) * 0.6;
   c.save(); c.globalAlpha = Math.min(1, k * 2.5); c.translate(x, y - walk);
@@ -291,6 +293,7 @@ function book(c, x, y, act, t) {
 }
 // s: { talk, greet, blink, act } act is only for Rini: tea, read or write
 export function sitter(c, i, x, y, t, s) {
+  t = beat(t);
   const f = P.bench[i], face1 = BENCH[i].face, br = Math.sin(t * 1.7 + i * 2) * 0.6, hip = [0, -37], neck = [1, -79 - br];
   c.save(); c.translate(x, y); c.scale(face1 * 1.06, 1.06); c.lineCap = c.lineJoin = 'round';
   for (const [q, o] of [[17, 0], [25, 1]]) { const tap = i === 2 && o ? Math.max(0, Math.sin(t * 3)) * 2 : 0, l = bend([hip[0] + o * 2, hip[1]], [q, -6 - tap], 28, 31, -1); put(c, f.th, hip[0] + o * 2, hip[1], l.a1); put(c, f.sh, ...l.m, l.a2); put(c, P.shoe, q, -3 - tap, 0, 0.9, 0.9); }
@@ -307,6 +310,7 @@ export function sitter(c, i, x, y, t, s) {
 
 // The paperwala off his bicycle: walking, sitting, drinking. a: { dir, step, sit, cup, sip, walk, blink }
 export function onFoot(c, x, y, a, t) {
+  t = beat(t); a = { ...a, step: stride(a.step) };
   c.save(); c.translate(x, y); c.fillStyle = 'rgba(66,44,70,.22)'; c.beginPath(); c.ellipse(4, 1, 28, 4.5, 0, 0, 7); c.fill(); const z = mix(0.9 + Math.min(1, Math.max(0, (y - 614) / 90)) * 0.1, 1.02, ease(a.sit)); c.scale(z * a.dir, z); c.lineCap = c.lineJoin = 'round';
   const s = ease(a.sit), w = a.walk, br = Math.sin(t * 2) * 0.6, hip = [-2, mix(-73.5 + Math.abs(Math.sin(a.step)) * 3 * w, -36, s)], tilt = mix(-0.32 + w * 0.05, -0.35, s);
   const rot2 = (p, o, r) => [o[0] + p[0] * Math.cos(r) - p[1] * Math.sin(r), o[1] + p[0] * Math.sin(r) + p[1] * Math.cos(r)], sh = rot2([15, -39 + br], hip, tilt), neck = rot2([18, -47 + br], hip, tilt);

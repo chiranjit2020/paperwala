@@ -1,5 +1,5 @@
 // Everyone who does not live at a door: the bajar, the farmer, the cattle, the rickshaw and people passing by.
-import { G, AT, POND, BAJAR, STALLS, wash, ink, ell, curve, rect, reseed, counter, covered } from './paint.js';
+import { G, AT, POND, BAJAR, STALLS, wash, ink, ell, curve, rect, reseed, counter, covered, beat, stride } from './paint.js';
 import { part, put, limb, head, ear, hair, tache, specs, palm, smooth, face, bend, line, soft, HEAD } from './people.js';
 
 const mix = (a, b, k) => a + (b - a) * k, dark = '#2f2422', grey = '#e4ded2';
@@ -85,7 +85,7 @@ const shadeLeg = { '#efe6d6': '#ddd2c0', '#bd8152': '#a56d42', '#6a6270': '#5750
 const outline = (c, p, w, col) => { line(c, p, w + 1.4, 'rgba(74,48,34,.45)'); line(c, p, w, col); };
 // o: { dir, step, walk, talk, blink, hi, hold }
 function person(c, f, x, y, o, t) {
-  const w = o.walk || 0, st = o.step || 0, hop = o.hi > 0 ? Math.abs(Math.sin(o.hi * 9)) * 5 * o.hi : 0, bob = Math.abs(Math.sin(st)) * 2.4 * w, br = Math.sin(t * 1.8 + x) * 0.5;
+  t = beat(t); const w = o.walk || 0, st = stride(o.step || 0), hop = o.hi > 0 ? Math.abs(Math.sin(o.hi * 9)) * 5 * o.hi : 0, bob = Math.abs(Math.sin(st)) * 2.4 * w, br = Math.sin(t * 1.8 + x) * 0.5;
   c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round'; c.fillStyle = 'rgba(66,44,70,.2)'; c.beginPath(); c.ellipse(2, 1, 25 * f.z, 4 * f.z, 0, 0, 7); c.fill();
   c.scale((o.dir || 1) * f.z, f.z); c.translate(0, -hop); c.rotate(Math.sin(st) * 0.02 * w);
   const hip = [0, -45 - bob], neck = [1, -88 - bob - br], sh = [1, -80 - bob - br], leg = (p, q) => { const ft = [Math.sin(st + p) * 14 * w + q, -4 - Math.max(0, Math.cos(st + p)) * 6 * w], l = bend(hip, ft, 21, 21, -1); put(c, f.th, ...hip, l.a1); put(c, f.sh, ...l.m, l.a2); put(c, f.shoe, ft[0], ft[1]); };
@@ -122,7 +122,7 @@ function person(c, f, x, y, o, t) {
 // o: { dir, step, walk, graze, z, hi, bell, lie: 0 standing, 1 lying down asleep }
 export const cattle = (c, kind, x, y, o, t) => cow(c, K[kind] || kind, x, y, o, t);
 function cow(c, f, x, y, o, t) {
-  const w = o.walk || 0, st = o.step || 0, z = o.z || 1, lie = o.lie || 0, down = lie > 0.5, bob = Math.abs(Math.sin(st)) * 1.6 * w - lie * (31 - Math.sin(t * 1.5 + x) * 0.9);
+  t = beat(t); const w = o.walk || 0, st = stride(o.step || 0), z = o.z || 1, lie = o.lie || 0, down = lie > 0.5, bob = Math.abs(Math.sin(st)) * 1.6 * w - lie * (31 - Math.sin(t * 1.5 + x) * 0.9);
   c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round'; c.fillStyle = 'rgba(66,44,70,.2)'; c.beginPath(); c.ellipse(0, 1, 50 * z, 5 * z, 0, 0, 7); c.fill(); c.scale(o.dir * z, z);
   const leg = (q, p, col) => { const s = Math.sin(st + p) * 9 * w, up = Math.max(0, Math.cos(st + p)) * 5 * w; outline(c, [[q, -36], [q + s * 0.3, -19], [q + s, -4 - up]], 9, col); line(c, [[q + s - 1, -2 - up], [q + s + 3, -2 - up]], 5, '#4f423c'); };
   if (!down) { leg(-28, Math.PI, f.leg); leg(29, 0, f.leg); }

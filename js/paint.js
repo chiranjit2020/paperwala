@@ -61,8 +61,13 @@ export function curve(a, q, b, n = 10) {
   });
 }
 
+// Clay mode (js/clay.js): while it is on, strokes on a sheet marked .clay are pressed out of clay and not painted. live: poses are held, twelve a second.
+export const kiln = { on: false, live: false, lump: null, press: null, face: null };
+export const beat = t => (kiln.live ? Math.floor(t * 12) / 12 : t), stride = s => (kiln.live ? Math.round(s / 0.55) * 0.55 : s);
+
 // One wash of paint: base coat, uneven layers, blooms, and the dark rim where pigment dries.
 export function wash(c, pts, color, { a = 0.72, amt = 0.045, depth = 3, under = true, blooms = 4, rim = 0.4 } = {}) {
+  if (kiln.on && c.clay) return kiln.lump(c, pts, color, { a, under });
   const base = rough(pts, amt, depth);
   c.save();
   if (under) { trace(c, base); c.fillStyle = PAPER; c.fill(); }
@@ -88,6 +93,7 @@ export function wash(c, pts, color, { a = 0.72, amt = 0.045, depth = 3, under = 
   c.restore();
 }
 export function ink(c, pts, w = 1.4, a = 0.55, color = INK) {
+  if (kiln.on && c.clay) return kiln.press(c, pts, w, a, color);
   trace(c, pts.map(([x, y]) => [x + jit(0.8), y + jit(0.8)]), false);
   c.strokeStyle = rgba(color, a); c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.stroke();
 }

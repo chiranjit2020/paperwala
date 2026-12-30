@@ -1,9 +1,9 @@
 // Bhulu and Soshi, two desi dogs, and Putu, a cat. They come and go as they please, and not often.
-import { wash, ell, ink, reseed, grain, freeze, AT, G, BAJAR } from './paint.js';
+import { wash, ell, ink, reseed, grain, freeze, AT, G, BAJAR, kiln, beat } from './paint.js';
 import { around } from './habits.js';
 
 const Q = 3, soft = { amt: 0.04, depth: 2, blooms: 2, rim: 0.5, a: 0.9 };
-function part(w, h, ax, ay, fn) { const c = document.createElement('canvas'); c.width = w * Q; c.height = h * Q; const x = c.getContext('2d'); x.scale(Q, Q); x.translate(ax, ay); fn(x); grain(x, c.width, c.height); return { c: freeze(c), w, h, ax, ay }; }
+function part(w, h, ax, ay, fn) { const c = document.createElement('canvas'); c.width = w * Q; c.height = h * Q; const x = c.getContext('2d'); x.scale(Q, Q); x.translate(ax, ay); x.clay = kiln.on && w < 125; fn(x); if (!x.clay) grain(x, c.width, c.height); return { c: freeze(c), w, h, ax, ay }; }
 const put = (c, p, x, y, r = 0, k = 1) => { c.save(); c.translate(x, y); c.rotate(r); c.scale(k, k); c.drawImage(p.c, -p.ax, -p.ay, p.w, p.h); c.restore(); };
 let P = null;
 export function buildPets() {
@@ -100,6 +100,7 @@ function arrive(p, w) {
 export function petAt(x, y) { const p = [...pets, fox].find(q => q.on && Math.hypot(x - q.x, y - q.y - (q.off || 0) + 24) < 40); if (p) { p.hi = 1; p.tag = 1; p.word = ''; if (p.ph === 'sleep') { p.ph = 'sit'; p.t = 0; } } return p; }
 
 export function drawPets(c, t) {
+  t = beat(t);
   for (const p of [fox, ...pets].sort((a, b) => a.y + (a.off || 0) - b.y - (b.off || 0))) { // whoever is nearer to us is painted last
     if (!p.on || !P) continue; const f = P[p.who], cat = p.who === 'putu', sit = p.ph === 'sit' || p.ph === 'perch', go = Math.min(1, p.v / 40), hop = p.hi > 0 ? Math.abs(Math.sin(p.hi * 9)) * 5 * p.hi : 0;
     c.save(); c.translate(p.x, p.y + (p.off || 0)); const seen = 1 - (p.thin || 0) * 0.5; c.globalAlpha = seen; c.fillStyle = 'rgba(66,44,70,.2)'; if (p.ph !== 'perch') { c.beginPath(); c.ellipse(0, 1, 28 * f.scale, 4 * f.scale, 0, 0, 7); c.fill(); }

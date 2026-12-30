@@ -1,5 +1,5 @@
-// Clay Rini, a trial (?clay=rini). Each piece is puffed up into a real 3D shape and lit once, then posed like a stop-motion puppet.
-import { ell, curve, freeze, rng, trace } from './paint.js';
+// Clay, a trial: ?clay=rini for Rini alone, ?clay=all for everybody. Each piece is puffed up into a real 3D shape and lit once, then posed like a stop-motion puppet.
+import { ell, curve, freeze, rng, trace, kiln } from './paint.js';
 import { BENCH, bend, line, put, smooth } from './people.js';
 
 const Q = 4, FPS = 12, HEAD = 1.32, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -24,10 +24,10 @@ function puff(mask, w, h) {
   return { u, W: pw };
 }
 // One lump of clay. o: cuts (lines pressed in with a tool), flat (how thin), gloss, rot (the angle it is usually held at, so its light stays overhead)
-function lump(x, pw, ph, ax, ay, pts, col, { cuts = [], cut = 1.1, flat = 0.85, gloss = 0.1, rot = 0, print = 1 } = {}) {
-  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.max(0, Math.floor((Math.min(...xs) + ax - 1) * Q)), y0 = Math.max(0, Math.floor((Math.min(...ys) + ay - 1) * Q));
-  const w = Math.min(pw * Q, Math.ceil((Math.max(...xs) + ax + 1) * Q)) - x0, h = Math.min(ph * Q, Math.ceil((Math.max(...ys) + ay + 1) * Q)) - y0;
-  const sheet = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.setTransform(Q, 0, 0, Q, ax * Q - x0, ay * Q - y0); g.lineCap = g.lineJoin = 'round'; return g; };
+function lump(x, pts, col, { cuts = [], cut = 1.1, flat = 0.85, gloss = 0.1, rot = 0, print = 1, solid = 1 } = {}) {
+  const m = x.getTransform(), at2 = pts.map(([a, b]) => [m.a * a + m.c * b + m.e, m.b * a + m.d * b + m.f]), xs = at2.map(p => p[0]), ys = at2.map(p => p[1]), x0 = Math.max(0, Math.floor(Math.min(...xs) - 4)), y0 = Math.max(0, Math.floor(Math.min(...ys) - 4));
+  const w = Math.min(x.canvas.width, Math.ceil(Math.max(...xs) + 4)) - x0, h = Math.min(x.canvas.height, Math.ceil(Math.max(...ys) + 4)) - y0; if (w < 2 || h < 2) return;
+  const sheet = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.setTransform(m.a, m.b, m.c, m.d, m.e - x0, m.f - y0); g.lineCap = g.lineJoin = 'round'; return g; };
   const g = sheet(); trace(g, pts); g.fillStyle = '#fff'; g.fill();
   const im = g.getImageData(0, 0, w, h), d = im.data, { u, W } = puff(d, w, h), z = new Float32Array(w * h);
   let press = null; if (cuts.length) { const k = sheet(); for (const [lw, a] of [[cut * 2, 0.3], [cut * 1.3, 0.4], [cut * 0.6, 0.6]]) for (const p of cuts) { trace(k, p, false); k.lineWidth = lw; k.strokeStyle = `rgba(255,255,255,${a})`; k.stroke(); } press = k.getImageData(0, 0, w, h).data; }
@@ -52,16 +52,38 @@ function lump(x, pw, ph, ax, ay, pts, col, { cuts = [], cut = 1.1, flat = 0.85, 
     out[i * 4] = base[0] * (light + 0.035) + shine; out[i * 4 + 1] = base[1] * light + shine * 0.96; out[i * 4 + 2] = base[2] * (light + (1 - dif) * 0.1) + shine * 0.88; out[i * 4 + 3] = a;
   }
   g.putImageData(new ImageData(out, w, h), 0, 0);
-  x.save(); x.setTransform(1, 0, 0, 1, 0, 0);
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); if (solid < 1) { x.globalAlpha = solid; x.globalCompositeOperation = 'source-atop'; x.drawImage(g.canvas, x0, y0); return x.restore(); }
   x.globalCompositeOperation = 'source-atop'; x.shadowColor = 'rgba(48,20,34,.5)'; x.shadowBlur = 7; x.shadowOffsetX = -2; x.shadowOffsetY = 4; x.drawImage(g.canvas, x0, y0); // it presses a soft shadow onto the clay below
   x.globalCompositeOperation = 'source-over'; x.shadowColor = 'transparent'; x.drawImage(g.canvas, x0, y0); x.restore();
 }
 function model(w, h, ax, ay, lumps) {
-  const c = document.createElement('canvas'); c.width = w * Q; c.height = h * Q; const x = c.getContext('2d');
-  for (const [pts, col, o] of lumps) lump(x, w, h, ax, ay, pts, col, o);
+  const c = document.createElement('canvas'); c.width = w * Q; c.height = h * Q; const x = c.getContext('2d'); x.setTransform(Q, 0, 0, Q, ax * Q, ay * Q);
+  for (const [pts, col, o] of lumps) lump(x, pts, col, o);
   return { c: freeze(c), w, h, ax, ay };
 }
 const ball = (x, y, rx, ry = rx) => ell(x, y, rx, ry, 40), sausage = (len, a, b) => smooth([[-a * 0.9, 0], [-a * 0.5, -a * 0.85], [len * 0.3, -a], [len, -b], [len + b * 0.9, 0], [len, b], [len * 0.3, a], [-a * 0.5, a * 0.85]], 6);
+
+/* ---------- everybody else: the painter's own strokes, pressed out of clay ---------- */
+const hex = v => '#' + v.map(q => Math.round(clamp(q, 0, 255)).toString(16).padStart(2, '0')).join('');
+const softer = (col, k) => { const c = rgb(col), p = [246, 239, 224]; return hex(c.map((v, i) => v + (p[i] - v) * k)); }; // clay keeps a little of the paper's colour, so it belongs to the village
+function round(p, n = 2) { for (; n--;) p = p.flatMap((a, i) => { const b = p[(i + 1) % p.length]; return [[a[0] * 0.82 + b[0] * 0.18, a[1] * 0.82 + b[1] * 0.18], [a[0] * 0.18 + b[0] * 0.82, a[1] * 0.18 + b[1] * 0.82]]; }); return p; }
+const full = c => (c.length === 4 ? '#' + [...c.slice(1)].map(q => q + q).join('') : c);
+kiln.lump = (c, pts, color, { a, under }) => lump(c, pts.length < 30 ? round(pts) : pts, softer(full(color), under ? (1 - a) * 0.5 : 0), { solid: under ? 1 : Math.min(1, a * 1.15), flat: 0.72, gloss: 0.09, print: 0.8 });
+kiln.press = (c, pts, w, a, color) => { // a thin roll of clay, or a line pressed in with a tool
+  c.save(); c.lineCap = c.lineJoin = 'round'; trace(c, pts.map(([x, y]) => [x + 0.35, y + 0.5]), false); c.lineWidth = w; c.strokeStyle = w > 2 ? 'rgba(48,20,34,.35)' : 'rgba(255,246,228,.35)'; c.stroke(); trace(c, pts, false); c.globalAlpha = Math.min(1, a * 1.25); c.strokeStyle = color; c.lineWidth = w; c.stroke(); if (w > 2) { trace(c, pts.map(([x, y]) => [x + 0.2, y - w * 0.2]), false); c.globalAlpha = 0.3; c.strokeStyle = '#fff3dc'; c.lineWidth = w * 0.35; c.stroke(); } c.restore();
+};
+// Bead eyes and a pressed smile for everybody. Eyes sit where the painter puts them, so spectacles still fit.
+kiln.face = (c, { blink, mouth, brow, lash }) => {
+  if (!P) return; for (const [i, q, w] of [[0, 4, 1], [1, 13.5, 0.88]]) {
+    if (blink) { line(c, curve([q - 3 * w, -14.4], [q, -11.6], [q + 3 * w, -14.4], 7), 1.5, '#2a1a18'); }
+    else { put(c, P.eyes[i], q, -14); c.fillStyle = '#fff'; c.beginPath(); c.arc(q + 1.1 * w, -15.7, 1.2, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(q - 1.1 * w, -12.3, 0.6, 0, 7); c.fill(); }
+    if (lash) { const d = i ? 1 : -1; line(c, [[q + d * 2.7 * w, -16.2], [q + d * 4.6 * w, -17.8]], 1.1, '#2a1a18'); }
+    line(c, curve([q - 2.7 * w, -19.6], [q, -21.6], [q + 2.7 * w, -19.8], 6), 2, 'rgba(48,20,34,.25)'); line(c, curve([q - 2.7 * w, -19.9], [q, -21.9], [q + 2.7 * w, -20.1], 6), 1.7, brow);
+  }
+  line(c, curve([8.2, -10], [9.8, -8.6], [11.2, -10.2], 6), 1.3, 'rgba(92,40,24,.6)');
+  if (mouth > 0.15) put(c, P.mouths[Math.min(2, Math.floor(mouth * 3))], 9.4, -4.4, 0, 0.9, 0.9); else line(c, curve([6, -5.8], [9.4, -2.3], [12.8, -5.8], 8), 1.5, '#6b2a20');
+};
+export const fire = build => { Z = rng(11); kiln.on = kiln.live = true; try { build(); } finally { kiln.on = false; } };
 
 export function buildClay() {
   Z = rng(5);

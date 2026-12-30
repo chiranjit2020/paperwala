@@ -24,7 +24,7 @@ import { progress, painted, festival, lastNight as yearEnd, yearOf, paintDecor, 
 import { makeCross, mount as mountCross } from './cross.js';
 import { stepHabits, newDay, casts, wick, other, warm, plate as keptPlate, drawCup, shine } from './habits.js';
 
-let clay = null; if (new URLSearchParams(location.search).get('clay') === 'rini') import('./clay.js').then(m => { m.buildClay(); clay = m; }).catch(() => {}); // a trial: Rini in clay
+let clay = null; const clayFor = new URLSearchParams(location.search).get('clay'); if (clayFor === 'rini' || clayFor === 'all') clay = await import('./clay.js').catch(() => null); // a trial: Rini in clay, or everybody
 const $ = id => document.getElementById(id), cv = $('scene'), main = cv.getContext('2d', { alpha: false }), back = document.createElement('canvas'); let ctx = main;
 // Quality: the game times its own frames and paints fewer pixels on a phone that cannot keep up. Once a day it tries one step sharper again.
 const QUALITY = [1, 0.8, 0.65, 0.5], QKEY = 'paperwala.q'; let qual = 0, slow = 0, timed = 0, spent = 0, half = false;
@@ -99,7 +99,7 @@ function build() {
   reseed(17); S = {};
   for (const k in SPRITES) S[k] = sprite(...SPRITES[k].slice(0, 2), q, SPRITES[k][2]);
   S.cloth = CLOTHS.map(k => sprite(k[1] + 8, k[2] + 8, 2, c => { c.translate(4, 1); cloth(c, k); }));
-  S.goat = sprite(110, 90, 2, c => goat(c, 48, 84)); S.goatZ = sprite(120, 84, 2, c => goat(c, 54, 78, true)); S.clump = sprite(290, 160, 1, clump);
+  { const inClay = clayFor === 'all' && clay, kid = (w, h, fn) => sprite(w, h, 2, c => { c.clay = !!inClay; if (inClay) clay.fire(() => fn(c)); else fn(c); }); S.goat = kid(110, 90, c => goat(c, 48, 84)); S.goatZ = kid(120, 84, c => goat(c, 54, 78, true)); } S.clump = sprite(290, 160, 1, clump);
   S.sun = sprite(120, 120, 2, c => wash(c, ell(60, 60, 34, 34, 20), '#f2904a', { under: false, a: 0.85, blooms: 3, rim: 0.25, amt: 0.05 }));
   const paintedSky = (stops, clouds) => { const c = document.createElement('canvas'); c.width = 560; c.height = 480; paintSky(c.getContext('2d'), 560, 480, stops, clouds); return c; };
   S.live = {}; leafKey = ''; const skies = S.skies = {}, order = Object.keys({ ...MOMENTS, ...WEATHERS }); // each sky is painted the first time it is needed
@@ -143,7 +143,7 @@ function build() {
     x.fillStyle = '#c18e54'; x.fillRect(60, 66, 30, 48);
     x.fillStyle = '#bd4932'; x.fillRect(49, 109, 40, 10);
   });
-  buildPeople(); clay?.buildClay(); buildPets(); buildCrow(); if (day >= 38) newPerch(); buildTown(); buildCinema();
+  clay?.buildClay(); { const t0 = performance.now(), everyone = () => { buildPeople(); buildPets(); buildCrow(); buildTown(); }; if (clayFor === 'all' && clay) { clay.fire(everyone); console.info(`clay: ${Math.round(performance.now() - t0)} ms`); } else everyone(); } if (day >= 38) newPerch(); buildCinema();
   mark?.close?.(); { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16); mark = freeze(c); } marked = intact(); // a browser that hides pixels cannot be asked
 }
 let base = 1, out = 1, oy = 0, VH = H; // out < 1 shows more of the village, with more sky above and more grass below
