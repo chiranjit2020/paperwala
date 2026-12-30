@@ -272,6 +272,170 @@ export const DAYS = [
       { l: 'Turn it over', r: 'His writing on the back is shaky. "It was a lovely lane. Does anyone still live there?"' },
       { l: 'Read it at home', r: 'That evening, you read the back. "It was a lovely lane. Does anyone still live there?"' }] }],
     end: 'Subal wrote, "Does anyone still live there?" Why would he ask that?', grow: '' },
+  /* ---------- week six: a letter from the whole lane ---------- */
+  { talk: [
+    { s: 0, t: 'I\'ve read the question on the back of Subal\'s card, son. Let\'s all write him one letter. One line each.', o: [
+      { l: 'Yes, we are all still here', r: 'I\'ll put that first, son. Then I\'ll pass the sheet round.', h: 'LANE SENDS WORD THAT EVERYONE IS STILL HERE', b: 'The neighbours have begun a joint letter to Subal to tell him they still live in the lane.' },
+      { l: 'Come and see for yourself', r: 'Let\'s start with that, son. I\'ll give him my address in case he wants to stay.', h: 'FORMER PAPERWALA INVITED TO VISIT', b: 'The first line of a letter from the lane invites Subal to come back for a visit.' }] },
+    { s: 3, t: 'There are men with string and pegs in the field next to my house, dear. Nobody\'s said who\'s building there.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'Could you ask them to leave a little space at the bottom of the letter? I\'ll draw our lane there.' }],
+    end: 'The letter to Subal has begun.', grow: 'A house is being built in the field beside Mashima\'s house.' },
+  { talk: [
+    { s: 1, t: 'I\'ve written that my clock\'s working again. I\'d like to ask Subal one thing too. What shall I ask?', o: [
+      { l: 'Did your fever go down?', r: 'Yes, I\'d like to know how long it took him to get well.', h: 'DOCTOR ASKS AFTER SUBAL\'S HEALTH', b: 'Dr. Sen has added a question to the letter about the fever that kept Subal from his round.' },
+      { l: 'Do you still wake up early?', r: 'He used to be up well before four. I wonder what time he gets up these days.', h: 'DOCTOR ASKS ABOUT SUBAL\'S MORNINGS', b: 'Dr. Sen has asked whether Subal still gets up as early as he did when he delivered papers.' }] },
+    { s: 2, t: 'I can hear the digging from my stall. I\'m sending the workers some tea. My line\'s ready whenever the letter comes.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'All I wrote was "I waited for you". Then I crossed it out.' }],
+    end: 'Gopal weighs the envelope and puts two stamps on it.', grow: '' },
+  { talk: [
+    { s: 2, t: 'Gopal took our finished letter with him on the morning bus. What shall we do while we wait?', o: [
+      { l: 'Put up a letter box', r: 'There\'s a blue one in my storeroom. I\'ll tell Gopal to put Subal\'s reply in it.', h: 'TEA STALL GETS A LETTER BOX', b: 'Haru-da has put up a blue letter box beside his stall for replies to letters from the whole lane.' },
+      { l: 'Keep a cup ready for him', r: 'I\'ll keep a cup and saucer on the top shelf for Subal. He likes his tea without sugar.', h: 'A CUP SET ASIDE FOR SUBAL', b: 'Haru-da has reserved a cup at his tea stall in case the former paperwala comes to visit.' }] },
+    { s: 3, t: 'I wrote about the packet of muri I used to hang on the gate for him, dear. He\'d take it on his way back.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'I finished the little drawing just in time. I got every house in it and that one new wall.' }],
+    end: 'Now everyone is waiting for Subal\'s answer.', grow: 'A small blue letter box hangs on the lamp post.' },
+  { talk: [
+    { s: 0, t: 'Karim-mistri\'s in charge of the work here, son. I\'m teaching him to read the name printed on the cement bags.' },
+    { s: 1, t: 'I was out on my balcony last evening. I saw a man standing all alone inside those new walls.', o: [
+      { l: 'Who could it be?', r: 'I couldn\'t see his face. He had a folded umbrella under his arm.', h: 'LONE VISITOR SEEN AT NEW HOUSE', b: 'Dr. Sen saw a man carrying an umbrella at the unfinished house yesterday evening. He couldn\'t identify him.' },
+      { l: 'Was he looking for anything?', r: 'He did look in each room. He spent quite some time in the front one.', h: 'VISITOR LOOKS ROUND UNFINISHED HOUSE', b: 'A man seen at the new house went from room to room and stayed longest in the front room, according to Dr. Sen.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I saw him too. He measured the window with his hands and smiled.' }],
+    end: 'Who is the man with the umbrella?', grow: '' },
+  { talk: [
+    { s: 2, t: 'Subal\'s reply has come! He\'s filled three pages. Which bit shall I read out first?', o: [
+      { l: 'Read about the tulsi', r: 'He says, "Mashima kept her tulsi on the left of the gate as you went in."', h: 'SUBAL RECALLS MASHIMA\'S TULSI', b: 'In his reply to the lane, Subal remembers where Mashima kept her tulsi before she moved it to the courtyard.' },
+      { l: 'Read about the third step', r: 'He writes, "There was a crack in the third step at Mastermoshai\'s house. I used to step over it."', h: 'SUBAL REMEMBERS A CRACK IN A STEP', b: 'Subal\'s letter describes a crack in the third step at the retired teacher\'s house.' }] },
+    { s: 3, t: 'I\'d forgotten all about that, dear. Now that I\'ve heard it, I remember. He\'s quite right.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'He wrote that my window was always the first to open in the morning.' }],
+    end: 'There\'s one more page in Subal\'s letter.', grow: '' },
+  { talk: [
+    { s: 1, t: 'On the last page Subal says he came back once, some years ago. He stood in our lane, saw nobody and went home.', o: [
+      { l: 'Maybe he came too early', r: 'Perhaps. He hasn\'t said what time it was. I wish he\'d knocked on my door.', h: 'TIME OF SUBAL\'S VISIT STILL UNKNOWN', b: 'Subal wrote that he found the lane empty on a visit some years ago. His letter gives no time of day.' },
+      { l: 'Maybe it was the wrong lane', r: 'There\'s another turning just past the pond. I wonder which one he took.', h: 'DOCTOR WONDERS WHICH TURN SUBAL TOOK', b: 'After reading Subal\'s account of his visit, Dr. Sen wondered if he took the turning beyond the pond.' }] },
+    { s: 3, t: 'I\'ve never gone away anywhere, dear. I sit out by the gate every day. Surely I\'d have seen him.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'I remember one morning I heard footsteps stop below my window. After a little while they went away.' }],
+    end: 'Subal came back once. Why did nobody see him?', grow: '' },
+  { talk: [
+    { s: 0, t: 'The house is painted, son. Karim-mistri tells me they\'ll finish the work today.' },
+    { s: 2, by: 'Haripada-babu', guest: 'babu', t: 'It\'s my house. I saved up for it for years. That\'s why I never bought anything when I came to the bajar.', o: [
+      { l: 'Congratulations!', r: 'Thank you. I\'ve got the key here in my pocket. Would you like to see the rooms?', h: 'HARIPADA-BABU GETS KEY TO NEW HOME', b: 'After years of saving, Haripada-babu has a house of his own beside Mashima\'s home.' },
+      { l: 'Why did you pick our lane?', r: 'People here always said good morning to me. Even on days when I was too shy to say it back.', h: 'A MORNING GREETING HELPED HIM CHOOSE', b: 'Haripada-babu said he chose to live in the lane because people here always greeted him in the morning.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I\'ll paint his new house into my picture of the lane. I still have some of that pale green left.' }],
+    end: 'The new house belongs to Haripada-babu.', grow: 'The brick house is finished. An old TV antenna stands on its roof.' },
+  /* ---------- week seven: the visit ---------- */
+  { talk: [
+    { s: 1, t: 'I\'m ashamed, really. All those years we saw Haripada-babu and never asked where he lived or how he was.' },
+    { s: 2, t: 'Haripada-babu bought his first thing at the bajar today. A whole rui! Nimai cut it up for him.' },
+    { s: 3, t: 'Let\'s welcome our new neighbour, dear. What shall we do for his first evening here?', o: [
+      { l: 'Take him a plate of food', m: 'welcome:plate', r: 'I\'ll make rice, dal and fried brinjal. You can take it over while it\'s hot.', h: 'A PLATE OF FOOD FOR THE NEW NEIGHBOUR', b: 'Mashima prepared a meal for Haripada-babu and the paperwala took it to his new home.' },
+      { l: 'Invite him to eat with us', m: 'welcome:dinner', r: 'I\'ll ask him to come over at eight. You come too, dear. We\'ll eat out in the courtyard.', h: 'NEIGHBOURS SHARE DINNER IN THE COURTYARD', b: 'Haripada-babu joined Mashima and the paperwala for dinner on his first evening in the lane.' }] }],
+    end: 'It\'s Haripada-babu\'s first evening in the lane.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Son, all this time I\'ve wanted to meet Subal. Now I\'m worried I won\'t have a thing to say to him.' },
+    { s: 2, t: 'A postcard! Subal\'s coming in four days with his daughter Malati. Long trips tire him, so they\'ll take the early bus.', o: [
+      { l: 'Read it aloud', r: 'Wait a minute. Let me call Khokon over so he can hear it too.', h: 'NEWS OF SUBAL\'S VISIT READ OUT AT TEA STALL', b: 'The paperwala read Subal\'s new postcard aloud to a small gathering at Haru-da\'s stall yesterday morning.' },
+      { l: 'Show it to everyone', r: 'Take it along on your round. You can leave it with me on your way back.', h: 'SUBAL\'S POSTCARD GOES ROUND THE LANE', b: 'The paperwala took Subal\'s postcard from house to house yesterday so everyone could read it.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I\'ve still got his hands to paint. I want the whole picture finished before he comes.' }],
+    end: 'Gopal brings the early bus timetable to the tea stall.', grow: '' },
+  { talk: [
+    { s: 1, t: 'This chair on my balcony wobbles a bit. I\'m fixing it so Subal can sit here comfortably.' },
+    { s: 2, by: 'Khokon', guest: 'khokon', t: 'I\'m mending that cycle we found in the reeds. The chain\'s new. I\'ve left the place for the bell empty. Subal has it.', o: [
+      { l: 'Help him hold the wheel', r: 'Just hold it straight for me. I can tighten the nuts now.', h: 'BACK WHEEL FITTED ON SUBAL\'S CYCLE', b: 'Khokon fitted the back wheel on Subal\'s bicycle yesterday with a little help from the paperwala.' },
+      { l: 'Bring him tea', r: 'Thanks. I\'ll wash my hands and come out. There\'s grease all over the cup I used yesterday.', h: 'KHOKON TAKES A TEA BREAK OUTSIDE HIS SHOP', b: 'The paperwala brought Khokon tea yesterday during his morning\'s work on Subal\'s bicycle.' }] },
+    { s: 3, t: 'I\'m airing two blankets today, dear. It gets quite cool here towards morning.' }],
+    end: 'Khokon takes the cycle down the lane to try the brakes.', grow: 'Rini and the boys are putting up a welcome arch.' },
+  { talk: [
+    { s: 0, t: 'Rini\'s ready with her brush, son. What shall we write on the arch?', o: [
+      { l: 'Welcome, Subal', m: 'arch:welcome', r: 'Yes, let\'s put his name up there in big letters.', h: 'SUBAL\'S NAME ON THE WELCOME ARCH', b: 'Rini painted the words "Welcome, Subal" on the arch across the lane yesterday.' },
+      { l: 'Welcome home', m: 'arch:home', r: 'I like that, son. He used to spend every morning here with us.', h: 'LANE PUTS UP A WELCOME HOME SIGN', b: 'Rini painted "Welcome home" on the arch that Subal and Malati will pass under on their way from the bus stop.' }] },
+    { s: 2, t: 'I\'m making my own tea without sugar today. I need the practice or I\'ll forget when I make Subal\'s cup.' },
+    { s: 3, t: 'I\'ve washed Mishti for the visit, dear. Will you shut the gate? She\'s looking at that muddy patch again.' }],
+    end: 'The boys carry the ladder back to the school.', grow: 'The welcome arch is up across the lane.' },
+  { talk: [
+    { s: 1, t: 'Tomorrow\'s date is the very date Father wrote in his old book of visits when Subal had fever. A coincidence, I\'d say.', o: [
+      { l: 'It\'s only a coincidence', r: 'Yes. Father kept a record of every visit he made over so many years.', h: 'DR. SEN SHOWS HIS FATHER\'S BOOK OF VISITS', b: 'Dr. Sen showed the paperwala a book in which his father recorded his visits to patients in the village.' },
+      { l: 'It\'s a strange one', r: 'It is. I went back and checked the month as well.', h: 'TWO VISITS FALL ON THE SAME DATE', b: 'Subal is due here today on the same day and month that Dr. Sen\'s father once visited him for a fever.' }] },
+    { s: 2, by: 'Haripada-babu', guest: 'babu', t: 'Subal can have my spare room. I\'ve put fresh sheets on the bed. He\'ll be the first guest I\'ve ever had in my house.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'I couldn\'t sleep, so I opened the window early. Even the milkman hasn\'t come yet.' }],
+    end: 'Malati sends word that she\'ll carry a green bag so Gopal can spot her.', grow: '' },
+  { talk: [
+    { s: 0, t: 'I finally asked him out loud, "What\'s your name?" He said, "Subal," and I shook his hand, son.' },
+    { s: 2, by: 'Subal', guest: 'subal', t: 'So you\'re the new paperwala! Come and sit by me. I\'ve got my old bell here in my hand.', k: 'arch', alt: { welcome: 'So you\'re the new paperwala! I read "Welcome, Subal" on the arch. Look, I\'ve brought my old bell.', home: 'Hello, paperwala. I read "Welcome home" on the arch. I was holding my old bell all the way from the bus stop.' }, o: [
+      { l: 'Will you ring the bell?', r: 'Of course. Come a little closer. The lever\'s quite stiff now.', h: 'SUBAL RINGS HIS OLD BELL AT THE TEA STALL', b: 'Subal rang his bicycle bell yesterday morning. Several people came out of their houses when they heard it.' },
+      { l: 'How does the lane look?', r: 'It looks exactly the same as the day I left. Exactly.', h: 'SUBAL RECOGNISES THE WHOLE LANE', b: 'On his first morning back, Subal said the lane looked just as he remembered it.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I came down one stair to see him better through the landing window. He\'s got the smile I painted.' }],
+    end: 'Subal is back in the lane.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Did you see that, son? Subal folded my paper just once. I didn\'t have to tell him how I like it.' },
+    { s: 2, by: 'Subal', guest: 'subal', t: 'Ah, tea without sugar. I\'ve enjoyed riding slowly beside you on my last round. You do this work better than I did.', o: [
+      { l: 'I learnt from your postcard', r: 'I\'m glad to hear that. I wasn\'t sure anyone would read it.', h: 'TWO PAPERWALAS SHARE A MORNING ROUND', b: 'Over tea after their ride, the lane\'s paperwala told Subal what he had learnt from his postcard.' },
+      { l: 'What would you change?', r: 'I\'d keep a spare paper in my bag. Someone at the bus stop often wanted one.', h: 'SUBAL SUGGESTS AN EXTRA PAPER FOR THE BUS STOP', b: 'On his last round yesterday, Subal recalled that passengers often asked him for a paper on their way to the bus.' }] },
+    { s: 3, t: 'This time I gave Subal the packet of muri myself, dear. I put in a few pieces of coconut too.' }],
+    end: 'Subal takes the evening bus home and leaves his bell with you.', grow: 'Subal\'s mended bicycle stays by the post box.' },
+  /* ---------- weeks eight and nine: the lane's book ---------- */
+  { talk: [
+    { s: 0, t: 'I\'ve promised Rini I\'ll check the spelling, son. I\'ll leave everyone\'s words just as they are.' },
+    { s: 2, by: 'Rini', guest: 'rini', t: 'I want to make a book about our lane. I\'ll ask each person for one memory and write it down neatly.', o: [
+      { l: 'That\'s a good idea', r: 'Will you come along when I ask Khokon? He\'s a little shy with me.', h: 'RINI BEGINS A BOOK OF LANE MEMORIES', b: 'Rini plans to visit people at home and at work to collect their memories for a handwritten book.' },
+      { l: 'Who\'ll draw the pictures?', r: 'Nirupama will. She\'s asked me to leave plenty of room around the writing.', h: 'NIRUPAMA TO ILLUSTRATE RINI\'S BOOK', b: 'Rini and Nirupama will share the work on a village book, with Rini doing the lettering and Nirupama the pictures.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I\'ve agreed to paint one page for each house. May I start with the new one next to Mashima\'s?' }],
+    end: 'Rini rules the first page in pencil and writes the name of the lane.', grow: '' },
+  { talk: [
+    { s: 1, t: 'I\'d like my page to be about Father. He used to take me along to carry his bag on Sundays.' },
+    { s: 2, t: 'Rini\'s saved a page for you too. What are you going to put on it?', o: [
+      { l: 'My first morning\'s bell', m: 'page:bell', r: 'I remember standing here with the kettle in my hand when I heard you ring it.', h: 'PAPERWALA CHOOSES HIS FIRST MORNING', b: 'For Rini\'s book, the paperwala will describe ringing his bell on his first morning in the lane.' },
+      { l: 'Lighting the lamps', m: 'page:lamps', r: 'I like that. The lane was so dark at night before you started lighting them.', h: 'LAMP LIGHTING TO FEATURE IN LANE BOOK', b: 'The paperwala has chosen to write about lighting his neighbours\' lamps at night.' }] },
+    { s: 3, t: 'I told Rini about the day Mishti came home, dear. She went straight into the kitchen.', k: 'welcome', alt: { plate: 'I told Rini how Mishti came home, dear. I also told her Haripada-babu returned my plate full of sweets.', dinner: 'I told Rini about the day Mishti came home, dear. I added that Haripada-babu now eats with us every week.' } }],
+    end: 'Rini asks you to write your own name at the bottom of your page.', grow: '' },
+  { talk: [
+    { s: 1, t: 'Father\'s book of visits ends eleven years ago. Blank pages after that. I\'m sure I\'ve seen patients every day.', o: [
+      { l: 'Maybe there\'s another book.', r: 'I\'ll look in Father\'s cupboard. He used to keep a few things there for me.', h: 'DR. SEN LOOKS FOR A SECOND BOOK OF VISITS', b: 'While collecting memories for the lane\'s book, Dr. Sen found a gap in the record of his visits.' },
+      { l: 'Maybe you forgot to write.', r: 'I may have. I used to sit down after dinner and write out the whole day\'s visits.', h: 'DR. SEN CHECKS HIS OLD PRESCRIPTIONS', b: 'Dr. Sen has asked his patients for old prescriptions to help him put dates to his memories of the lane.' }] },
+    { s: 2, t: 'I\'ve written about my first customer. Kamala-di brought her own cup. I hadn\'t bought any cups yet.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'I\'ve painted rain on Dr. Sen\'s page. I remember him coming up our stairs with his wet umbrella.' }],
+    end: 'On his balcony, Dr. Sen turns a few more pages before closing the book.', grow: '' },
+  { talk: [
+    { s: 0, t: 'I\'m taking my time with the book, son. I read one page each evening under the lamp.' },
+    { s: 3, t: 'I\'ve made khichuri for everyone working on the book, dear. Will you take this bowl up to Nirupama?' },
+    { s: 4, by: 'Nirupama, from the window', t: 'I\'ve written about those years I spent alone upstairs. Some of the quiet days were good ones too.', o: [
+      { l: 'Thank you for telling us.', r: 'I wasn\'t sure I\'d give you that page. I\'m glad I did.', h: 'NIRUPAMA WRITES ABOUT HER DAYS UPSTAIRS', b: 'Nirupama has added a page of her own memories to the book she\'s been painting for the lane.' },
+      { l: 'What helped on hard days?', r: 'The sound of the paper falling on the step. I\'d get up and go down to fetch it.', h: 'A MORNING SOUND NIRUPAMA REMEMBERS', b: 'In her account of the years upstairs, Nirupama recalls listening for the newspaper to land on her step.' }] }],
+    end: 'You bring back an empty bowl with a little note of thanks for Mashima.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Son, I\'ve found the same year written down for two different summers. I remember both quite clearly.' },
+    { s: 1, t: 'I\'ve checked my clock against the time on the radio. It\'s right, so it must be the calendar.' },
+    { s: 2, by: 'Rini', guest: 'rini', t: 'I\'ve put the memories in order, but the dates don\'t agree. On one page, Haru-da\'s stall is older than he is.', o: [
+      { l: 'Let\'s ask everyone again.', r: 'I\'ll take the pages round after school. They can show me where to make a change.', h: 'RINI CHECKS DATES WITH THE WRITERS', b: 'Several people read their pages again yesterday. None could say why the dates in the lane\'s book differ.' },
+      { l: 'Let\'s leave the dates.', r: 'All right. I\'ll copy each date just as the person wrote it.', h: 'ORIGINAL DATES KEPT IN THE LANE\'S BOOK', b: 'The book will carry the dates given by each writer. Some accounts of the same events give different years.' }] }],
+    end: 'The dates in the book don\'t agree.', grow: 'A table for the book stands near the tea stall.' },
+  { talk: [
+    { s: 2, t: 'Nimai and Rahim-chacha stopped on their way to the bajar to read a few pages. They forgot all about their tea.' },
+    { s: 3, t: 'I\'m grateful to every person who comes to read, dear. Who should we thank first in the book?', o: [
+      { l: 'Gopal found the letters.', r: 'Yes, let\'s put his full name there. I\'ll ask him how he spells it.', h: 'GOPAL GETS THE FIRST THANKS IN THE BOOK', b: 'The lane\'s book will thank Gopal, the postman who found Nirupama\'s missing invitations.' },
+      { l: 'Mishti led me to the door.', r: 'She did, dear. I\'ll ask Nirupama to draw her beside her name.', h: 'MISHTI GETS THE FIRST THANKS IN THE BOOK', b: 'The first note of thanks in the lane\'s book goes to Mashima\'s goat Mishti for leading the paperwala to the door.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I\'m painting your page today. Could you stand by your cycle for a minute? I\'d like to get your hands right.' }],
+    end: 'Nirupama is painting your page.', grow: '' },
+  { talk: [
+    { s: 0, t: 'The simplest page touched me most, son. Khokon wrote just four words. "They let me stay."' },
+    { s: 1, t: 'From my balcony I saw a man I didn\'t know measuring the lane with a long tape. He\'s near the bend now.', o: [
+      { l: 'I\'ll ask what it\'s for.', r: 'I asked him too. All he said was that someone wanted to know the width of the road.', h: 'VISITOR ASKS ABOUT THE WIDTH OF THE ROAD', b: 'A man measuring the lane said someone had asked for the width of the road. He gave no other details.' },
+      { l: 'I\'ll note what he measures.', r: 'Take my pencil. He started at the drain across from my gate.', h: 'PAPERWALA NOTES WHERE VISITOR MEASURED', b: 'The paperwala noted three places where a visitor stretched a measuring tape across the road yesterday.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I\'ve only one page left to paint. I\'ve kept a little of each colour for it.' }],
+    end: 'At the bend, you find a short white chalk mark on either side of the road.', grow: '' },
+  { talk: [
+    { s: 2, t: 'Malati writes that Subal\'s well. He\'s hung Nirupama\'s painting beside his bed. He says goodnight to all of us.', o: [
+      { l: 'Let\'s write back to him.', r: 'I\'ll get a sheet of paper. Leave a little room at the bottom for everyone to sign.', h: 'A LETTER FROM THE LANE FOR SUBAL', b: 'Gopal collected a letter for Subal yesterday evening. People signed it as they stopped for tea at Haru-da\'s stall.' },
+      { l: 'Let\'s send him a copy.', r: 'I\'ll ask Rini to copy the book for him. We can take turns helping her.', h: 'A COPY OF THE LANE\'S BOOK FOR SUBAL', b: 'Rini and her neighbours have begun copying the pages of the lane\'s book to send to Subal at his daughter\'s home.' }] },
+    { s: 3, t: 'I\'ve read your page, dear. I knew just which part of the lane you were writing about.', k: 'page', alt: { bell: 'I\'ve read your page about the bell, dear. I used to hear it best from the little room at the back.', lamps: 'I\'ve read your page about the lamps, dear. I still wait at the gate every evening till mine is lit.' } },
+    { s: 4, by: 'Nirupama, from the window', t: 'I\'ll sign the last page tonight. Would you lend me your pen? I like the blue ink you use.' }],
+    end: 'Nirupama will sign the last page tonight.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Son, many years from now, someone will open this book and know the names of all of us who lived here.' },
+    { s: 2, by: 'Rini', guest: 'rini', t: 'It\'s finished! Let me read out the title. "The People of Our Lane." Will you put it on the table?', o: [
+      { l: 'I\'ll put it on the table.', r: 'A little closer to the bench, please. Then anyone sitting there can turn the pages easily.', h: 'THE PEOPLE OF OUR LANE IS READY TO READ', b: 'The paperwala placed the finished book on a table beside Haru-da\'s tea stall yesterday morning. Anyone can come and read it.' },
+      { l: 'I\'ll read page one aloud.', r: 'Wait a minute. Khokon\'s just closing his shop so he can come and listen.', h: 'PAPERWALA READS FROM THE PEOPLE OF OUR LANE', b: 'Neighbours gathered beside the tea stall yesterday morning to hear the paperwala read the first page of their finished book.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'Look at the last page. I left it blank. This morning, in a hand none of us knows, it says, "You have left someone out."' }],
+    end: 'Who wrote that line on the last page?', grow: 'Nirupama\'s painting of both paperwalas hangs by the book table.' },
 ];
 
 // Used after the written story runs out, so a morning is never empty.
@@ -333,6 +497,17 @@ export const BENCH_TALK = [
   { w: 0, t: 'I remember the old paperwala. He always rang twice at our door. Or was that the milkman?' },
   { w: 2, t: 'I was just a baby when he came here. How do I know the sound of his bell?' },
   { w: 1, t: 'Subal asked about each of you by name. When I said you were all well, he went very quiet.' },
+  { w: 1, t: 'I\'ve posted our letter to Subal. We all signed it, even the children.' },
+  { w: 0, t: 'I could hear the builders hammering away even with my radio on full volume.' },
+  { w: 2, t: 'They\'re still finishing the new house. I saw Mishti\'s hoof prints in the wet cement by the steps.' },
+  { w: 1, t: 'I\'ve got one more address to learn now. The new house is number twelve.' },
+  { w: 0, t: 'They called me in to watch the last few overs of the match on their new TV.' },
+  { w: 2, t: 'I copied the letters for the arch from an old calendar. Do they look straight to you?' },
+  { w: 1, t: 'I\'m so glad our letter reached the right man. Subal knew my name before I told him.' },
+  { w: 2, t: 'I\'m going from house to house after school to collect the pages for our lane\'s book.' },
+  { w: 0, t: 'I wrote about the day I bought my radio and how we all sat outside to hear the news.' },
+  { w: 1, t: 'I\'m taking one page of our book to Mashima. She wants to check the names of the bajar sellers.' },
+  { w: 2, t: 'I\'m copying out the whole book by hand. Only a few pages are left.' },
 ];
 
 /* ---------- one small choice at every door ---------- */
@@ -374,7 +549,31 @@ export const NIGHT_LOCK = ['You don\'t need to light a lamp here. There\'s alrea
   'She folds a sheet of newspaper into another bird.', 'The window is open just a little. You can smell fresh paint.', 'She looks at a tulsi leaf in a glass beside her lamp.', 'She sits up straight by the lamp, just like a pupil in class.', 'You hear a spoon stirring tea. Does she still take two spoons of sugar?', 'She\'s put a chair by the window for the morning.', 'You watch Nirupama slowly sign her name in the corner of a painting.',
   'You see two shadows by the lamp. One has a tail like Putu\'s.', 'Nirupama walks slowly past a row of paintings turned towards the wall.', 'Nirupama hums the same line of a song over and over.', 'Her lamp is on. She still doesn\'t know her letters got lost.', 'You ride past quietly, thinking about how to tell her about the letters tomorrow.', 'Her lamp is on, but tonight her brush lies still.', 'Nirupama sits by the lamp with the old letter in her lap.',
   'Nirupama carries a lamp from room to room, looking around.', 'You hear three taps on a glass. She\'s painting again.', 'She holds the notice up to the lamp and reads it twice.', 'You see her kneeling among the boxes in the lamplight.', 'In the evening light she looks out at the empty rope.', 'Nirupama is still up. Lights are on in every house after the exhibition.', 'You count forty-one little marks on the wall. She touches the last one.', 'Tonight you can see light in both upstairs windows.', 'Nirupama calls from her window, "Good night, paperwala. Watch out for Mishti!"',
-  'She rings a small bell once and listens. The lane is quiet.', 'Nirupama opens one box after another. She\'s looking for a painting.', 'She\'s found it. She holds the painting of a bicycle up to the lamp.', 'She sits facing the painting, brush in hand. She doesn\'t move.', 'She\'s put the old letter beside the painting.', 'You hear her say a name very softly. "Subal."', 'The finished painting is in the window. The man on the bicycle is smiling.'];
+  'She rings a small bell once and listens. The lane is quiet.', 'Nirupama opens one box after another. She\'s looking for a painting.', 'She\'s found it. She holds the painting of a bicycle up to the lamp.', 'She sits facing the painting, brush in hand. She doesn\'t move.', 'She\'s put the old letter beside the painting.', 'You hear her say a name very softly. "Subal."', 'The finished painting is in the window. The man on the bicycle is smiling.',
+  'At her lit window, Nirupama holds a narrow strip of paper up to the lane.',
+  'Nirupama\'s window is lit. You hear her sharpening a pencil.',
+  'In the light from her window, you see Nirupama brushing pencil bits off the sill.',
+  'Through Nirupama\'s lit window, you see a ruler laid across a drawing of the new house.',
+  'Nirupama sits by her lit window reading a page held close to her face.',
+  'At the lit window, Nirupama leans out for a while and looks down at the road.',
+  'By her window lamp, Nirupama uses a fine brush to paint the rods of the TV antenna.',
+  'At her lit window, Nirupama shows Haripada-babu the picture. You hear him ask if he can have a copy.',
+  'At her lit window, Nirupama holds out her left hand and studies the fingers.',
+  'Through Nirupama\'s lit window you see a small brush tucked behind her ear.',
+  'A clean white cloth covers the painting beside Nirupama\'s lit window.',
+  'Nirupama sits by the lit window with a book open on her lap. You hear the bus arrive at the far end of the village.',
+  'At Nirupama\'s lit window you hear Malati asking where she should sign her name.',
+  'By the light of her window, Nirupama pins up a photograph of the two of you on your cycles.',
+  'Nirupama holds two shades of green up to the light at her window.',
+  'In Nirupama\'s lit window you see a painting of Mishti with her nose in a basket of beans.',
+  'At Nirupama\'s lit window, you see her washing grey paint out of a brush.',
+  'Through Nirupama\'s lit window, you hear her softly reading a few lines to herself.',
+  'In the light from Nirupama\'s window, you see a calendar open at a summer month.',
+  'At the lit window, Nirupama holds up a painting of you in your work shirt.',
+  'You see Nirupama set out little saucers of paint along her lit windowsill.',
+  'At her lit window, Nirupama uncaps your pen and sits for a long time looking down.',
+  'At Nirupama\'s lit window, you see her begin another face in pencil.',
+];
 export const NIGHT_FLOWER = 'You spot your marigold in a glass of water on the upstairs windowsill.';
 export const LAMP_THANKS = { t: 'THANK YOU', b: 'Thank you for lighting our lamps last night. Everyone could see the way home.' };
 
@@ -511,4 +710,10 @@ export const BUILD = {
   hoof: ["Mishti stepped in the wet cement just outside the door.", "The cement has set now. Her little hoof prints will stay there."],
   antenna: {"bad": ["The picture is still a bit blurred.", "I can hear them, but I can't see their faces clearly.", "There are lines across the screen. Turn it a little more, please."], "good": ["Yes, the picture is clear now!", "That's fine. Leave the antenna there.", "I can see everyone clearly now. Thank you!"]},
   door: ["A small brick house now stands beside the lane.", "The paint on the front door is still fresh.", "You can hear the TV through the open window."],
+};
+
+// Tapping the letter box and the lane's book.
+export const KEEPSAKE = {
+  box: ['The letter box is empty just now.', 'Gopal checks this box every morning.', 'The blue paint on the letter box is still bright.'],
+  book: ['You turn a page. Nirupama has painted Mishti beside the words.', 'You read the page about the third step.', 'Someone has left a marigold between two pages.', 'You find Khokon\'s page. It has only four words.'],
 };

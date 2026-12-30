@@ -1,8 +1,8 @@
 import { W, H, G, AT, POND, STALLS, BAJAR, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, dropGrain, freeze, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
-import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_WORD, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS, CROSSWORD, NEW_YEAR, CHANDA, PICNIC, BAG, DUSTBIN, BUILD } from './content.js';
+import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_WORD, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS, CROSSWORD, NEW_YEAR, CHANDA, PICNIC, BAG, DUSTBIN, BUILD, KEEPSAKE } from './content.js';
 import { buildPets, pets, stepPets, drawPets, petEyes, petAt, buildCrow, newPerch, stepCrows, drawCrows, scare } from './pets.js';
-import { buildTown, stepTown, drawTown, drawTraffic, townAt, napAt, vendorGreets, drawLoad, rickAt, soon, drawNirupama, touched, strangerAt, headlamp } from './town.js';
+import { buildTown, stepTown, drawTown, drawTraffic, townAt, napAt, vendorGreets, drawLoad, rickAt, soon, drawNirupama, touched, strangerAt, headlamp, resident } from './town.js';
 import { buildCinema, stepScene, drawScene, drawFar, drawRails, drawTrain, drawTrainLight, night, drawPosts, drawShutter, drawSack, sceneLights, hushEyes, actorAt, playing, showing, pauseScenes, setStage, SCENES, THOUGHTS, DREAMS, LIGHTS, bench, porch, onStage } from './cinema.js';
 import { makePuzzle, mount } from './puzzle.js';
 import { mount as mountTorn, gridFor } from './torn.js';
@@ -18,6 +18,7 @@ import { missed, gather, disperse, spot, settled, gathered, stepCrowd, drawCrowd
 import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, howl, rainSound, ambient, bed, hum, peep, boom, crackle, giggle, hears, wake } from './sound.js';
 import { picnic, drawPicnic, shinePicnic, picnicAt, CAMP, BOX, SEEN_FROM } from './picnic.js';
 import { buildBin, stepBin, drawBin, binAt } from './bin.js';
+import { buildStory, drawStory, drawSubal, guestAt, beside, storyAt } from './story.js';
 import { ask as askBag, BAG_STOP, SHOP, OPEN, seenThief, stageOf, paintShop, stepBag, where as bagWhere, greet as bagGreet, drawBag, bagFolkAt, mendersLamp, drawMendersLamp } from './bag.js';
 import { paintSite, drawCover, drawFront, stepSite, drawWorkers, workerAt, WHO, phase as siteWork, drawAntenna, houseAt, picture, houseLight, windows as houseWindows, SITE } from './house.js';
 import { chanda, dateOf, preview, call, ready, cheer, letGo, where, stepGrove, drawGrove, drawKids, kidAt } from './grove.js';
@@ -144,7 +145,7 @@ function build() {
     x.fillStyle = '#c18e54'; x.fillRect(60, 66, 30, 48);
     x.fillStyle = '#bd4932'; x.fillRect(49, 109, 40, 10);
   });
-  buildPeople(); clay?.buildClay(); buildPets(); buildCrow(); if (day >= 38) newPerch(); buildTown(); buildBin(); buildCinema();
+  buildPeople(); clay?.buildClay(); buildPets(); buildCrow(); if (day >= 38) newPerch(); buildTown(); buildBin(); buildStory(); buildCinema();
   mark?.close?.(); { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16); mark = freeze(c); } marked = intact(); // a browser that hides pixels cannot be asked
 }
 let base = 1, out = 1, oy = 0, VH = H; // out < 1 shows more of the village, with more sky above and more grass below
@@ -393,15 +394,16 @@ function frame() {
   const talk = performance.now() < talkEnd ? 1 : 0;
   if (plate && me.x > AT.lock - 60 && !me.toss) { c.save(); c.translate(AT.lock + 28, G - 14); c.fillStyle = '#c9ced0'; c.strokeStyle = 'rgba(60,60,70,.7)'; c.lineWidth = 1.1; c.beginPath(); c.ellipse(0, 0, 21, 5, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#f2e3c0'; for (const z of [-10, 0, 10]) { c.beginPath(); c.ellipse(z, -4, 6, 4, 0.2, 0, 7); c.fill(); c.stroke(); } if (plate === 'note') { c.rotate(-0.15); c.fillStyle = '#fffaf0'; c.fillRect(20, -19, 22, 17); c.strokeRect(20, -19, 22, 17); c.beginPath(); c.moveTo(24, -13); c.lineTo(38, -13); c.moveTo(24, -8); c.lineTo(34, -8); c.stroke(); } c.restore(); }
   props(c, t); { const kids = talk && bub?.kid; drawGrove(c, t, cam, cam + vw, nearer(PLANTS.find(p => p.swing)), calm); drawKids(c, t, cam, cam + vw, true, kids); c.drawImage(L.fence.c, 785, G - 40, 240, 90); }
+  { const g = guestOf(); drawStory(c, day, t, { L: cam, R: cam + vw, guest: g, talk: talk && bub?.guest, arch: save.chose?.arch, night: asleep() }); const b = resident('babu'); b.gone = g === 'babu'; }
   drawBin(c, t, cam, cam + vw, showing('dustbin'));
-  drawBag(c, t, { stage: bagStage(), told: told(), left: !askBag && !save.bag && seenThief(save) && !bagStage() && !onStage('chor'), riding: mode !== 'idle' && !nightRide && me.x < LAMP + 800, awake: !asleep(), open: bagOpen, note: told() && (save.bag?.note || 'none') !== 'none', away: onStage('khokon'), talk: talk && bub?.bag, sack: (x, y) => drawSack(c, x, y) }, cam, cam + vw); if (bagStage() >= OPEN) drawMendersLamp(c);
+  drawBag(c, t, { stage: bagStage(), told: told(), left: !askBag && !save.bag && seenThief(save) && !bagStage() && !onStage('chor'), riding: mode !== 'idle' && !nightRide && me.x < LAMP + 800, awake: !asleep(), open: bagOpen, note: told() && (save.bag?.note || 'none') !== 'none', away: onStage('khokon') || guestOf() === 'khokon', talk: talk && bub?.bag, sack: (x, y) => drawSack(c, x, y) }, cam, cam + vw); if (bagStage() >= OPEN) drawMendersLamp(c);
   drawTown(c, t, cam, cam + vw, asleep(), bub?.w === 'bajar' ? errand.job.v : -1, talk);
   if (AT.tea > cam - 60 && AT.tea - 360 < cam + vw) BENCH.forEach((b, i) => !asleep() && !(i === 2 && (riniHome || onStage('rini'))) && (i === 2 && clay ? (c, i, ...a) => clay.clayRini(c, ...a) : sitter)(c, i, AT.tea + b.x, G + 12, t, { act: i === 2 ? riniDoes() : '', talk: bench[i] || (bub?.w === i ? talk : 0), greet: benchGreet[i], blink: (t + i * 1.3) % 4.3 < 0.13 }));
   if (tea && (tea.sit > 0 || tea.y < 60)) walker(c, t);
   if (visit && visit.y < 60) onFoot(c, visit.x, G + visit.y, { ...visit, blink: t % 4.1 < 0.12 }, t);
   folk.forEach((f, i) => { if (i === 1) return; if (f.k > 0) neighbour(c, i, HOUSES[i].x + mix(6, 90, f.k) - (i === 2 ? haruGo * 196 : 0), G + mix(2, 20, f.k) - (i === 2 && haruGo > 0 && haruGo < 1 ? Math.abs(Math.sin(haruGo * 20)) * 3 : 0), f.k, t, bub?.s === i && bub.w === undefined && !bub.crowd ? talk : 0, (t + i) % 3.7 < 0.13, f.greet); });
   drawAntenna(c, day, t, wd, cam, cam + vw); drawWorkers(c, day, t, cam, cam + vw, false); drawWorkers(c, day, t, cam, cam + vw, true); drawFront(c, day, t, cam, cam + vw); if (air.rain > 0.1) drawCover(c, day);
-  drawTraffic(c, t, cam, cam + vw); drawScene(c, t); drawPets(c, t); drawCrows(c, t, cam, cam + vw);
+  if (guestOf() === 'subal' && day === 51) drawSubal(c, day, me, t, talk && bub?.guest === 'subal'); drawTraffic(c, t, cam, cam + vw); drawScene(c, t); drawPets(c, t); drawCrows(c, t, cam, cam + vw);
   for (const p of throws) { const e = Math.min(1, p.t), x = mix(p.a, p.b, e), y = mix(G - 36, p.y ?? G + 4, e) - Math.sin(e * Math.PI) * (p.y ? 26 : 62); c.save(); c.translate(x, y); c.rotate(e < 1 ? e * 11 : 0.06); c.scale(1, e < 1 ? 1 : 1 - Math.sin(clamp(p.t - 1, 0, 0.3) * 10.5) * 0.35); c.fillStyle = '#fbf4e2'; c.strokeStyle = 'rgba(74,59,50,.75)'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-15, -4, 30, 8, 3); c.fill(); c.stroke(); c.fillStyle = '#c8402f'; c.fillRect(-1.5, -4, 3, 8); c.restore(); }
   drawKids(c, t, cam, cam + vw, false, talk && bub?.kid);
   drawCrowd(c, t, bub?.crowd ? talk && bub.s : -1, calm);
@@ -517,6 +519,7 @@ function touch(e) {
   if (fest) { const d = decorAt(x, y); if (d) { buzz(6); if (d === 'star') [784, 988, 1319].forEach((f, i) => tone(f, 0.7, 0.025, i * 0.08)); else if (d === 'balloon') tone(300, 0.16, 0.05, 0, 'sine', 420); else rustle(); if (mode === 'idle') aside('', NEW_YEAR.tap[d]); return; } }
   { const p = petAt(x, y); if (p) { voice(p.who); mind({ fox: 'Fox', putu: 'Putu', bhulu: 'Bhulu', soshi: 'Soshi' }[p.who]); buzz(10); return; } }
   { const k = kidAt(x, y); if (k) { giggle(); buzz(8); mind(k[0].toUpperCase() + k.slice(1)); return; } }
+  { const k = storyAt(x, y, day); if (k) { buzz(8); rustle(); if (mode === 'idle') pauseScenes(7), aside('', turnOf(KEEPSAKE[k])); return; } }
   { const k = binAt(x, y); if (k) { buzz(8); if (k === 'bin') tone(240, 0.12, 0.05, 0, 'triangle', 180); else rustle(); if (mode === 'idle' && !showing('dustbin')) pauseScenes(7), aside('', turnOf(k === 'bin' ? DUSTBIN.tap : DUSTBIN.pick[k])); return; } }
   { const k = bagFolkAt(x, y); if (k) { tone(660, 0.18, 0.035, 0, 'sine', 780); buzz(8); if (mode === 'idle' && k === 'khokon' && bagStage() >= OPEN) aside('Khokon', BAG.tap[Math.floor(Math.random() * BAG.tap.length)]); return; } }
   { const k = workerAt(x, y); if (k) { tone(660, 0.18, 0.035, 0, 'sine', 780); buzz(8); if (mode === 'idle') pauseScenes(7), aside(WHO[k], BUILD[siteWork(day)][k]); return; } }
@@ -635,7 +638,7 @@ function say(t, done) {
   $('opts').replaceChildren(); b.hidden = false; for (const e of [b, $('opts')]) { e.style.animationName = 'none'; void e.offsetWidth; e.style.animationName = ''; } { const k = VOICE.find(([w]) => $('who').textContent.startsWith(w)); if (k) hum(k[1], words.length); else { tone(523, 0.35, 0.035); tone(659, 0.4, 0.03, 0.09); } }
   const close = cb => { b.onclick = null; b.classList.add('out'); setTimeout(() => { b.classList.remove('out'); b.hidden = true; bub = null; cb(); }, 170); };
   const add = (label, fn) => { const k = document.createElement('button'); k.className = 'btn quiet'; k.type = 'button'; k.textContent = label; k.onclick = e => { e.stopPropagation(); if (b.classList.contains('out')) return; tap(); buzz(8); fn(); }; $('opts').append(k); paper(k); };
-  if (t.o) { b.onclick = null; for (const o of t.o) add(o.l, () => { if (o.next) return close(o.next); if (o.h) tomorrow = { h: o.h, b: o.b }; close(() => { act(o.act); say({ s: t.s, by: t.by, t: o.r, go: o.act === 'tea' ? 'Take a seat' : undefined }, o.act === 'tea' ? () => sitForTea(done) : done); }); }); }
+  if (t.o) { b.onclick = null; for (const o of t.o) add(o.l, () => { if (o.next) return close(o.next); if (o.h) tomorrow = { h: o.h, b: o.b }; if (o.m) { const [k, v] = o.m.split(':'); (save.chose ||= {})[k] = v; keep(); } close(() => { act(o.act); say({ s: t.s, by: t.by, at: t.at, up: t.up, w: t.w, guest: t.guest, t: o.r, go: o.act === 'tea' ? 'Take a seat' : undefined }, o.act === 'tea' ? () => sitForTea(done) : done); }); }); }
   else { add(t.go || 'Ride on', () => close(done)); b.onclick = () => { if (performance.now() - bubAt > 450 && !b.classList.contains('out')) close(done); }; }
   place();
 }
@@ -883,7 +886,7 @@ setup(() => { audio.on = false; rainSound(0); }, () => { audio.on = save.sound; 
 
 function ride() {
   show(null); document.body.classList.add('riding'); bell(); me.ring = 1;
-  const d = DAYS[day - 1]; script = d ? d.talk : [0, 2].map(k => QUIET[(day + k) % QUIET.length]).sort((a, b) => a.s - b.s);
+  const d = DAYS[day - 1]; script = d ? d.talk.map(t => ({ ...t, t: t.alt?.[save.chose?.[t.k]] || t.t, ...guestAt(day, t.guest) })) : [0, 2].map(k => QUIET[(day + k) % QUIET.length]).sort((a, b) => a.s - b.s);
   if (!script.some(t => t.s === 2)) script = [...script, fest ? NEW_YEAR[fest].tea : TEA_OFFERS[day % TEA_OFFERS.length]];
   if (wednesday) { const i = [1, 0, 3].find(i => !script.some(t => t.s === i)); if (i !== undefined) script = [...script, askClue(i)]; }
   for (const i of [0, 1, 3, 4]) if (!script.some(t => t.s === i)) script = [...script, { s: i, t: fest ? turn(NEW_YEAR[fest][i]) : (i === 3 && keptPlate(day)) || turn(DOOR[i]), ...(i === 4 ? { by: '' } : {}) }]; // everyone has something to say
@@ -928,6 +931,8 @@ function bagDoor(i, next) {
 }
 // Bhulu sits beside the bag on the first morning.
 const told2 = new Map(), turnOf = list => { const i = told2.get(list) ?? Math.floor(Math.random() * list.length); told2.set(list, i + 1); return list[i % list.length]; }; // the next line of a list each time
+// who has come to the tea stall for today's story. They are there from the start of the round, and Subal stays for the day
+const guestOf = () => { if (nightRide || asleep()) return ''; const g = DAYS[day - 1]?.talk.find(t => t.guest)?.guest || ''; return g && g !== 'rini' && (mode !== 'idle' || (day === 50 && finished())) ? g : ''; };
 let guarding = false, barked = false;
 function stepGuard() { const d = pets[0], on = bagStage() === 1 && !told() && !nightRide && !playing(); if (on && !(d.act && d.on)) Object.assign(d, { act: true, on: true, x: LAMP - 6, y: G + 70, dir: -1, ph: 'sit', v: 0, out: false, t: 0, hi: 0 }); else if (!on && guarding && !playing()) d.act = false; guarding = on; }
 let midnight = false;
@@ -973,7 +978,7 @@ function step(dt) {
   const sack = bagStop(), mart = !nightRide && target === 3 && !errand.done && !sack, kids = !nightRide && target === 1 && coming && me.x <= GROVE && sunny(), h = HOUSES[target], stop = kids ? GROVE : sack ? BAG_STOP : mart ? STALLS[errand.job.v] - 104 : h ? h.x - 46 : W - 150, left = stop - me.x, want = clamp(left * 1.6, 22, 240); me.v += (want - me.v) * Math.min(1, dt * (want > me.v ? 1.7 : 7));
   const v = Math.min(left, me.v * dt); me.x += v; me.roll += v / 29.5; if (left > 95) me.pedal += v / 29.5 * 0.5; rideShift = clamp((me.x - 130) / (W - 300)) * 0.7;
   if (Math.random() < dt * me.v * 0.04 && !air.rain) puff('dust', me.x - 44, G + 104, 1, 8);
-  const t = h && script.find(q => q.s === target); if (kids && left < 230) call(GROVE); if (sack && left < 200 && bagStage() === 1 && !barked) { barked = true; bark(); pets[0].hi = 1; } if (t && !mart && !kids && !sack && target < 4 && left < 230 && !folk[target].to) { folk[target].to = 1; folk[target].greet = 1; if (target === 1) basket.to = 1; }
+  const t = h && script.find(q => q.s === target); if (kids && left < 230) call(GROVE); if (sack && left < 200 && bagStage() === 1 && !barked) { barked = true; bark(); pets[0].hi = 1; } if (t && !mart && !kids && !sack && target < 4 && !t.guest && left < 230 && !folk[target].to) { folk[target].to = 1; folk[target].greet = 1; if (target === 1) basket.to = 1; }
   if (left > 1) return;
   if (kids) { mode = 'stop'; const wait = setInterval(() => { if (!ready()) return; clearInterval(wait); atGrove(() => { coming = null; mode = 'ride'; }); }, 100); return; }
   if (sack) { mode = 'stop'; return after(450, () => atBag(() => { mode = 'ride'; })); }

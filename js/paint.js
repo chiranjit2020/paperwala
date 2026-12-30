@@ -451,9 +451,9 @@ function keepsakes(c, day, surface) {
   if (day >= 29) for (const [q, n] of [[-66, 0], [26, 5]]) { // flowers on Nirupama's sills
     const x = AT.lock + q, y = G - 172; wash(c, rect(x - 17, y - 2, 34, 9), '#b4623f', { depth: 1, blooms: 0 }); for (let i = 0; i < 9; i++) wash(c, ell(x - 14 + i * 3.500, y - 5 - ((i + n) % 3) * 3, 3.800, 3.600, 7), ['#eb9a2f', '#d9553c', '#f0c840'][(i + n) % 3], { depth: 1, blooms: 0 }); for (const d of [-12, 0, 11]) ink(c, curve([x + d, y + 6], [x + d + 2, y + 14], [x + d - 1, y + 21], 4), 2, 0.8, '#6d8c55');
   }
-  if (day >= 36) { // the bicycle from the reeds, leaning by the post box
+  if (day >= 36 && (day < 47 || day > 51)) { // the bicycle from the reeds, leaning by the post box. Khokon mends it for the visit
     const x = 1437, g = G + 36, r = 19, a = x - 27, b = x + 27, y = g - r; c.lineCap = 'round'; for (const q of [a, b]) { c.strokeStyle = 'rgba(92,70,58,.85)'; c.lineWidth = 2.6; c.beginPath(); c.arc(q, y, r, 0, 7); c.stroke(); c.strokeStyle = 'rgba(120,100,84,.6)'; c.lineWidth = 0.8; c.beginPath(); for (let i = 0; i < 8; i++) { c.moveTo(q, y); c.lineTo(q + Math.cos(i * 0.785) * r, y + Math.sin(i * 0.785) * r); } c.stroke(); }
-    for (const p of [[[a, y], [x - 4, y]], [[x - 4, y], [x - 11, y - 24]], [[a, y], [x - 11, y - 24]], [[x - 4, y], [x + 18, y - 23]], [[x - 11, y - 20], [x + 17, y - 25]], [[b, y], [x + 16, y - 32], [x + 10, y - 36]]]) ink(c, p, 2.6, 0.9, '#5f7468'); ink(c, [[x - 18, y - 26], [x - 5, y - 26]], 4.5, 0.9, '#6b4430'); ink(c, [[x - 20, y - 10], [x - 14, y - 6]], 3, 0.5, '#6f8f4e');
+    for (const p of [[[a, y], [x - 4, y]], [[x - 4, y], [x - 11, y - 24]], [[a, y], [x - 11, y - 24]], [[x - 4, y], [x + 18, y - 23]], [[x - 11, y - 20], [x + 17, y - 25]], [[b, y], [x + 16, y - 32], [x + 10, y - 36]]]) ink(c, p, 2.6, 0.9, day > 51 ? '#3f7f8c' : '#5f7468'); ink(c, [[x - 18, y - 26], [x - 5, y - 26]], 4.5, 0.9, '#6b4430'); if (day < 47) ink(c, [[x - 20, y - 10], [x - 14, y - 6]], 3, 0.5, '#6f8f4e');
   }
 }
 export function goat(c, x, g, asleep) {

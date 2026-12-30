@@ -16,6 +16,7 @@ Preview any moment: `?day=4&time=17&weather=rain` (weather: clear, cloudy, fog, 
 - `js/cross.js` the Wednesday crossword (preview with `?puzzle=crossword`)
 - `js/festival.js` New Year decorations, 30 December to 3 January, put up bit by bit until 5 pm on the 31st (preview with `?newyear=eve` or `?newyear=new`)
 - `js/picnic.js` the bonfire picnic far away in the fields, 30 and 31 December (preview with `?newyear=picnic&time=20` or `?newyear=eve&time=20`)
+- `js/story.js` what the story of Days 38 to 60 brings to the lane: Subal's visit, the letter box, the welcome arch and the book table
 - `js/bin.js` the dustbin, and the litter that can be tapped into it
 - `js/bag.js` the bag under the lamp post, a story of nine mornings, and the repair shop beside the tea stall (`?bag=1` to `?bag=10` previews each morning)
 - `js/house.js` the brick house that grows from Day 38 to Day 44

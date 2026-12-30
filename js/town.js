@@ -61,7 +61,7 @@ export function buildTown() {
   P.poltu = make({ name: 'Poltu', z: 0.7, skin: '#9a6644', top: '#e07a4a', low: '#4f6f8a', shoe: '#2f2a2c', dress: x => { ear(x, '#9a6644'); hair(x, dark); for (const p of [[[4, -30], [14, -23]], [[13, -31], [5, -22]]]) { ink(x, p, 6, 0.8, '#b9a88c'); ink(x, p, 4.500, 1, '#fdf3dc'); } } });
   P.khokon = make({ name: 'Khokon', skin: '#8a583c', top: '#5f8fa0', low: '#6a5a48', shoe: '#8a583c', over: muffler('#c8402f', '#f7dfc4'), dress: x => { ear(x, '#8a583c'); hair(x, dark); tache(x, dark, 0.9); } }); // the thief, once everybody knows him
   P.nitai = make({ name: 'Nitai-dadu', skin: '#b07c58', top: '#8a7a68', wrap: '#efe6d2', brow: '#e6dfd2', carry: 'bag', over: muffler('#3f8f7a', '#f3ead6'), dress: x => { ear(x, '#b07c58'); hair(x, '#efe9dd'); tache(x, '#efe9dd', 1.200); specs(x); wash(x, smooth([[-14, 2], [0, 7], [14, 3], [15, 10], [0, 14], [-15, 9]]), '#3f8f7a', { ...soft, blooms: 1 }); } });
-  P.subol = make({ name: 'Subol', skin: '#8a583c', top: '#5f8fa6', wrap: '#b8664a', weave: checks('#f0dcc0'), hold: true, dress: x => { ear(x, '#8a583c'); hair(x, dark); tache(x, dark, 0.7); } }); P.subol.ha = part(18, 18, 9, 9, x => { wash(x, ell(0, 0, 6, 5.500, 10), '#fbf5e6', soft); ink(x, [[-4, -2], [4, 1]], 1, 0.6); ink(x, [[-4, 2], [3, 4]], 1, 0.6); });
+  P.bimal = make({ name: 'Bimal', skin: '#8a583c', top: '#5f8fa6', wrap: '#b8664a', weave: checks('#f0dcc0'), hold: true, dress: x => { ear(x, '#8a583c'); hair(x, dark); tache(x, dark, 0.7); } }); P.bimal.ha = part(18, 18, 9, 9, x => { wash(x, ell(0, 0, 6, 5.500, 10), '#fbf5e6', soft); ink(x, [[-4, -2], [4, 1]], 1, 0.6); ink(x, [[-4, 2], [3, 4]], 1, 0.6); });
   S = STALLS.map((_, i) => part(172, 100, 86, 88, x => counter(x, i))); cover = part(172, 80, 86, 68, covered);
   P.bapi = make({ name: 'Bapi', skin: '#8f5d40', top: '#4f7fa8', low: '#54606e', shoe: '#2f2a2c', over: muffler('#e2a63a', '#7a3a2c'), dress: x => { ear(x, '#8f5d40'); hair(x, dark); wash(x, smooth([[15, -24], [4, -29], [-8, -26], [-17, -17], [-16, -27], [-8, -36], [4, -37], [13, -32]]), dark, { ...soft, blooms: 0 }); } });
   // the four who play in the mango grove
@@ -77,6 +77,8 @@ export function buildTown() {
   P.shibu = make({ name: 'Shibu', skin: '#7f5036', top: '#f3ead6', low: '#6a7a52', sleeve: '#7f5036', shin: '#7f5036', dress: x => { ear(x, '#7f5036'); hair(x, dark); wash(x, smooth([[17, -25], [2, -28], [-15, -21], [-15, -27], [2, -34], [17, -31]]), '#e2a63a', { ...soft, blooms: 1 }); wash(x, [[-14, -25], [-24, -30], [-22, -21], [-15, -21]], '#e2a63a', { ...soft, blooms: 0 }); } });
   P.moyna = make({ name: 'Moyna', skin: '#8a583c', top: '#e2a63a', wrap: '#b8475c', over: pallu('#b8475c', '#f0dfb8'), lash: true, dress: x => { bun(x, dark); ear(x, '#8a583c'); bindi(x); wash(x, ell(-19, -29, 3.6, 3.2, 7), '#fbf5e6', { ...soft, blooms: 0 }); } });
   P.lakhan = make({ name: 'Lakhan', skin: '#6f4630', top: '#5f8f7a', wrap: '#d8b47e', weave: checks('#8c3a30'), dress: x => { ear(x, '#6f4630'); hair(x, dark); tache(x, dark, 0.8); turban(x, '#4f7fa8'); } });
+  P.subal = make({ name: 'Subal', skin: '#96613f', top: '#f1e8d4', wrap: '#7f97a6', weave: checks('#efe6d2'), brow: '#f3efe6', over: muffler('#4f7fa8', '#f3ead6'), dress: x => { ear(x, '#96613f'); hair(x, '#f0ebe0'); tache(x, '#f0ebe0', 1.2); } }); // the paperwala before him
+  P.malati = make({ name: 'Malati', skin: '#a06a48', top: '#3f7f6a', wrap: '#e6b04a', weave: border('#3f7f6a'), over: pallu('#e6b04a', '#3f7f6a'), lash: true, carry: 'bag', dress: x => { bun(x, dark); ear(x, '#a06a48'); bindi(x); wash(x, ell(-19, -29, 3.6, 3.2, 7), '#f08a7a', { ...soft, blooms: 0 }); } });
   P.joba = make({ name: 'Joba', skin: '#a87350', top: '#3f8f7a', low: '#f0e6d4', over: pallu('#e88a9a', '#3f8f7a'), lash: true, dress: x => { bun(x, dark); ear(x, '#a87350'); bindi(x); } });
 }
 const shadeLeg = { '#efe6d6': '#ddd2c0', '#bd8152': '#a56d42', '#6a6270': '#575060' }; let S = null, cover = null;
@@ -155,6 +157,17 @@ export function rickshaw(c, x, y, o, t) {
   c.restore();
 }
 
+// Somebody on a bicycle. o: { roll, ped, talk, hi }
+export function cyclist(c, key, x, y, o, t) {
+  if (!P) return; const m = P[key], fr = '#3f7f8c'; c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round'; c.fillStyle = 'rgba(66,44,70,.2)'; c.beginPath(); c.ellipse(4, 1, 66, 5, 0, 0, 7); c.fill();
+  for (const q of [-40, 44]) { c.strokeStyle = 'rgba(70,64,62,.6)'; c.lineWidth = 0.9; c.beginPath(); for (let i = 0; i < 10; i++) { const a = o.roll + i * 0.628; c.moveTo(q, -28); c.lineTo(q + Math.cos(a) * 26, -28 + Math.sin(a) * 26); } c.stroke(); c.strokeStyle = '#3b3636'; c.lineWidth = 3.4; c.beginPath(); c.arc(q, -28, 26, 0, 7); c.stroke(); }
+  line(c, [[-40, -28], [2, -27]], 3, fr); line(c, [[2, -27], [-10, -62]], 3, fr); line(c, [[-40, -28], [-9, -58]], 2.6, fr); line(c, [[2, -27], [33, -64]], 3, fr); line(c, [[-9, -58], [32, -62]], 3, fr); line(c, [[44, -28], [31, -76], [38, -82], [28, -84]], 3, '#8f8b86'); line(c, [[-19, -64], [0, -63]], 6, '#4a3026');
+  const hip = [-10, -67], ped = s => [2 + Math.cos(o.ped + s) * 9, -27 + Math.sin(o.ped + s) * 9], br = Math.sin(t * 1.8) * 0.5, sh = [3, -101 - br], neck = [5, -109 - br];
+  for (const s of [Math.PI, 0]) { const p = ped(s), l = bend(hip, [p[0] - 1, p[1] - 4], 23, 23, -1); put(c, m.th, ...hip, l.a1, 1.08); put(c, m.sh, ...l.m, l.a2, 1.05); put(c, m.shoe, p[0], p[1] - 1); if (s) line(c, [ped(0), ped(Math.PI)], 2.6, '#4c4643'); }
+  put(c, m.torso, ...hip, 0.3); const n = Math.sin(t * 1.1) * 0.03 + (o.talk ? Math.sin(t * 9) * 0.04 : 0); put(c, m.hd, ...neck, n, HEAD, HEAD); c.save(); c.translate(...neck); face(c, 0, 0, n, { blink: (t + 1) % 4.1 < 0.13, brow: m.brow, mouth: o.talk ? Math.abs(Math.sin(t * 11)) : 0.5 }); c.restore();
+  const b = bend(sh, o.hi > 0 ? [34 + Math.sin(t * 13) * 3, -122] : [29, -84], 20, 21, 1); put(c, m.up, ...sh, b.a1); put(c, m.fo, ...b.m, b.a2); put(c, m.ha, ...b.end); c.restore();
+}
+
 // The rope swing in the mango grove. a: who sits on it, or null. (x, y): where the ropes are tied. r: how long, ang: how far it has swung
 export function swinging(c, a, x, y, r, ang, t) {
   if (!P) return; c.save(); c.translate(x, y); c.lineCap = c.lineJoin = 'round'; c.fillStyle = 'rgba(66,44,70,.16)'; c.beginPath(); c.ellipse(-Math.sin(ang) * r, G + 13 - y, 21, 3.4, 0, 0, 7); c.fill(); c.rotate(ang);
@@ -196,7 +209,7 @@ const actor = (key, x, y, o = {}) => ({ key, x, y, dir: 1, step: 0, walk: 0, hi:
 const VENDORS = ['kamala', 'nimai', 'rahim'], vendors = VENDORS.map((k, i) => actor(k, STALLS[i] + 4, G + 6, { dir: i === 1 ? 1 : -1 }));
 const shoppers = [actor('lady', STALLS[0] + 88, G + 30, { dir: -1 }), actor('babu', STALLS[2] - 78, G + 32)];
 // Three patients wait at the clinic door while it is light, a different three each day.
-const ILL = ['gobinda', 'minoti', 'poltu', 'nitai', 'subol'], patients = ILL.map(k => actor(k, 0, G + 24)); let queue = [];
+const ILL = ['gobinda', 'minoti', 'poltu', 'nitai', 'bimal'], patients = ILL.map(k => actor(k, 0, G + 24)); let queue = [];
 export const isWaiting = k => queue.some(p => p.key === k);
 const cows = [actor('white', 812, G + 34, { name: 'Lokkhi', bell: true, ph: 0 }), actor('brown', 1016, G + 36, { name: 'Lokkhi\'s calf', z: 0.62, dir: -1, ph: 3 })]; cows.forEach((k, i) => { k.home = k.x; k.face = k.dir; k.bed = [950, 1078][i]; k.lie = 0; }); // the calf sleeps beside her mother
 let A = AT.mashi + 230, B = AT.lock - 230; const herd = { x: A + 90, dir: 1, v: 0, step: 0, rest: 0, next: 5 }, farmer = actor('kartik', 0, G + 38), bulls = [actor('white', 0, G + 26, { name: 'Raja' }), actor('brown', 0, G + 40, { name: 'Badshah', bell: true })];
@@ -240,7 +253,7 @@ const show = (c, a, t, o) => { person(c, P[a.key], a.x, a.y, { ...a, blink: blin
 export function drawTown(c, t, L, R, night, who, talk) {
   if (!P) return;
   STALLS.forEach((x, i) => { if (!inView(x, L, R)) return; if (night) return put(c, cover, x, G + 12); show(c, vendors[i], t, { hold: true, talk: vendors[i].talk || (who === i ? talk : 0) }); put(c, S[i], x, G + 12); });
-  if (!night) for (const a of shoppers) if (inView(a.x, L, R)) show(c, a, t, { talk: a.talk || who < 0 && Math.sin(t * 0.7 + a.x) > 0.55 ? 1 : 0 });
+  if (!night) for (const a of shoppers) if (!a.gone && inView(a.x, L, R)) show(c, a, t, { talk: a.talk || who < 0 && Math.sin(t * 0.7 + a.x) > 0.55 ? 1 : 0 });
   for (const p of queue) if (inView(p.x, L, R)) show(c, p, t, {});
   for (const k of cows) if (inView(k.x, L, R)) { cattle(c, K[k.key], k.x, k.y, k, t); label(c, k.x, k.y - 104 * (k.z || 1), k, k.name); }
   if (buffalo.x !== buffalo.home && inView(buffalo.x, L, R)) { // on his way out of the water, or asleep on the bank
