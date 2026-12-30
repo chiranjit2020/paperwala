@@ -54,6 +54,7 @@ const fest = festival(paperDate()), opened = paperDay(), finished = () => save.l
 // Somebody new may deliver the very first paper at any hour, so there is a game to see. From day 2 the hours count.
 const tooLate = () => (!test || new URLSearchParams(location.search).has('time')) && hour() >= NOON, shut = () => save.done > 0 && (early() || tooLate()), practice = () => finished() || shut();
 let day = save.done + (finished() ? 0 : 1);
+const posts = day >= 2 || !!fest; // the lamp posts come on day 2, or at New Year for everybody, because the lights hang from them
 
 /* ---------- painted sprites ---------- */
 let stale = true, tick = 0, s = 1, vw = W, cam = 0, L = null, S = null;
@@ -86,7 +87,7 @@ function build() {
   const front = {}; L.fence = sprite(240, 90, q, f => { front.x = f; f.translate(-785, 40 - G); // the fence and milestone, in front of the mango grove
   L.surface = sprite(264, 112, q, surface => {
     surface.translate(132 - POND, 76 - G);
-    L.lane = sprite(W, H - LANE_Y, q, at(LANE_Y, c => { paintLane(c, day, surface, front.x); if (fest) paintDecor(c, yearOf(paperDate())); }));
+    L.lane = sprite(W, H - LANE_Y, q, at(LANE_Y, c => { paintLane(c, fest ? Math.max(day, 2) : day, surface, front.x); if (fest) paintDecor(c, yearOf(paperDate())); }));
   }); });
   L.mid = sprite(MID_W, 150, Math.min(q, 1), at(G - 140, paintMid)); // softer, because it is further away
   reseed(17); S = {};
@@ -261,7 +262,7 @@ function nightfall(c, rgb) {
   if (f > 0.02) {
     x.setTransform(k * zoom, 0, 0, k * zoom, (vw / 2) * (1 - zoom) * k, (oy + GY * (1 - zoom)) * k); x.globalCompositeOperation = 'lighter';
     const pool = (px, y, rx, ry, a) => { px -= cam; if (a < 0.02 || px < -rx - 40 || px > vw + rx + 40) return; x.globalAlpha = Math.min(1, a * f); x.drawImage(S.light, px - rx, y - ry, rx * 2, ry * 2); };
-    if (day >= 2) for (const p of LIGHTS) if (p !== LAMP || lampOn) { if (p > cam - 220 && p < cam + vw + 220) { x.globalAlpha = f * 0.85; x.drawImage(S.cone, p - cam - 150, G - 176, 300, 262); } pool(p, G + 76, 215, 58, 0.8); pool(p, G - 150, 120, 110, 0.55); }
+    if (posts) for (const p of LIGHTS) if (p !== LAMP || lampOn) { if (p > cam - 220 && p < cam + vw + 220) { x.globalAlpha = f * 0.85; x.drawImage(S.cone, p - cam - 150, G - 176, 300, 262); } pool(p, G + 76, 215, 58, 0.8); pool(p, G - 150, 120, 110, 0.55); }
     if (night.train !== null) { x.globalAlpha = f * 0.62; x.drawImage(glim, 0, BANK, vw, 64); }
     if (away) pool(farX(CAMP) + cam, G - 74, 168, 104, away.fire * campSeen);
     LAMPS.forEach(([p, y], i) => { const v = lampK(i); pool(p, y + 26, 190, 150, 0.85 * v); pool(p, G + 70, 170, 46, 0.55 * v); });
@@ -368,7 +369,7 @@ function frame() {
       if (a > 0.03) { folk.forEach((f, i) => { if (f.k > 0.5 && i !== 1 && casts(i)) castShadow(c, HOUSES[i].x + 90, G + 21, 15, 20 + low * 34, a * 0.9, clamp((HOUSES[i].x + 90 - sunX) / 300, -1.1, 1.1)); }); if (visit) castShadow(c, visit.x, G + visit.y, 14, 20 + low * 34, a * 0.9, clamp((visit.x - sunX) / 300, -1.1, 1.1));
         const k = clamp((me.x - sunX) / 260, -1.1, 1.1); c.save(); c.translate(me.x, G + 106); c.transform(1, 0, -k * 0.6, -(0.2 + low * 0.24), 0, 0); c.strokeStyle = c.fillStyle = `rgba(62,44,84,${a})`; c.lineWidth = 4; for (const q of [-43, 45]) { c.beginPath(); c.arc(q, -29, 29, 0, 7); c.stroke(); } c.beginPath(); c.moveTo(-43, -29); c.lineTo(-14, -72); c.lineTo(33, -74); c.lineTo(0, -28); c.closePath(); c.stroke(); if (!tea && !visit) { c.beginPath(); c.moveTo(-14, -66); c.lineTo(2, -4); c.lineTo(12, -4); c.lineTo(13, -70); c.lineTo(20, -112); c.lineTo(24, -140); c.quadraticCurveTo(12, -166, -2, -140); c.lineTo(-6, -112); c.closePath(); c.fill(); } c.restore(); } }
   }
-  if (day >= 2) drawPosts(c, cam, cam + vw); if (fest) drawDecor(c, t, cam - 20, cam + vw + 20, { day, calm, wind: wd }); if (asleep()) drawShutter(c); if (day >= 3 && warm(asleep() && !nightRide)) drawCup(c, t);
+  if (posts) drawPosts(c, cam, cam + vw); if (fest) drawDecor(c, t, cam - 20, cam + vw + 20, { calm, wind: wd }); if (asleep()) drawShutter(c); if (day >= 3 && warm(asleep() && !nightRide)) drawCup(c, t);
   // sarees on the line
   CLOTHS.forEach(([q], i) => { const im = S.cloth[i], n = 9; for (let r = 0; r < n; r++) { const k = r / n, dx = (Math.sin(t * (1.6 + wd * 2) - k * 2.4 + i) * 3 - 5 * wd) * k * (0.5 + wd * 2.4); c.drawImage(im.c, 0, im.c.height * k, im.c.width, im.c.height / n + 1, AT.mashi + q - 4 + dx, G - 237 + im.h * k, im.w, im.h / n + 0.6); } });
   // the curtain upstairs
@@ -420,14 +421,14 @@ function frame() {
     const a = clamp((env.dark - 0.15) * 1.35) * (1 - air.fog * 0.45); c.save(); c.translate(-cam, 0); c.globalCompositeOperation = 'lighter';
     for (let i = 0; i < LAMPS.length; i++) spill(c, LAMPS[i][0], a * lampK(i) * 0.4, 96);
     if (!asleep()) spill(c, AT.tea - 12, a * 0.35, 120);
-    if (day >= 2) for (const x of LIGHTS) if (x !== LAMP || lampOn) spill(c, x, a * 0.4, 104);
+    if (posts) for (const x of LIGHTS) if (x !== LAMP || lampOn) spill(c, x, a * 0.4, 104);
     for (const [x] of sceneLights()) spill(c, x, a, 70);
     if (away) shinePicnic(c, farX(CAMP) + cam, away, t, clamp(env.dark * 1.4) * campSeen, wd);
-    if (fest) shineDecor(c, t, cam - 20, cam + vw + 20, { day, calm, dark: clamp(env.dark * 1.4) }); { const h = headlamp(); if (h) spill(c, h[0] + h[1] * 40, a, 60, true); }
+    if (fest) shineDecor(c, t, cam - 20, cam + vw + 20, { calm, dark: clamp(env.dark * 1.4) }); { const h = headlamp(); if (h) spill(c, h[0] + h[1] * 40, a, 60, true); }
     if (!tea && !visit && !gone()) spill(c, me.x + 66, a, nightRide ? 85 : 58, true);
     c.restore();
   }
-  if (env.dark > 0.15) { const f = clamp(env.dark * 1.3) * (0.92 + Math.sin(t * 9) * 0.03); const q = i => f * (0.4 + 0.6 * lampK(i)); glow(AT.master - 70, G - 76, 80, q(0)); if (!asleep()) { glow(AT.tea - 40, G - 104, 120, f); glow(AT.tea + 78, G - 40, 50, f); } if (asleep()) upstairs(c, t); glow(AT.lock + 26, G - 198, asleep() ? 100 : 62, q(4) * (0.8 + curtain * 0.5)); glow(AT.doctor - 59, G - 200, 60, q(1) * 0.8); glow(AT.mashi + 78, G - 60, 50, q(3) * 0.6); LAMPS.forEach(([x, y], i) => { const k = lampK(i); if (k > 0) { glow(x, y, 120 * k, f * k * 0.6); glow(x, y, 26, f * k * 1.5); } }); if (day >= 2) for (const x of LIGHTS) if (x !== LAMP || lampOn) { glow(x, G - 171, 100, f * 0.6); glow(x, G - 171, 26, f * 1.5); } for (const [x, y] of sceneLights()) { glow(x, y, 110, f); glow(x, y, 24, f * 1.4); } petEyes(c, cam, env.dark); if (!tea && !visit && !gone()) glow(me.x + 42, G + 30, nightRide ? 110 : 60, f * 0.9); }
+  if (env.dark > 0.15) { const f = clamp(env.dark * 1.3) * (0.92 + Math.sin(t * 9) * 0.03); const q = i => f * (0.4 + 0.6 * lampK(i)); glow(AT.master - 70, G - 76, 80, q(0)); if (!asleep()) { glow(AT.tea - 40, G - 104, 120, f); glow(AT.tea + 78, G - 40, 50, f); } if (asleep()) upstairs(c, t); glow(AT.lock + 26, G - 198, asleep() ? 100 : 62, q(4) * (0.8 + curtain * 0.5)); glow(AT.doctor - 59, G - 200, 60, q(1) * 0.8); glow(AT.mashi + 78, G - 60, 50, q(3) * 0.6); LAMPS.forEach(([x, y], i) => { const k = lampK(i); if (k > 0) { glow(x, y, 120 * k, f * k * 0.6); glow(x, y, 26, f * k * 1.5); } }); if (posts) for (const x of LIGHTS) if (x !== LAMP || lampOn) { glow(x, G - 171, 100, f * 0.6); glow(x, G - 171, 26, f * 1.5); } for (const [x, y] of sceneLights()) { glow(x, y, 110, f); glow(x, y, 24, f * 1.4); } petEyes(c, cam, env.dark); if (!tea && !visit && !gone()) glow(me.x + 42, G + 30, nightRide ? 110 : 60, f * 0.9); }
   if (env.dark > 0.5 && air.rain < 0.2) fireflies(c, t);
   c.restore();
   if (fest) drawSky(c, env.dark);
@@ -506,7 +507,7 @@ function touch(e) {
   { const k = kidAt(x, y); if (k) { giggle(); buzz(8); mind(k[0].toUpperCase() + k.slice(1)); return; } }
   { const a = actorAt(x, y); if (a) { tone(660, 0.18, 0.035, 0, 'sine', 780); return; } }
   { const n = napAt(x, y); if (n) { buzz(6); if (mode === 'idle') aside(n, 'is fast asleep.'); return; } }
-  if (away && campSeen > 0.5 && picnicAt(x - cam - farX(CAMP), y)) { if (away.fire > 0.1) { crackle(); if (!hears('picnic')) [262, 330, 392, 523].forEach((f, i) => tone(f, 0.9, 0.025, i * 0.09, 'triangle')); } else rustle(); buzz(6); if (mode === 'idle' && away.people && !away.cheer) aside('', away.fire > 0.5 ? turn(PICNIC.tap[away.party ? 'party' : 'eve']) : PICNIC.day); return; }
+  if (away && campSeen > 0.5 && picnicAt(x - cam - farX(CAMP), y)) { if (away.fire > 0.1) { crackle(); if (!hears('picnic')) [262, 330, 392, 523].forEach((f, i) => tone(f, 0.9, 0.025, i * 0.09, 'triangle')); } else rustle(); buzz(6); if (mode === 'idle' && away.people && !away.cheer) aside('', away.fire > 0.5 ? turn(PICNIC.tap[away.party && !away.late ? 'party' : 'eve']) : PICNIC.day); return; }
   if (mode === 'idle' && asleep()) {
     if (hushEyes((x - cam - vw / 2) * zoom + vw / 2, y, q => farX(q))) { tone(240, 0.3, 0.03, 0, 'sine', 120); return; }
     const i = HOUSES.findIndex(h => Math.abs(x - h.x) < 120 && y > G - h.roof && y < G); if (i >= 0) { if (i === 4) curtain = 1; tone(392, 1.2, 0.025); tone(523, 1.4, 0.02, 0.25); aside('', i === 2 && day >= 3 && warm(true) ? other('stall') || DREAMS[i] : DREAMS[i]); return; }
@@ -516,7 +517,7 @@ function touch(e) {
   { const w = townAt(x, y, asleep()); if (w) { buzz(10); mind(touched); if (w === 'ring') kring(); else if (w === 'peep') peep(); else if (w === 'song') [392, 440, 523, 440, 587, 523, 440, 392].forEach((f, i) => tone(f, 0.5, 0.04, i * 0.22, 'triangle')); else if (w === 'moo') moo(); else if (w === 'low') moo(0.72); else if (w === 'calf') moo(1.7); else { tone(660, 0.18, 0.035, 0, 'sine', 780); tone(880, 0.22, 0.03, 0.13); } return; } }
   if (goatAt && near(AT.lock + 80, G - 8, 60)) { tone(300, 0.5, 0.03, 0, 'sine', 220); return; }
   if (!goatAt && day >= 5 && near(GOAT, G, 58)) { goatHop = 1; bleat(); buzz(10); return; }
-  if (day >= 2 && near(LAMP, G - 171, 42)) { lampOn = !lampOn; tap(); return; }
+  if (posts && near(LAMP, G - 171, 42)) { lampOn = !lampOn; tap(); return; }
   if (Math.abs(x - POND) < 110 && Math.abs(y - G - 14) < 30) { rings.push({ x, y: G + 14, a: 0 }, { x, y: G + 14, a: -0.25 }); plop(); return; }
   if (near(PUMP, G - 25, 48)) { puff('steam', PUMP - 26, G - 6, 8, 12); plop(); setTimeout(plop, 180); return; }
   { const i = BENCH.findIndex(b => near(AT.tea + b.x + b.face * 8, G - 45, 34) || near(AT.tea + b.x, G - 75, 26)); if (i >= 0 && !asleep() && !(i === 2 && (riniHome || onStage('rini')))) { benchGreet[i] = 1; mind(BENCH[i].name); buzz(8); if (i) tone(1250, 0.25, 0.03); else rustle(); return; } }
@@ -593,8 +594,8 @@ function stepLife(dt) { // what goes on while nobody is delivering anything
   if (free) folk.forEach((f, i) => { const o = i < 4 && !n && !(i === 1 && onStage('sen')) && !(i === 1 && porch[1] === 0 && playing()) && (porch[i] || Math.sin(clock * 0.07 + i * 2.1) > -0.35 && env.h > 5) ? 1 : 0; if (o !== f.to) f.to = o; });
   newDay(paperDay()); const h = stepHabits(dt, { night: n, free, day, soon: soon(), cam, vw, lure, pets, still: playing() }); if (free && h.porch && !playing()) { if (!folk[1].to) folk[1].greet = 1; folk[1].to = 1; }
   murmur(dt, n, h.talk);
-  stepScene(dt, { L: cam, R: cam + vw, mid: cam + vw / 2, night: n, h: env.h, rain: air.rain, wind: air.wind, idle: idle(), user: view.user, me: me.x, seen: save.films ||= [], rini: !riniHome, picnic: away?.people && !away.cheer && away.fire > 0.9 && env.dark > 0.5 ? (away.party ? 'party' : 'eve') : '', mark(id) { save.films = [...save.films.filter(q => q !== id), id]; keep(); } });
-  return { linger: free && n && !nightRide, lamp: day >= 2 ? LAMP : AT.tea, fresh };
+  stepScene(dt, { L: cam, R: cam + vw, mid: cam + vw / 2, night: n, h: env.h, rain: air.rain, wind: air.wind, idle: idle(), user: view.user, me: me.x, seen: save.films ||= [], rini: !riniHome, picnic: away?.people && !away.cheer && away.fire > 0.9 && env.dark > 0.5 ? (away.late ? 'late' : away.party ? 'party' : 'eve') : '', mark(id) { save.films = [...save.films.filter(q => q !== id), id]; keep(); } });
+  return { linger: free && n && !nightRide, lamp: posts ? LAMP : AT.tea, fresh };
 }
 function soundIcon() {
   $('sound').setAttribute('aria-label', save.sound ? 'Turn sound off' : 'Turn sound on');
@@ -893,7 +894,7 @@ function step(dt) {
   if (throws.some(p => p.gone)) throws.splice(0, throws.length, ...throws.filter(p => !p.gone));
   stepCrows(dt, { cam, vw, night: asleep(), rain: air.rain }); if (mode === 'ride' && me.v > 20 && scare(me.x + 70, G + 70, 88)) caw(2); else if (!asleep() && air.rain < 0.3 && Math.random() < dt * 0.02) caw(1 + Math.floor(Math.random() * 2));
   { const x = rickAt(); if (x !== null && scare(x, G + 70, 75) && x > cam && x < cam + vw) caw(1); }
-  away = fest && env ? picnic(fest, yearEnd(paperDate()), hour(), sky.sunset) : null; if (away && air.rain > 0.3) away = null; // rain sends them home
+  away = fest && env ? picnic(fest, yearEnd(paperDate()), hour(), sky.sunset) : null; // in any weather
   stepGrove(dt, { cam, vw, me: me.x, riding: mode === 'ride' && !nightRide, calm, play: !!env && sunny() });
   stepCrowd(dt); stepView(dt); const life = stepLife(dt);
   stepTown(dt, { day, cam, vw, dark: !!env && (env.h > sky.sunset + 0.6 || env.h < sky.sunrise - 0.3), night: asleep(), rain: air.rain, talking: ['stop', 'visit', 'tea'].includes(mode) || playing() });

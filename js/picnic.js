@@ -6,8 +6,8 @@ export const CAMP = 1350, BOX = { w: 300, h: 196, y: G - 226 }, SEEN_FROM = 2415
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), HUES = ['#ff5a4a', '#ffc53d', '#5fd08a', '#58b7ff', '#ff8fc4'], Y = G - 37;
 // h: the hour, dusk: when the sun sets. Returns null when nobody is there.
 export function picnic(fest, party, h, dusk) {
-  if (fest !== 'eve') return null; const at = h < 6 ? h + 24 : h, end = party ? 26 : 24.5; if (at < 10 || at > end + 1.5) return null;
-  return { party, people: at < end, fire: clamp((at - dusk + 0.6) * 3) * (at > end ? clamp(1 - (at - end) / 1.5) * 0.45 : 1), cheer: party && at >= 24 && at < 24.75 };
+  if (fest !== 'eve') return null; const at = h < 6 ? h + 24 : h, end = 29; if (at < 10) return null; // the whole night, and embers until 6
+  return { party, late: at >= 24, people: at < end, fire: clamp((at - dusk + 0.6) * 3) * (at > end ? clamp(1 - at - end) * 0.45 : 1), cheer: party && at >= 24 && at < 24.75 };
 }
 
 const stroke = (c, w, ...p) => { c.lineWidth = w; c.beginPath(); p.forEach(q => c.lineTo(...q)); c.stroke(); };

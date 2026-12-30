@@ -178,7 +178,7 @@ export const SCENES = [
     hoot(); await S.walk(p, x + 58, 52); p.ph = 'sit'; await S.tell('Putu has been watching the owl for one hour.'); await S.tween(o, { turn: 1 }, 0.8); hoot(); await S.tell('The owl has been watching Putu for two hours.'); await S.tween(o, { turn: -1 }, 1.2); p.hi = 1; mew(); await S.wait(0.8); await S.tell('Both of them are looking for mice.'); o.fly = 1; await S.tween(o, { x: S.view.L - 120, y: G - 420 }, 2.6); await S.out(p, 1, 60);
   } },
   // The last two nights of the year: a bonfire far away in the fields
-  { id: 'picnic', season: true, bn: 'পৌষের বনভোজন', en: 'The Winter Picnic', at: SEEN_FROM, when: w => !!w.picnic && dry(w), async play(S) {
+  { id: 'picnic', season: true, bn: 'পৌষের বনভোজন', en: 'The Winter Picnic', at: SEEN_FROM, when: w => !!w.picnic, async play(S) {
     const [a, b, d, e] = PICNIC.scene[S.view.picnic], fast = S.view.picnic === 'party', strum = (n, v = 0.02) => { if (hears('picnic')) return; for (let i = 0; i < n; i++) [[262, 330, 392], [220, 262, 330], [175, 262, 349], [196, 294, 392]][i % 4].forEach((f, k) => tone(f, 0.9, v, i * (fast ? 0.42 : 0.7) + k * 0.035, 'triangle')); };
     crackle(); await S.wait(0.5); await S.tell(a); strum(fast ? 16 : 10); await S.tell(b); crackle(); await S.tell(d); strum(8); await S.tell(e); crackle(); await S.wait(1.4);
   } },

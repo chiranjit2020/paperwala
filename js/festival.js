@@ -7,7 +7,7 @@ export const lastNight = day => (ask ? ask === 'eve' : day.getMonth() === 11 && 
 export const yearOf = day => day.getFullYear() + (day.getMonth() === 11 ? 1 : 0);
 
 const HUES = ['#ff5a4a', '#ffc53d', '#5fd08a', '#58b7ff', '#ff8fc4'], POST = x => x - 35;
-// Fairy lights: from, to, and how much the wire hangs. post: needs the lamp posts of the second morning.
+// Fairy lights: from, to, and how much the wire hangs.
 const WIRES = [
   [348, -124, 462, -124, 16], [462, -124, 574, -124, 16], [574, -124, POST(860), -178, 40, 1], [POST(860), -178, 1148, -262, 34, 1], [1148, -262, 1260, -262, 16], [1260, -262, 1372, -262, 16], [1372, -262, POST(1470), -178, 18, 1],
   [POST(1470), -178, 1733, -138, 44, 1], [1733, -138, 1950, -178, 26], [1950, -178, 2170, -178, 8], [2170, -178, POST(LAMP), -178, 14, 1], [POST(LAMP), -178, BAJAR - 80, -240, 52, 1], [BAJAR - 80, -240, BAJAR + 76, -240, 3],
@@ -43,9 +43,9 @@ export function paintDecor(c, year) {
 /* ---------- moving parts, drawn in the lane's own places ---------- */
 const lit = (n, i, t, calm) => calm || Math.sin(t * 1.9 + i * 1.3 + n) > -0.45;
 let hue = 0; const bob = {};
-export function drawDecor(c, t, L, R, { day, calm, wind }) {
+export function drawDecor(c, t, L, R, { calm, wind }) {
   c.save(); c.lineCap = c.lineJoin = 'round'; const sway = (x, k = 1) => (calm ? 0 : Math.sin(t * 1.2 + x) * (0.05 + wind * 0.12) * k);
-  for (const w of WIRES) { if ((w.post && day < 2) || w.x < L || w.a > R) continue; c.strokeStyle = 'rgba(52,48,44,.75)'; c.lineWidth = 1.2; c.beginPath(); w.line.forEach(([x, y]) => c.lineTo(x, y)); c.stroke(); w.bulbs.forEach(([x, y], i) => { if (x < L || x > R) return; c.fillStyle = HUES[(i + hue) % 5]; c.beginPath(); c.ellipse(x, y + 4, 2.7, 3.8, 0, 0, 7); c.fill(); }); }
+  for (const w of WIRES) { if (w.x < L || w.a > R) continue; c.strokeStyle = 'rgba(52,48,44,.75)'; c.lineWidth = 1.2; c.beginPath(); w.line.forEach(([x, y]) => c.lineTo(x, y)); c.stroke(); w.bulbs.forEach(([x, y], i) => { if (x < L || x > R) return; c.fillStyle = HUES[(i + hue) % 5]; c.beginPath(); c.ellipse(x, y + 4, 2.7, 3.8, 0, 0, 7); c.fill(); }); }
   STARS.forEach(([x, y, k], i) => { if (x < L - 30 || x > R + 30) return; c.save(); c.translate(x, G + y - 14); c.rotate(sway(x)); c.strokeStyle = 'rgba(60,46,40,.8)'; c.lineWidth = 1.1; c.beginPath(); c.moveTo(0, -4); c.lineTo(0, 10); c.stroke(); c.translate(0, 27); star(c, 17, HUES[(k + hue) % 5]); c.strokeStyle = HUES[(k + 1 + hue) % 5]; c.lineWidth = 2.2; for (const d of [-7, 0, 7]) { c.beginPath(); c.moveTo(d, 14); c.quadraticCurveTo(d + 3, 22, d - 1 + sway(x + d, 20), 31); c.stroke(); } c.restore(); });
   BUNCHES.forEach(([x, y, k], n) => { if (x < L - 60 || x > R + 60) return; [[-20, -58], [16, -66], [-3, -88], [24, -96]].forEach(([dx, dy], i) => {
     const up = bob[n * 4 + i] || 0, bx = x + dx + sway(x + i * 2, 90), by = G + y + dy - Math.abs(Math.sin(up * 7)) * 11 * up + (calm ? 0 : Math.sin(t * 1.4 + i * 2 + n) * 3); c.strokeStyle = 'rgba(80,66,60,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, G + y); c.quadraticCurveTo(x + dx * 0.4, by + 44, bx, by + 17); c.stroke();
@@ -57,8 +57,8 @@ function star(c, r, col) {
   c.strokeStyle = 'rgba(255,250,230,.7)'; c.beginPath(); for (let i = 0; i < 10; i += 2) { c.moveTo(0, 0); c.lineTo(...p[i]); } c.stroke();
 }
 // After the dark sheet is laid: the same lights again, now shining. Drawn with 'lighter'.
-export function shineDecor(c, t, L, R, { day, calm, dark }) {
-  for (const w of WIRES) { if ((w.post && day < 2) || w.x < L || w.a > R) continue; w.bulbs.forEach(([x, y], i) => { if (x < L || x > R || !lit(w.n, i, t, calm)) return; c.fillStyle = HUES[(i + hue) % 5]; c.globalAlpha = 0.2 * dark; c.beginPath(); c.arc(x, y + 4, 8.5, 0, 7); c.fill(); c.globalAlpha = 0.95 * dark; c.beginPath(); c.ellipse(x, y + 4, 2.7, 3.8, 0, 0, 7); c.fill(); }); }
+export function shineDecor(c, t, L, R, { calm, dark }) {
+  for (const w of WIRES) { if (w.x < L || w.a > R) continue; w.bulbs.forEach(([x, y], i) => { if (x < L || x > R || !lit(w.n, i, t, calm)) return; c.fillStyle = HUES[(i + hue) % 5]; c.globalAlpha = 0.2 * dark; c.beginPath(); c.arc(x, y + 4, 8.5, 0, 7); c.fill(); c.globalAlpha = 0.95 * dark; c.beginPath(); c.ellipse(x, y + 4, 2.7, 3.8, 0, 0, 7); c.fill(); }); }
   for (const [x, y, k] of STARS) { if (x < L - 40 || x > R + 40) continue; c.save(); c.translate(x, G + y + 13); c.fillStyle = HUES[(k + hue) % 5]; for (const [r, a] of [[36, 0.1], [24, 0.14]]) { c.globalAlpha = a * dark; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); } c.globalAlpha = 0.5 * dark; star(c, 16, HUES[(k + hue) % 5]); c.restore(); }
   c.globalAlpha = 1;
 }

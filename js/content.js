@@ -476,3 +476,4 @@ export const PICNIC = {
   tap: { eve: ['Far across the fields, a group is having a picnic by a bonfire.', 'Everyone is dancing to a song playing on a big music box.'], party: ['The same group is back at the picnic spot tonight, this time with sparklers.', 'They\'re dancing by the bonfire as they wait for the new year.'] },
   scene: { eve: ['It\'s the night of 30 December. Far across the fields, a group is having a picnic.', 'There\'s a bonfire near their tent.', 'One of them is stirring a pot of khichuri.', 'A song is playing on a big music box, and everyone is dancing.'], party: ['It\'s the night of 31 December. The same group is back across the fields.', 'They\'ve lit a bonfire near the tent and brought sparklers too.', 'Everyone is dancing to a song playing on the big music box.', 'They\'re waving their sparklers as they wait for the new year.'] },
 };
+PICNIC.scene.late = [PICNIC.tap.eve[0], ...PICNIC.scene.eve.slice(1)]; // after midnight, without the date
