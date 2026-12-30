@@ -3,7 +3,9 @@ import { G, AT, POND, BAJAR, STALLS, LAMP, W, wash, ink, ell, curve, rect, resee
 import { part, put, neighbour, line } from './people.js';
 import { pets, fox } from './pets.js';
 import { cast, cattle, rickshaw, resident, passing, rickAt, isWaiting } from './town.js';
-import { tone, bark, meow, moo, kring, pip, plop, thud, whoop, smash, howl, hoot, whistle } from './sound.js';
+import { SEEN_FROM } from './picnic.js';
+import { PICNIC } from './content.js';
+import { tone, crackle, hears, bark, meow, moo, kring, pip, plop, thud, whoop, smash, howl, hoot, whistle } from './sound.js';
 
 export const POSTS = [860, 1470, 3085, 4345], LIGHTS = [LAMP, ...POSTS]; // every bulb hangs at G - 171
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), rand = (a, b) => a + Math.random() * (b - a);
@@ -35,6 +37,7 @@ export function drawShutter(c) { if (A) put(c, A.shut, AT.tea, G); }
 
 /* ---------- the director ---------- */
 const STAGES = [705, 1580, 3070, 4170]; // open stretches of lane, for scenes that can happen anywhere
+const aired = {}; // scenes that belong to a season: shown first once, and never counted among the others
 let run = null, nextIn = 0, shown = null, ui = null, first = true;
 export const playing = () => !!run, setStage = u => { ui = u; };
 const DEAD = new Promise(() => {}); // a scene that was cut short simply never goes on
@@ -74,9 +77,9 @@ export function stepScene(dt, w) {
   if ((nextIn -= dt) > 0) return;
   const near = x => x > w.L + 40 && x < w.R - 40, fits = SCENES.filter(q => q.when(w) && !(q.cast || []).some(passing) && !(q.id === 'jam' && rickAt() !== null) && (!w.user || q.at === undefined || near(q.at)));
   const want = asked && SCENES.find(q => q.id === asked); if (!fits.length && !want) { nextIn = 6; return; }
-  const sc = want || fits.map(q => [w.seen.lastIndexOf(q.id) + (q.id === shown ? 99 : 0) + Math.random() * 0.9, q]).sort((a, b) => a[0] - b[0])[0][1]; // the one not seen for longest
+  const sc = want || fits.map(q => [(q.season ? (aired[q.id] ? 60 : -9) : w.seen.lastIndexOf(q.id)) + (q.id === shown ? 99 : 0) + Math.random() * 0.9, q]).sort((a, b) => a[0] - b[0])[0][1]; // the one not seen for longest
   asked = null; shown = sc.id; const free = STAGES.filter(x => Math.abs(x - w.me) > 330), x0 = sc.at ?? (w.user ? clamp(w.mid, 260, W - 260) : free[Math.floor(Math.random() * free.length)]), S = api(sc, { ...w }, x0); if (!w.user) { const half = (w.R - w.L) / 2; S.view.L = x0 - half; S.view.R = x0 + half; }
-  run = { sc, S }; w.mark(sc.id); if (!w.user) ui.focus(x0, first); first = false; ui.card(sc.bn, sc.en);
+  run = { sc, S }; if (sc.season) aired[sc.id] = true; else w.mark(sc.id); if (!w.user) ui.focus(x0, first); first = false; ui.card(sc.bn, sc.en);
   (async () => { await S.wait(0.9); await sc.play(S, x0); await S.wait(0.5); if (!S.T.dead) { stopScene(); nextIn = rand(16, 30); ui.done(); } })();
 }
 let asked = new URLSearchParams(location.search).get('scene'); // ?scene=kite previews one
@@ -174,6 +177,11 @@ export const SCENES = [
     const o = { x: LAMP - 35, y: G - 176, turn: 0, fly: 0 }, p = S.pet(putu, S.view.R + 50, G + 58, -1); S.prop(G + 40, (c, t) => { const f = o.fly > 0 ? Math.sin(t * 15) : 0; c.translate(o.x, o.y); if (o.fly) for (const d of [-1, 1]) { c.fillStyle = '#d8bd90'; c.beginPath(); c.moveTo(d * 5, -20); c.quadraticCurveTo(d * 26, -30 - f * 16, d * 42, -14 - f * 26); c.quadraticCurveTo(d * 20, -8 - f * 6, d * 5, -8); c.fill(); } put(c, A.owl, 0, 0); put(c, A.face, Math.sin(o.turn) * 4, -31, Math.sin(t * 0.7) * 0.12 + o.turn * 0.25); });
     hoot(); await S.walk(p, x + 58, 52); p.ph = 'sit'; await S.tell('Putu has been watching the owl for one hour.'); await S.tween(o, { turn: 1 }, 0.8); hoot(); await S.tell('The owl has been watching Putu for two hours.'); await S.tween(o, { turn: -1 }, 1.2); p.hi = 1; mew(); await S.wait(0.8); await S.tell('Both of them are looking for mice.'); o.fly = 1; await S.tween(o, { x: S.view.L - 120, y: G - 420 }, 2.6); await S.out(p, 1, 60);
   } },
+  // The last two nights of the year: a bonfire far away in the fields
+  { id: 'picnic', season: true, bn: 'পৌষের বনভোজন', en: 'The Winter Picnic', at: SEEN_FROM, when: w => !!w.picnic && dry(w), async play(S) {
+    const [a, b, d, e] = PICNIC.scene[S.view.picnic], fast = S.view.picnic === 'party', strum = (n, v = 0.02) => { if (hears('picnic')) return; for (let i = 0; i < n; i++) [[262, 330, 392], [220, 262, 330], [175, 262, 349], [196, 294, 392]][i % 4].forEach((f, k) => tone(f, 0.9, v, i * (fast ? 0.42 : 0.7) + k * 0.035, 'triangle')); };
+    crackle(); await S.wait(0.5); await S.tell(a); strum(fast ? 16 : 10); await S.tell(b); crackle(); await S.tell(d); strum(8); await S.tell(e); crackle(); await S.wait(1.4);
+  } },
   // Rini's own stories
   { id: 'onecup', bn: 'আর এক কাপ?', en: 'One More Cup?', at: AT.tea - 40, when: w => w.rini && day(w), async play(S, x) {
     const rini = async s => { bench[2] = 1; await S.say(null, s, 'Rini'); bench[2] = 0; }, haru = s => S.say(null, s, 'Haru-da'), fruit = []; porch[2] = 1;
@@ -206,6 +214,7 @@ export const SCENES = [
 
 /* ---------- what is on their minds ---------- */
 export const THOUGHTS = {
+  Montu: 'is running after Phuli. He hasn\'t caught her yet.', Jhumpa: 'is on the rope swing. She wants to go higher.', Phuli: 'is racing Montu to the last mango tree. She\'s already halfway there.', Laltu: 'is waiting for his turn on the swing.',
   'Kamala-di': 'is piling up her tomatoes to catch the buyers\' eye.', Nimai: 'is counting his fish. One is missing. Where\'s Putu?', 'Rahim-chacha': 'is keeping his sweetest orange aside for a shy customer.', 'Bula-pishi': 'came for salt two hours ago and stayed to chat.', 'Haripada-babu': 'is trying to remember what he came to buy.',
   Shefali: 'is humming a song to herself.', Tuktuki: 'is playing a game. She can only step in the wheel marks on the road.', Bablu: 'has a little frog in his school bag.', 'Gour, the Baul': 'plays a one-stringed instrument as he sings.', 'Kartik the farmer': 'is calling to his bullocks as he walks.', 'Bapi\'s toto': 'makes a soft humming sound as it goes by.', 'Madan\'s rickshaw': 'has a peacock painted on the hood. Madan\'s brother-in-law had planned to paint a tiger.',
   'A stranger': 'has come to ask about a bucket. Bhulu is barking at him.',

@@ -458,3 +458,21 @@ export const NEW_YEAR = {
   tap: { banner: 'The cloth banner says Happy New Year.', star: 'There\'s a little bulb inside the paper star.', balloon: 'The balloon bobs up and down on its string.' },
 };
 for (const k of ['eve', 'new']) { const [t, yes, no] = NEW_YEAR[k][2]; NEW_YEAR[k].tea = { s: 2, t, o: tea(yes, no) }; }
+
+// The children of the mango grove collect chanda, a small subscription, for Saraswati Pujo. {when} is the day, {sum} what he gave.
+export const CHANDA = {
+  ask: ['Kaku, stop a minute! We\'re having Saraswati Pujo here {when}. Will you give us some chanda?', 'Kaku, can you stop here? We\'re collecting chanda for our Saraswati Pujo {when}.', 'Kaku, one minute! Our Saraswati Pujo is {when}, in this grove. Can you give us some chanda?'],
+  again: ['Kaku, our Saraswati Pujo is {when}. Would you like to give some chanda today?', 'Kaku, we\'re still collecting for the pujo {when}. Can you give us some chanda today?'],
+  last: ['Kaku, our pujo is tomorrow! We\'re still collecting chanda. Would you like to give some?', 'Kaku, we\'re collecting chanda for tomorrow\'s Saraswati Pujo. Can you give us some?'],
+  no: 'Not today', reply: ['All right, Kaku! See you tomorrow!', 'That\'s fine, Kaku! Come for the pujo if you\'re free!'],
+  thanks: { 20: ['laltu', ['Thank you, Kaku! We can buy flowers with this!', 'Kaku, now we can get marigolds for the pujo! Thank you!']], 50: ['phuli', ['Thank you, Kaku! We can buy fruit for the pujo with this.', 'Now we can get bananas and guavas for the pujo. Thank you, Kaku!']], 100: ['jhumpa', ['Thank you, Kaku! We can buy coloured paper to decorate the grove.', 'Thank you, Kaku! This will help us pay for the Saraswati idol.']] },
+  receipt: ['Here\'s your receipt for {sum}, Kaku.', 'Kaku, I\'ve written {sum} here. This receipt is yours.'], go: 'Ride on',
+  pretend: 'Pretend money. You don\'t pay anything.', slip: ['Saraswati Pujo', 'Received with thanks', 'Mango Grove Children, Shiulipur'],
+};
+
+// The picnic far away in the fields, on the last two nights of the year.
+export const PICNIC = {
+  day: 'They\'ve put up a tent and are cooking lunch and stacking wood for the bonfire.',
+  tap: { eve: ['Far across the fields, a group is having a picnic by a bonfire.', 'Everyone is dancing to a song playing on a big music box.'], party: ['The same group is back at the picnic spot tonight, this time with sparklers.', 'They\'re dancing by the bonfire as they wait for the new year.'] },
+  scene: { eve: ['It\'s the night of 30 December. Far across the fields, a group is having a picnic.', 'There\'s a bonfire near their tent.', 'One of them is stirring a pot of khichuri.', 'A song is playing on a big music box, and everyone is dancing.'], party: ['It\'s the night of 31 December. The same group is back across the fields.', 'They\'ve lit a bonfire near the tent and brought sparklers too.', 'Everyone is dancing to a song playing on the big music box.', 'They\'re waving their sparklers as they wait for the new year.'] },
+};

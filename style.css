@@ -350,3 +350,13 @@ body:not(.loading) #loader{opacity:0;pointer-events:none}
   .sheet:has(#cross:not([hidden])) #rule{display:none}.key{height:34px}.clue{min-height:48px;padding-top:4px}
 }
 @media(prefers-reduced-motion:reduce){#cross.won{animation:none}}
+
+/* chanda for Saraswati Pujo: three notes in a row, and the paper receipt */
+#opts.money{grid-template-columns:repeat(3,minmax(0,1fr))}
+#opts.money .btn:last-child{grid-column:1/-1}
+#slip{margin-top:6px}
+#slip small{font-size:13px}
+#slip.receipt{display:grid;justify-items:center;gap:1px;margin:9px 0 3px;padding:9px 10px 8px;text-align:center;border:1px dashed var(--hair);background:color-mix(in srgb,var(--deep) 45%,var(--paper));transform:rotate(-1.4deg)}
+#slip.receipt b{font-family:var(--display);font-weight:400;color:var(--red);font-size:17px;line-height:1.2}
+#slip.receipt span{font-size:13.5px}
+#slip.receipt strong{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.15}
