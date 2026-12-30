@@ -13,6 +13,9 @@ Preview any moment: `?day=4&time=17&weather=rain` (weather: clear, cloudy, fog, 
 - `js/clay.js` a trial of Rini as a stop-motion clay puppet (only loads with `?clay=rini`)
 - `js/puzzle.js` the One Round puzzle
 - `js/torn.js` the Torn Page puzzle
+- `js/ghat.js` the river ghat, a second place behind the signpost from Day 61 (preview with `?day=90&ghat=1`)
+- `js/noon.js` the lunch hour: the bajar shuts from 1 to 4 pm and smoke rises from the kitchens (preview with `?time=13.5`)
+- `js/post.js` the Mixed Post puzzle, every third day from Day 8 (preview with `?puzzle=post`)
 - `js/cross.js` the Wednesday crossword (preview with `?puzzle=crossword`)
 - `js/festival.js` New Year decorations, 30 December to 3 January, put up bit by bit until 5 pm on the 31st (preview with `?newyear=eve` or `?newyear=new`)
 - `js/picnic.js` the bonfire picnic far away in the fields, 30 and 31 December (preview with `?newyear=picnic&time=20` or `?newyear=eve&time=20`)

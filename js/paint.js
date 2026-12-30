@@ -138,6 +138,19 @@ export function tree(c, x, g, s = 1, col = '#6d8c58') {
   for (const [dx, dy, r] of [[-44, -118, 46], [42, -122, 48], [0, -168, 56], [-6, -112, 48]])
     wash(c, ell(x + dx * s, g + dy * s, r * s * 1.1, r * s * 0.9), shade(col, R() * 0.2 - 0.05), { a: 0.6, amt: 0.2, depth: 3, rim: 0.22 });
 }
+// A shiuli, the small tree the village is named after: thin grey stems, rough leaves, and white flowers with orange stems. It is in full flower from August to January.
+const IN_FLOWER = M > 6 || M < 1;
+const shiuliFlower = (c, x, y, r, turn) => { for (let i = 0; i < 6; i++) { const a = turn + i * 1.047; wash(c, ell(x + Math.cos(a) * r * 0.75, y + Math.sin(a) * r * 0.65, r * 0.55, r * 0.5, 6), '#fffdf6', { depth: 1, blooms: 0, rim: 0.3, under: false, a: 1 }); } c.fillStyle = '#ee7b2c'; c.beginPath(); c.arc(x, y, r * 0.36, 0, 7); c.fill(); };
+function shiuli(c, x, g) {
+  const bark = '#9a8b78'; for (const [a, b, w] of [[-30, -120, 7], [4, -134, 9], [34, -116, 7]]) { ink(c, curve([x + a * 0.12, g], [x + a * 0.3, g - 60], [x + a, g + b]), w + 1.5, 0.5, '#5a4c40'); ink(c, curve([x + a * 0.12, g], [x + a * 0.3, g - 60], [x + a, g + b]), w, 1, bark); }
+  for (const [dx, dy, r, k] of [[-46, -112, 34, 0.1], [46, -110, 34, 0.08], [0, -120, 40, 0.14], [-34, -154, 36, 0], [36, -156, 36, 0.03], [0, -180, 38, -0.05]]) wash(c, ell(x + dx, g + dy, r * 1.12, r * 0.88, 14), shade('#6f9a56', k), { a: 0.68, amt: 0.16, depth: 3, rim: 0.24 });
+  for (let i = 0; i < 46; i++) { const a = R() * 6.28, r = Math.sqrt(R()), px = x + Math.cos(a) * r * 76, py = g - 144 + Math.sin(a) * r * 58; wash(c, [[px - 5, py], [px, py - 3.4], [px + 6, py + 1], [px, py + 3.4]], i % 2 ? '#4f7a42' : '#8fb56a', { depth: 1, blooms: 0, rim: 0.2, under: false, a: 0.7 }); }
+  for (let i = 0, n = IN_FLOWER ? 52 : 9; i < n; i++) { const a = R() * 6.28, r = Math.sqrt(R()); shiuliFlower(c, x + Math.cos(a) * r * 78, g - 142 + Math.sin(a) * r * 60, 4.6 + R() * 1.4, R()); }
+}
+// Under each tree lie the flowers that fell in the night.
+export function fallenShiuli(c, x) { reseed(Math.round(x)); for (let i = 0, n = IN_FLOWER ? 30 : 6; i < n; i++) { const a = R() * 6.28, r = Math.sqrt(R()); shiuliFlower(c, x + Math.cos(a) * r * 74, G + 16 + Math.sin(a) * r * 13, 3.4 + R(), R()); } }
+// Where they stand, and the day each one is planted: one at a time.
+export const SHIULI = [[300, 0.98, '2026-12-31'], [3165, 0.9, '2027-01-02'], [4838, 1.04, '2027-01-04']];
 // A mango: a short thick trunk, one long bough for a swing, and a wide dark crown. It flowers from January and bears fruit from April.
 function mango(c, x, g) {
   const bark = '#7b6250'; wash(c, [[x - 19, g], [x - 12, g - 34], [x - 13, g - 112], [x + 12, g - 116], [x + 13, g - 40], [x + 22, g]], bark, { depth: 2 });
@@ -176,7 +189,7 @@ function scarecrow(c, x, g) { // kaktarua: old shirt, clay-pot head
   wash(c, [[x - 42, g - 92], [x + 42, g - 95], [x + 44, g - 74], [x + 20, g - 72], [x + 24, g - 30], [x + 10, g - 36], [x, g - 28], [x - 12, g - 36], [x - 22, g - 30], [x - 18, g - 71], [x - 42, g - 70]], '#c86a48', { blooms: 5 });
   wash(c, ell(x, g - 114, 16, 15, 12), '#4d4442', { blooms: 3 }); c.fillStyle = c.strokeStyle = '#f7efe0'; c.lineWidth = 1.8; c.beginPath(); c.arc(x - 6, g - 117, 2.6, 0, 7); c.arc(x + 6, g - 117, 2.6, 0, 7); c.fill(); c.beginPath(); c.arc(x, g - 111, 6, 0.3, 2.8); c.stroke();
 }
-function egret(c, x, g) {
+export function egret(c, x, g) {
   ink(c, [[x - 2, g], [x - 2, g - 20]], 1.6, 0.9); ink(c, [[x + 4, g], [x + 3, g - 20]], 1.6, 0.9);
   wash(c, [[x - 20, g - 19], [x - 6, g - 33], [x + 9, g - 29], [x + 8, g - 20], [x - 4, g - 16]], '#fbf7ec', { depth: 2, blooms: 2 }); ink(c, curve([x + 6, g - 28], [x + 20, g - 42], [x + 8, g - 54], 7), 4.4, 1, '#f4eee0'); wash(c, ell(x + 9, g - 56, 5, 4, 8), '#fbf7ec', { depth: 1, blooms: 0 }); ink(c, [[x + 13, g - 56], [x + 25, g - 53]], 2.2, 0.9, '#d99a2e');
 }
@@ -261,6 +274,7 @@ function mashima(c, x, g) {
     if (!d) ink(c, [[x, g - 114], [x, g - 13]], 1.4, 0.7);
     else for (let i = -2; i <= 2; i++) ink(c, [[x + d + i * 9, g - 50], [x + d + i * 9, g - 13]], 1.5, 0.6, '#f0ddc4');
   }
+  wash(c, rect(x + 103, g - 206, 18, 36), '#b5684a', { depth: 2, blooms: 2 }); wash(c, rect(x + 99, g - 212, 26, 8), '#8f4f3a', { depth: 2, blooms: 1 }); // the kitchen chimney
   // sarees drying on the roof
   for (const q of [-104, 88]) ink(c, [[x + q, g - 170], [x + q, g - 246]], 2.6, 0.7);
   ink(c, curve([x - 104, g - 242], [x - 8, g - 226], [x + 88, g - 242]), 1.2, 0.7);
@@ -310,6 +324,7 @@ export const SPRITES = {
   palm: [300, 440, c => palm(c, 140, 434, 335, 24)], palm2: [300, 440, c => palm(c, 165, 434, 350, -22)],
   tree: [300, 310, c => tree(c, 150, 304, 1.28, '#5d8a55')], tree2: [300, 310, c => tree(c, 150, 304, 1.28, '#86a04e')], banana: [180, 200, c => banana(c, 90, 194, 1.02)],
   mango: [300, 310, c => mango(c, 150, 304)],
+  shiuli: [210, 236, c => shiuli(c, 105, 230)],
 };
 export const PLANTS = [['palm', 170, 1], ['mango', AT.master + 236, 0.94], ['banana', AT.master + 316, 0.9], ['mango', AT.doctor - 226, 0.88], ['palm', AT.doctor + 196, 1.02], ['banana', AT.doctor + 160, 0.85],
   ['palm2', AT.tea - 306, 1.02], ['banana', AT.tea + 186, 0.95], ['tree2', BAJAR - 96, 1.05], ['palm', BAJAR + 300, 0.95], ['tree', BAJAR + 96, 0.95], ['palm', POND + 150, 0.86], ['palm2', POND + 196, 0.72], ['tree', AT.mashi + 236, 1.06], ['tree2', AT.lock - 236, 0.9], ['banana', AT.lock + 154, 1.05], ['palm', AT.lock + 226, 1], ['mango', 798, 0.8], ['mango', 978, 0.84], ['mango', 866, 1.04, [74, 150]]] // the last three and the two mangoes above are the grove; the swing hangs from the biggest
@@ -334,11 +349,11 @@ export function paintFar(c) {
   wash(c, [[x - 9, g], [x - 9, g - 30], [x, g - 40], [x + 9, g - 30], [x + 9, g]], '#80564c', { a: 0.6 });
 }
 // The middle distance: pale trees, paddy banks and far huts, between the hills and the houses.
-export const MID_W = 2800;
+export const MID_W = 2800, HUTS = [330, 1010, 1700, 2390], CHIMNEY = [22, 122]; // the far huts, and where the smoke leaves them
 export function paintMid(c) {
   reseed(43); const leaf = SEASON === 'monsoon' ? '#7fa878' : '#93a986';
   for (let i = 0; i < 30; i++) { const x = i * 98 + jit(34), r = 26 + R() * 26; if (i % 7 === 3) continue; wash(c, ell(x, G - 46 - r * 0.7, r * 1.25, r, 11), shade(leaf, R() * 0.18), { a: 0.7, amt: 0.2, depth: 2, blooms: 2, rim: 0.16 }); }
-  for (const x of [330, 1010, 1700, 2390]) { wash(c, rect(x - 30, G - 78, 60, 40), '#d6b48e', { a: 0.75, blooms: 2, rim: 0.2 }); wash(c, [[x - 42, G - 74], [x - 20, G - 108], [x + 20, G - 108], [x + 42, G - 74]], '#bd9c6c', { a: 0.8, blooms: 2, rim: 0.2 }); wash(c, rect(x - 7, G - 64, 13, 26), '#7d6654', { a: 0.7, blooms: 0, rim: 0.1 }); }
+  for (const x of HUTS) { wash(c, rect(x + 17, G - 120, 11, 32), '#a9745a', { a: 0.85, depth: 2, blooms: 0, rim: 0.2 }); wash(c, rect(x - 30, G - 78, 60, 40), '#d6b48e', { a: 0.75, blooms: 2, rim: 0.2 }); wash(c, [[x - 42, G - 74], [x - 20, G - 108], [x + 20, G - 108], [x + 42, G - 74]], '#bd9c6c', { a: 0.8, blooms: 2, rim: 0.2 }); wash(c, rect(x - 7, G - 64, 13, 26), '#7d6654', { a: 0.7, blooms: 0, rim: 0.1 }); }
   wash(c, [...Array.from({ length: 15 }, (_, i) => [i * 210 - 40, G - 48 + jit(5)]), [MID_W + 60, G + 10], [-40, G + 10]], SEASON === 'winter' ? '#c9bd5c' : '#a3b96e', { a: 0.85, blooms: 26, rim: 0.12 });
   for (let i = 0; i < 26; i++) { const x = R() * MID_W, y = G - 42 + R() * 14; ink(c, [[x, y], [x + 60 + R() * 90, y + jit(1.5)]], 1.6, 0.2, '#6c7a42'); }
 }

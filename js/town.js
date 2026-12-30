@@ -39,6 +39,7 @@ export function buildTown() {
       wash(x, smooth([[-12, -14], [-19, -14], [-23, -2], [-20, 12], [-16, 16], [-14, 4]]), dark, soft); wash(x, ell(-17.500, 11, 4, 2.800, 9), '#d8432f', { ...soft, blooms: 0 }); ear(x, '#b07a55'); hair(x, dark); wash(x, ell(-9, -27, 3.400, 2.200, 8), '#e2a63a', { ...soft, blooms: 0 }); } }),
     baul: make({ name: 'Gour, the Baul', skin: '#9a6644', top: '#e58a2c', wrap: '#e58a2c', carry: 'ektara', weave: x => { for (const [a, b, k] of [[-9, 8, '#c8402f'], [4, 18, '#f3d27a'], [-3, 27, '#4f8a94']]) wash(x, rect(a, b, 9, 8), k, { ...soft, blooms: 0, under: false }); }, over: x => { wash(x, rect(-8, -14, 9, 9), '#4f8a94', { ...soft, blooms: 0, under: false }); wash(x, rect(1, -28, 8, 8), '#f3d27a', { ...soft, blooms: 0, under: false }); }, dress: x => { wash(x, smooth([[-9, -14], [-17, -14], [-20, 2], [-13, 9], [-7, 2]]), dark, soft); ear(x, '#9a6644'); hair(x, dark); wash(x, ell(1, -40, 7, 6, 10), dark, { ...soft, blooms: 0 }); wash(x, smooth([[0, -3], [4, -5.500], [15, -5], [14, 1], [9, 6], [3, 3]]), dark, { ...soft, blooms: 1 }); wash(x, smooth([[17, -24], [2, -26], [-15, -20], [-15, -25], [2, -31], [17, -28]]), '#e58a2c', soft); } }),
     nirupama: make({ name: 'Nirupama', skin: '#b07c58', top: '#4f7fa8', lash: true, brow: '#7d746e', over: pallu('#f3ead6', '#4f7fa8'), dress: x => { wash(x, ell(-14, -31, 8, 7, 10), '#a9a19a', { ...soft, blooms: 0 }); ink(x, [[-24, -40], [-5, -23]], 2.200, 0.95, '#b5573f'); wash(x, ell(-25, -41, 2.600, 2, 7), '#4f8fc0', { ...soft, blooms: 0 }); hair(x, '#a9a19a'); wash(x, smooth([[6, -36], [13, -32], [16, -24], [9, -28]]), '#eee8dc', { ...soft, blooms: 0, under: false }); ear(x, '#b07c58'); wash(x, ell(1, -4.500, 2.400, 1.500, 7), '#4f8fc0', { ...soft, blooms: 0, under: false }); } }),
+    kanai: make({ name: 'Kanai-majhi', skin: '#85543a', top: '#e8dcc0', wrap: '#4f7f9a', weave: checks('#e8e2d0'), over: muffler('#c8402f', '#f7dfc4'), dress: x => { ear(x, '#85543a'); hair(x, grey); tache(x, grey, 1); } }),
     kartik: make({ name: 'Kartik the farmer', skin: '#7f5036', top: '#efe3c8', wrap: '#6f8f5a', weave: checks('#f3e8c8'), carry: 'hoe', dress: x => { ear(x, '#7f5036'); hair(x, dark); tache(x, dark, 1); turban(x, '#d2503c'); } }),
     madan: make({ name: 'Madan', skin: '#8a583c', top: '#d8a23a', low: '#6a5a4c', over: muffler('#4f8a94', '#f3ead6'), dress: x => { ear(x, '#8a583c'); hair(x, dark); wash(x, smooth([[16, -25], [2, -27], [-15, -20], [-14, -31], [0, -37], [12, -34]]), '#b9553c', soft); } }),
     rider: make({ name: 'Mithu-di', skin: '#b98660', top: '#a04a78', low: '#f0e6d4', over: pallu('#f2c95c', '#a04a78'), lash: true, dress: x => { bun(x, dark); ear(x, '#b98660'); bindi(x); } }),
@@ -250,10 +251,10 @@ const blinkOf = (t, x) => (t + x * 0.013) % 4.1 < 0.13;
 const show = (c, a, t, o) => { person(c, P[a.key], a.x, a.y, { ...a, blink: blinkOf(t, a.x), ...o }, t); label(c, a.x, a.y - 144 * P[a.key].z, a, P[a.key].name); };
 
 // behind the lane: bajar, field, pond. who: stall-keeper talking now (or -1)
-export function drawTown(c, t, L, R, night, who, talk) {
+export function drawTown(c, t, L, R, night, who, talk, lunch) {
   if (!P) return;
-  STALLS.forEach((x, i) => { if (!inView(x, L, R)) return; if (night) return put(c, cover, x, G + 12); show(c, vendors[i], t, { hold: true, talk: vendors[i].talk || (who === i ? talk : 0) }); put(c, S[i], x, G + 12); });
-  if (!night) for (const a of shoppers) if (!a.gone && inView(a.x, L, R)) show(c, a, t, { talk: a.talk || who < 0 && Math.sin(t * 0.7 + a.x) > 0.55 ? 1 : 0 });
+  STALLS.forEach((x, i) => { if (!inView(x, L, R)) return; if (night || lunch) return put(c, cover, x, G + 12); show(c, vendors[i], t, { hold: true, talk: vendors[i].talk || (who === i ? talk : 0) }); put(c, S[i], x, G + 12); });
+  if (!night && !lunch) for (const a of shoppers) if (!a.gone && inView(a.x, L, R)) show(c, a, t, { talk: a.talk || who < 0 && Math.sin(t * 0.7 + a.x) > 0.55 ? 1 : 0 });
   for (const p of queue) if (inView(p.x, L, R)) show(c, p, t, {});
   for (const k of cows) if (inView(k.x, L, R)) { cattle(c, K[k.key], k.x, k.y, k, t); label(c, k.x, k.y - 104 * (k.z || 1), k, k.name); }
   if (buffalo.x !== buffalo.home && inView(buffalo.x, L, R)) { // on his way out of the water, or asleep on the bank
@@ -274,10 +275,10 @@ export function napAt(x, y) {
   const a = [...cows, buffalo].find(a => a.lie > 0.5 && Math.abs(x - a.x) < 66 * (a.z || 1) && y < G + 42 && y > G + 36 - 62 * (a.z || 1)); if (!a) return ''; a.hi = a.tag = 1; return a.name || 'Kalu';
 }
 // returns what was touched, so the game can make its sound
-export function townAt(x, y, night) {
+export function townAt(x, y, night, lunch) {
   const hit = (a, w, h, base = a.y) => Math.abs(x - a.x) < w && y < base + 6 && y > base - h, poke = (a, s) => { a.hi = a.tag = 1; touched = a.name || (a === rick ? rickName() : a === buffalo ? 'Kalu, on holiday' : P[a.key].name); return s; };
   if (rick.on && hit(rick, 85, 160, G + 78)) return poke(rick, rick.toto ? 'peep' : 'ring'); for (const p of passers) if (hit(p, 26, 135 * P[p.key].z)) return poke(p, p.key === 'baul' ? 'song' : 'hello');
-  if (!night) { for (const a of [...queue, ...shoppers, farmer]) if (hit(a, 24, 135 * P[a.key].z)) return poke(a, 'hello'); for (const b of bulls) if (hit(b, 48, 90)) return poke(b, 'moo'); for (const v of vendors) if (hit(v, 60, 135)) return poke(v, 'hello'); }
+  if (!night) { for (const a of [...queue, ...(lunch ? [] : shoppers), farmer]) if (hit(a, 24, 135 * P[a.key].z)) return poke(a, 'hello'); for (const b of bulls) if (hit(b, 48, 90)) return poke(b, 'moo'); if (!lunch) for (const v of vendors) if (hit(v, 60, 135)) return poke(v, 'hello'); }
   for (const k of cows) if (hit(k, 50 * (k.z || 1), 90 * (k.z || 1))) return poke(k, k.z ? 'calf' : 'moo'); if (hit(buffalo, 66, 60, G + 18)) return poke(buffalo, 'low'); return null;
 }
 // From the thirtieth morning she leans at her window, a brush still in her hair.

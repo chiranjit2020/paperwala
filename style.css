@@ -360,3 +360,36 @@ body:not(.loading) #loader{opacity:0;pointer-events:none}
 #slip.receipt b{font-family:var(--display);font-weight:400;color:var(--red);font-size:17px;line-height:1.2}
 #slip.receipt span{font-size:13.5px}
 #slip.receipt strong{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.15}
+
+/* mixed post: clues, the houses in riding order, and the letters */
+#post{margin:10px 0 8px;touch-action:manipulation}
+.clue-list{padding:0 0 0 22px;font-size:16px;line-height:1.32}
+.clue-list li{padding:3px 0}.clue-list li::marker{color:var(--red);font-weight:700}
+.clue-list li.no{color:var(--red);font-weight:700}
+.doors{margin-top:8px;border-top:1px solid var(--hair)}
+.door{display:grid;grid-template-columns:22px 1fr 72px;align-items:center;width:100%;height:44px;padding:0 2px;border:0;border-bottom:1px solid var(--hair);background:none;text-align:left}
+.door i{color:var(--red);font-style:normal;font-weight:700}
+.slot{display:grid;place-items:center;width:62px;height:38px;justify-self:end;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--hair)}
+.slot:has(.letter){box-shadow:none}
+.picking .door:not(:has(.sure)) .slot{background:color-mix(in srgb,var(--deep) 80%,var(--paper));box-shadow:inset 0 0 0 1.5px var(--red)}
+.tray{display:flex;justify-content:center;gap:5px;min-height:46px;padding:9px 0 1px}.tray .letter{flex:0 1 62px;min-width:0}
+.letter{display:block;padding:0;border:0;background:none;width:62px;height:38px;cursor:grab;touch-action:none;transition:scale .18s}
+.letter>svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1.5px 1.5px rgb(58 42 48/.35))}
+.letter .env{fill:var(--env);stroke:var(--ink);stroke-width:1.1}.letter .fold{fill:none;stroke:var(--ink);stroke-width:.9;opacity:.5}
+.letter .stamp{fill:#fffdf6;stroke:var(--ink);stroke-width:.8;stroke-dasharray:1.6 1}.letter svg svg{fill:#7b3a2e;stroke:#7b3a2e;stroke-width:1.4;stroke-linejoin:round}
+.letter.picked{scale:1.16;position:relative;z-index:2}.letter.picked .env{stroke:var(--red);stroke-width:2.4}
+.letter.held{position:relative;z-index:5;scale:1.12;pointer-events:none}
+.letter.sure{cursor:default}
+#post.won .doors{animation:hop .5s .2s var(--spring)}
+@media(max-height:860px) and (orientation:portrait){.door{height:40px}.slot,.letter{height:34px}.clue-list{font-size:15.5px;line-height:1.28}.clue-list li{padding:2px 0}}
+@media(max-height:700px) and (orientation:portrait){.door{height:36px}.slot,.letter{height:31px}.clue-list{font-size:15px}}
+@media(orientation:landscape) and (max-height:480px){
+  #puzzle .sheet:has(#post:not([hidden])){width:min(700px,100%);display:block}
+  #puzzle #post:not([hidden]){display:grid;grid-template-columns:1fr 1.1fr;column-gap:20px;margin:4px 0}#post .doors{grid-column:2;grid-row:1/3;margin:0}#post .tray{grid-column:1}.door{height:34px}.slot,.letter{height:31px}
+}
+@media(prefers-reduced-motion:reduce){#post.won .doors,.letter{animation:none;transition:none}}
+
+/* the river ghat lies over the lane */
+#river{position:fixed;inset:0;touch-action:none;cursor:grab;animation:fade .5s}
+#leave{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));min-width:190px}
+.river :is(#title,#days,#about,#notebook,#go,#alt,#back,#card){display:none}

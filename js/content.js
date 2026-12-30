@@ -717,3 +717,258 @@ export const KEEPSAKE = {
   box: ['The letter box is empty just now.', 'Gopal checks this box every morning.', 'The blue paint on the letter box is still bright.'],
   book: ['You turn a page. Nirupama has painted Mishti beside the words.', 'You read the page about the third step.', 'Someone has left a marigold between two pages.', 'You find Khokon\'s page. It has only four words.'],
 };
+
+// After the written story: thirty small, ordinary mornings. They can come in any order and at any time of year.
+export const QUIET_DAYS = [
+  { talk: [
+    { s: 0, t: 'Son, I borrowed a black umbrella from Dr. Sen. Then Haru took it home with him.' },
+    { s: 2, t: 'Mashima borrowed that umbrella from me. There\'s a little cloth bag tied to the handle.', o: [
+      { l: 'What\'s in the bag?', r: 'The cover for the umbrella. The doctor likes to keep the two together.', h: 'A LITTLE BAG ON AN UMBRELLA HANDLE', b: 'Dr. Sen keeps his umbrella cover in a cloth bag tied to the handle so that borrowers can find it easily.' },
+      { l: 'Does the doctor need it?', r: 'He said he has another one on his balcony. He\'s happy to lend this one.', h: 'ONE UMBRELLA GOES TO THREE HOMES', b: 'Mastermoshai, Haru-da and Mashima took turns borrowing a black umbrella from Dr. Sen yesterday.' }] },
+    { s: 3, t: 'Dear, I\'ve put the umbrella by my door. The doctor\'s coming over for a cup of tea.' }],
+    end: 'The curved handle of the black umbrella sticks out above Mashima\'s door latch.', grow: '' },
+  { talk: [
+    { s: 1, t: 'Mashima showed me her mother\'s recipe for chhana cutlets. I could read it even without my glasses.' },
+    { s: 3, t: 'Dear, Ma wrote down how much ginger to use, but she left out when to put it in.', o: [
+      { l: 'What do you usually do?', r: 'I mix it into the chhana with my fingers before I shape the cutlets.', h: 'GINGER IN THE CHHANA CUTLETS', b: 'Mashima mixes grated ginger into the chhana before shaping the cutlets, a step missing from her mother\'s recipe.' },
+      { l: 'Did you watch her cook?', r: 'Yes, I used to sit beside her and peel the ginger with a small spoon.', h: 'A SPOON TO PEEL THE GINGER', b: 'Mashima remembers helping her mother make cutlets by scraping the skin off the ginger with a spoon.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I\'ve seen that recipe. Her mother drew a little oval at the bottom to show how big each cutlet should be.' }],
+    end: 'Mashima puts the recipe back between the pages of her cookery book.', grow: '' },
+  { talk: [
+    { s: 0, t: 'The doctor has two pairs of glasses, son. I can tell them apart only when he puts them on.' },
+    { s: 1, t: 'I\'ve got my reading glasses on now. Can you see the bit of red thread near my ear?', o: [
+      { l: 'Who tied it there?', r: 'I did. I can feel the knot when I reach for my glasses in the dark.', h: 'A RED KNOT ON THE READING GLASSES', b: 'Dr. Sen uses a small knot of thread to pick out his reading glasses by touch.' },
+      { l: 'Are both frames the same?', r: 'Almost. This pair sits a little lower on my nose. I can look over it to see you.', h: 'DR. SEN READS ON THE BALCONY', b: 'Dr. Sen wears his reading glasses low on his nose so he can look up from the paper and see people in the lane.' }] },
+    { s: 2, t: 'The doctor takes his glasses off for the first sip of tea. The steam gets on the glass.' }],
+    end: 'Dr. Sen opens the paper at the page with the small print.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Haripada-babu and I play chess at the stall, son. We take just one move a day between us.', o: [
+      { l: 'Whose turn is it today?', r: 'Mine. I\'ve had all night to think about where to put my horse.', h: 'A NIGHT TO THINK OVER A CHESS MOVE', b: 'Mastermoshai spent part of the night deciding where to move his knight in the chess game at the tea stall.' },
+      { l: 'How do you keep track?', r: 'We leave a coin on the side of the board of the person who has to play next.', h: 'A COIN MARKS THE NEXT TURN', b: 'Two chess players at the tea stall use a coin to remember whose turn it is when they meet the next day.' }] },
+    { s: 2, by: 'Haripada-babu', guest: 'babu', t: 'I like to be here when he makes his move. Sometimes we sit for a while afterwards.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'From up here I can see the board quite well. I need to lean out a little to see the last row.' }],
+    end: 'The chessboard stays at the far end of the bench till the next move.', grow: '' },
+  { talk: [
+    { s: 1, t: 'Gopal read out a bit of Subal\'s postcard to me from the lane. It\'s about a radio next door.' },
+    { s: 2, t: 'Subal says his neighbour puts the radio on the sill of the window facing his house.', o: [
+      { l: 'What does Subal listen to?', r: 'He likes the farming programme. He says they take questions from people who grow vegetables.', h: 'SUBAL LISTENS TO FARMERS ON THE RADIO', b: 'In a postcard to the lane, Subal writes that he enjoys hearing vegetable growers ask questions on the radio.' },
+      { l: 'Can he hear it clearly?', r: 'Quite clearly. His neighbour turns the speaker towards him when the news comes on.', h: 'A NEIGHBOUR SHARES THE RADIO NEWS', b: 'Subal writes that his neighbour turns the radio towards Subal\'s house at news time.' }] },
+    { s: 3, t: 'Dear, Malati\'s put in a line too. She says her father takes his tea out to the verandah to listen.' }],
+    end: 'Haru-da lays the postcard beside the lane\'s book for everyone to read.', grow: '' },
+  { talk: [
+    { s: 2, t: 'See that space under the bench next to the wall? That\'s where Bhulu likes to sleep.' },
+    { s: 3, t: 'Dear, have you noticed how Bhulu settles down under that bench?', o: [
+      { l: 'He goes round in a circle', r: 'Yes, and then he tucks his nose right under his back foot.', h: 'BHULU CURLS UP UNDER THE TEA BENCH', b: 'Bhulu likes to turn a full circle before curling up with his nose under a back foot at the tea stall.' },
+      { l: 'He rests his head on a sack', r: 'That\'s Haru\'s empty sugar sack. Bhulu pulls it into place with his teeth.', h: 'AN EMPTY SUGAR SACK FOR BHULU', b: 'Bhulu pulled an empty sugar sack under the tea stall bench yesterday and rested his head on it.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I can tell when Bhulu\'s asleep there. Only the tip of his tail shows at this end of the bench.' }],
+    end: 'Two men sit down with their tea and leave plenty of room for Bhulu\'s paws.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Son, there\'s a song we used to sing at school. I can sing the first line, but the second one won\'t come.' },
+    { s: 2, by: 'Rini', guest: 'rini', t: 'Everyone at the stall knows the tune. We\'ve all forgotten the words in the same place.', o: [
+      { l: 'Can you hum that part?', r: 'Yes. Haru-da taps his spoon on a glass to keep time for me.', h: 'A SPOON KEEPS TIME AT THE TEA STALL', b: 'Haru-da tapped a spoon on a glass yesterday while Rini hummed the part of a song nobody could remember.' },
+      { l: 'Do you know the third line?', r: 'We all do. I\'ve written it down with a space above it for the second line.', h: 'A BLANK LINE IN RINI\'S SONG', b: 'Rini left a neat gap in her copy of a school song yesterday for the words missing from the second line.' }] },
+    { s: 3, t: 'I asked Kamala-di at the bajar, dear. She sang the first line twice and went straight on to the third.' }],
+    end: 'A little way down the lane, you find yourself humming the tune too.', grow: '' },
+  { talk: [
+    { s: 1, t: 'I took my wall clock down to Khokon\'s shop. The long hand kept getting stuck at six.' },
+    { s: 2, by: 'Khokon', guest: 'khokon', t: 'The two hands were touching each other. I\'ve bent the long one up a little.', o: [
+      { l: 'How do you test it?', r: 'I turn the knob at the back very slowly and watch the hands go past each other.', h: 'KHOKON CHECKS THE HANDS OF A CLOCK', b: 'Khokon turned the hands of Dr. Sen\'s wall clock through a full twelve hours yesterday to check that they moved freely.' },
+      { l: 'Can you see the bend?', r: 'Only from the side. Come a little closer and you\'ll see the gap between the hands.', h: 'A SMALL BEND IN THE MINUTE HAND', b: 'Khokon adjusted the minute hand of Dr. Sen\'s wall clock yesterday to keep it clear of the hour hand.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'Khokon\'s got the doctor\'s clock hanging in his shop. I can read the time from here.' }],
+    end: 'The minute hand passes six while Khokon has his tea.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Son, I spelt "necessary" wrong in a note to Haru. I put in an extra c.', o: [
+      { l: 'How did you spot it?', r: 'I read the note aloud. Then I stopped and counted the letters with my pencil.', h: 'AN EXTRA C IN A TEACHER\'S NOTE', b: 'Mastermoshai spotted an extra c in the word "necessary" yesterday while reading over a note to Haru-da.' },
+      { l: 'Did you cross it out?', r: 'Yes, with one thin line. That\'s how I always asked my pupils to correct a word.', h: 'ONE THIN LINE TO CORRECT A WORD', b: 'Mastermoshai uses the same method he taught in class. He crosses out a wrong letter with a single thin line.' }] },
+    { s: 1, t: 'I have to think a bit about that word myself. It\'s the number of s\'s that bothers me.' },
+    { s: 2, t: 'All he wanted to tell me was that it wasn\'t necessary to keep a chair for him. He likes the bench.' }],
+    end: 'Haru-da folds the note and slips it into his shirt pocket.', grow: '' },
+  { talk: [
+    { s: 0, t: 'The children were under the mango tree when I went for my walk, son. They were looking at the swing rope.' },
+    { s: 3, t: 'Dear, the children asked me to come and see the part of the rope they couldn\'t reach.', o: [
+      { l: 'Up near the branch?', r: 'Yes. They wanted to know if the rope had worn thin where it rubbed against the bark.', h: 'CHILDREN CHECK THE MANGO TREE SWING', b: 'The children asked Mashima yesterday to look for wear on the swing rope where it goes over the mango branch.' },
+      { l: 'What did they check below?', r: 'They looked under the seat to see if the knots at both ends were still tight.', h: 'A LOOK UNDER THE SWING SEAT', b: 'Before using the mango tree swing yesterday, the children checked the two knots under the wooden seat.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I watched them run their fingers along the rope. One child held the seat still for the others.' }],
+    end: 'The children take turns on the swing, ten swings each.', grow: '' },
+  { talk: [
+    { s: 0, t: 'I like to have my first cup of tea before I put on my glasses, son.' },
+    { s: 2, t: 'There\'s a little tea left in the pot after I serve the first lot. Shall I have it now or make some fresh tea?', o: [
+      { l: 'Have it while it\'s hot', r: 'Yes, I can sit down for a bit too. Everyone\'s got their tea.', h: 'HARU-DA SITS DOWN FOR HIS FIRST CUP', b: 'Yesterday Haru-da had his first cup of tea on the bench with his customers.' },
+      { l: 'Make it as you like it', r: 'For myself I put in a little more milk and just a pinch of sugar.', h: 'EXTRA MILK IN THE STALL OWNER\'S TEA', b: 'Haru-da makes his own first cup with more milk than he usually puts in the tea he sells.' }] },
+    { s: 3, t: 'My brother likes a biscuit with his first cup, dear. He keeps the tin right beside his bed.' }],
+    end: 'A few tea leaves lie in the strainer at the stall.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Look at this old school photograph, son. I can\'t place the man sitting beside me.', o: [
+      { l: 'What\'s he holding?', r: 'A pair of little shoes. I can see the buckles now.', h: 'LITTLE SHOES IN AN OLD SCHOOL PHOTO', b: 'A man in a school photograph kept by Mastermoshai has a pair of children\'s shoes on his lap.' },
+      { l: 'Is there anything behind?', r: 'There\'s some writing on the back. Just the name of the studio in town.', h: 'STUDIO NAME STILL CLEAR ON OLD PRINT', b: 'An old group photograph at Mastermoshai\'s house carries the name of a studio but no names of the people in it.' }] },
+    { s: 1, t: 'I saw that photo from up here when he held it up for me. The man at the end looks quite familiar.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'I like the way that man turned a little to make room for Mastermoshai.' }],
+    end: 'Mastermoshai slips the photograph back between the pages of his dictionary.', grow: '' },
+  { talk: [
+    { s: 1, t: 'Haripada-babu called up to my balcony to ask how much rice to cook for one person.' },
+    { s: 2, by: 'Haripada-babu', guest: 'babu', t: 'I\'m learning to cook. I\'ve got the rice on. What would go well with it that\'s easy to make?', o: [
+      { l: 'Try mashed potato', r: 'I\'ve got a boiled potato. Kamala-di said to mix in a little mustard oil with my fingers.', h: 'HARIPADA-BABU TRIES ALOO SHEDDHO', b: 'Yesterday Haripada-babu made mashed potato with mustard oil to go with the rice he cooked at home.' },
+      { l: 'How about a fried egg?', r: 'Yes, I\'ll break it into a bowl first. Last time I had to pick bits of shell out of the pan.', h: 'A FRIED EGG FOR LUNCH AT THE BRICK HOUSE', b: 'Haripada-babu practised frying an egg yesterday while his rice cooked.' }] },
+    { s: 3, t: 'He asked to borrow a small lid, dear. The one he\'s got covers two of his pots together.' }],
+    end: 'Through the open door of the brick house you can see a plate set out for lunch.', grow: '' },
+  { talk: [
+    { s: 2, t: 'Putu came home with one slipper in her mouth. It\'s the green rubber kind you get at the bajar.' },
+    { s: 3, t: 'I\'ve put the slipper out where people can see it, dear. What should I tell anyone who asks for it?', o: [
+      { l: 'Ask which foot it\'s for', r: 'Let me have a look myself first. Ah, it\'s for the left foot.', h: 'LEFT SLIPPER FOUND IN THE LANE', b: 'A green rubber slipper for the left foot was found yesterday. Its owner can ask Mashima for it.' },
+      { l: 'Ask about the size', r: 'There\'s a six underneath. I\'ll keep that bit of information to myself.', h: 'MASHIMA HAS A SLIPPER TO RETURN', b: 'Anyone missing a green slipper can tell Mashima its size and collect it from her house.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I saw Putu coming up the lane. She had to walk with her chin up to keep the slipper off the ground.' }],
+    end: 'Putu spends the rest of the morning washing her front paws.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Nirupama asked if I had any blue paint, son. All I could find was a bottle of writing ink.' },
+    { s: 2, t: 'She\'s painting my stall. I didn\'t realise how many blue things I\'ve got here till she ran out of paint.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'I\'ve squeezed the tube quite flat. Shall I leave the blue bench for later or draw it in pencil?', o: [
+      { l: 'Leave a space for it', r: 'I\'ll do the glass jars for now. I can see the biscuits quite clearly from here.', h: 'BISCUIT JARS GO INTO TEA STALL PAINTING', b: 'Nirupama painted the jars on Haru-da\'s counter yesterday and left a space below them for the bench.' },
+      { l: 'Draw it in pencil', r: 'I think I\'ll do that. There\'s a little dip in the middle where people sit.', h: 'PENCIL AND PAINT IN A VIEW OF THE STALL', b: 'Yesterday Nirupama used a pencil to draw the seat of the long bench in her painting of the tea stall.' }] }],
+    end: 'An empty tube of blue paint sits on the upstairs window sill.', grow: '' },
+  { talk: [
+    { s: 0, t: 'It\'s forty steps from my gate to Dr. Sen\'s, son. I counted on my way back too.' },
+    { s: 1, t: 'I get thirty-six steps between our houses. Where do you suppose I should start counting?', o: [
+      { l: 'At the edge of the road', r: 'That leaves out the little path inside my gate. I usually count from the bottom stair.', h: 'DOCTOR COUNTS HIS WALK FROM THE STAIRS', b: 'Dr. Sen includes the path inside his gate when he counts the steps to Mastermoshai\'s house.' },
+      { l: 'Beside the gatepost', r: 'I\'ll put my heels against it. That\'s how we used to start the long jump at school.', h: 'GATEPOST MARKS START OF A SHORT WALK', b: 'Yesterday Dr. Sen used his gatepost as the starting point for a count of steps between two houses.' }] },
+    { s: 2, t: 'I tried counting from here to Mashima\'s house. Someone asked for two teas and I lost count.' }],
+    end: 'On the way home you notice how far apart Dr. Sen\'s footprints are.', grow: '' },
+  { talk: [
+    { s: 1, t: 'A patient paid me with vegetables this morning. Can you see what\'s sticking out of the bag from down there?', o: [
+      { l: 'A long brinjal', r: 'Oh, good. I like those cut lengthwise and fried.', h: 'BRINJALS GIVEN AS DOCTOR\'S FEE', b: 'A patient brought Dr. Sen a bag of vegetables yesterday. It included long brinjals from the patient\'s garden.' },
+      { l: 'A bunch of radish leaves', r: 'I\'ll take them straight to the kitchen. We cook the leaves with a little poppy seed paste.', h: 'RADISH GREENS FOR DR. SEN\'S KITCHEN', b: 'Dr. Sen\'s family uses the leaves as well as the roots of the radishes he sometimes receives as payment.' }] },
+    { s: 2, t: 'The fellow who took that bag up to the doctor had a cup of tea here while he waited for his change in coins.' },
+    { s: 3, t: 'Dr. Sen\'s asked me for my big basket, dear. He\'s got to give the patient his cloth bag back.' }],
+    end: 'The empty cloth bag hangs over the doctor\'s balcony rail.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Gopal\'s got a letter for someone called Buri, son. That\'s what my aunt used to call my sister.' },
+    { s: 2, t: 'There\'s a house number on Buri\'s letter. Gopal read out the address to me. What else did you want to know?', o: [
+      { l: 'Who sent it?', r: 'It says "Your Didi" on the back. She\'s put her full address underneath.', h: 'A LETTER FROM DIDI TO BURI', b: 'A letter that came to the lane yesterday gave a nickname for the person receiving it and a family name for the sender.' },
+      { l: 'How\'s the address written?', r: 'In Bengali, in big round letters. Even the bit about the house opposite the well.', h: 'VILLAGE WELL HELPS WITH A LETTER ADDRESS', b: 'The address on a letter for Buri included the house number and directions from the village well.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'Gopal called out "Buri" just now. Two women came to their doors.' }],
+    end: 'Gopal checks the number on the envelope once more.', grow: '' },
+  { talk: [
+    { s: 1, t: 'Bishu-kaka rang me from the tea stall. I could hear Rini telling him where to hold the phone.' },
+    { s: 2, by: 'Rini', guest: 'rini', t: 'Bishu-kaka can make a call now. He\'s asked me to write down one more thing for him. What would be useful?', o: [
+      { l: 'How to find a number', r: 'I\'ll draw the little picture he has to touch beside the list of names.', h: 'RINI DRAWS A GUIDE TO PHONE CONTACTS', b: 'Yesterday Rini drew the symbol for the contact list in Bishu-kaka\'s notebook so he could find phone numbers.' },
+      { l: 'How to turn up the sound', r: 'I\'ll draw the side of his phone and put an arrow beside the top button.', h: 'A NOTE ON HOW TO HEAR CALLS BETTER', b: 'Rini showed Bishu-kaka which button raises the call volume and marked it in a drawing for him yesterday.' }] },
+    { s: 3, t: 'Bishu-kaka let me see the instructions, dear. Rini\'s writing is so neat I could read it over his shoulder.' }],
+    end: 'Bishu-kaka puts his phone and the little notebook in the same pocket.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Who wakes up first in our lane, son? I often hear someone moving about before I get out of bed.', o: [
+      { l: 'I think it\'s Haru-da', r: 'He does have to wash all those glasses before the first customers come in.', h: 'AN EARLY START AT THE TEA STALL', b: 'Haru-da is usually up and washing glasses well before he opens his stall for tea.' },
+      { l: 'It might be Mashima', r: 'Yes, I sometimes hear her asking Mishti to stand still while she unties the rope.', h: 'MASHIMA\'S FIRST JOB OF THE DAY', b: 'One of Mashima\'s early morning jobs is to untie Mishti and take her out to feed.' }] },
+    { s: 2, t: 'By the time I open my shutters, Bhulu\'s already been up to the end of the lane and back.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'Sometimes I\'m awake quite early. I lie there for a while before I feel like talking to anyone.' }],
+    end: 'Bhulu\'s asleep again by the time you ride past the stall on your way back.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Son, I\'ve lost a blue button from my kurta. I had it when I went out for tea.' },
+    { s: 2, t: 'I found a blue button under the bench. How many holes does Mastermoshai\'s button have?', o: [
+      { l: 'I think it has four', r: 'This one has four too. I\'ll keep it here till he comes for his second cup.', h: 'MISSING BUTTON FOUND AT TEA STALL', b: 'Haru-da found a blue kurta button under a bench at his tea stall yesterday.' },
+      { l: 'Did you see the thread?', r: 'There\'s a bit of white thread in it. He can tell me if he used white thread.', h: 'A LITTLE THREAD LEFT IN A LOST BUTTON', b: 'A blue button found at the tea stall yesterday still had a short piece of white thread in it.' }] },
+    { s: 3, t: 'I sewed those buttons on for him, dear. I\'ve got two more in my sewing box.' }],
+    end: 'Mastermoshai came back for tea and went home with his button in his pocket.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Son, the clue is "a place to sit". Four letters. I\'ve put down SEAT.', o: [
+      { l: 'What about SOFA?', r: 'That fits too. Let\'s see what we get for the last letter going down.', h: 'TWO ANSWERS FOR ONE CROSSWORD CLUE', b: 'Yesterday\'s crossword had room for both SEAT and SOFA against the clue "a place to sit".' },
+      { l: 'Could it be STEP?', r: 'Yes, I often sit on the front step myself. I hadn\'t thought of that.', h: 'FRONT STEP GETS A VOTE IN CROSSWORD', b: 'The paperwala suggested STEP yesterday for a four-letter crossword clue about a place to sit.' }] },
+    { s: 1, t: 'I\'ve put down ROCK. There\'s a nice flat one by the pond where I sit sometimes.' },
+    { s: 4, by: 'Nirupama, from the window', t: 'I\'ve rubbed out my answer so many times that the paper\'s getting thin.' }],
+    end: 'At the tea stall, all four squares were still empty.', grow: '' },
+  { talk: [
+    { s: 1, t: 'From my balcony I can see six pickle jars in Mashima\'s courtyard. Two have red cloth on top.' },
+    { s: 2, t: 'Mashima sent me a little lime pickle. I had some with my roti before I opened the stall.' },
+    { s: 3, t: 'Dear, can you tell which jars have the chilli pickle in them?', o: [
+      { l: 'The ones with red tops?', r: 'Those have sweet mango pickle. The red cloth came from the same blouse piece.', h: 'RED COVERS FOR SWEET MANGO PICKLE', b: 'Mashima used pieces of red blouse cloth to cover two jars of sweet mango pickle yesterday.' },
+      { l: 'The two small jars?', r: 'Yes. I use a separate spoon for those. Even a little of that oil is quite hot.', h: 'A SEPARATE SPOON FOR CHILLI PICKLE', b: 'Mashima keeps a spoon just for the two small jars of chilli pickle in her courtyard.' }] }],
+    end: 'Mashima wiped the rims of the jars before tying the cloth back on.', grow: '' },
+  { talk: [
+    { s: 0, t: 'I heard the old school bell from here, son. We used to ring it twice for tiffin.' },
+    { s: 2, by: 'Khokon', guest: 'khokon', t: 'The school peon brought the bell over. He wanted me to check the wooden handle.', o: [
+      { l: 'Was it loose?', r: 'A little. I could feel it move when I held the brass part still.', h: 'SCHOOL BELL HANDLE CHECKED AT SHOP', b: 'Khokon found a little play in the wooden handle of the old school bell yesterday.' },
+      { l: 'Did you ring it?', r: 'Just once, outside the shop. Haru-da nearly dropped his strainer.', h: 'SCHOOL BELL HEARD IN THE BAJAR', b: 'Khokon rang the old school bell once outside his repair shop yesterday while checking it for the school peon.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I remember the peon carrying that bell by the handle, with the brass part tucked under his arm.' }],
+    end: 'The peon took the bell back to school in a cotton bag.', grow: '' },
+  { talk: [
+    { s: 1, t: 'Have you seen the nest on Haripada-babu\'s TV antenna? It\'s right where the two rods meet.' },
+    { s: 2, by: 'Haripada-babu', guest: 'babu', t: 'A pair of sparrows keep going up there. Can you see what they\'re carrying?', o: [
+      { l: 'One has a bit of straw', r: 'I saw it pick that up near Kamala-di\'s baskets. It took quite a while to choose one.', h: 'SPARROW PICKS STRAW NEAR BAJAR BASKETS', b: 'A sparrow carried straw from near Kamala-di\'s baskets to a nest on a TV antenna yesterday.' },
+      { l: 'I saw some cotton', r: 'Ah, that\'s what the white bit is. I can see it from my bedroom window.', h: 'COTTON SEEN IN NEST ON TV ANTENNA', b: 'A bit of white cotton was visible yesterday in a sparrow\'s nest above Haripada-babu\'s brick house.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'From up here I can see a little tail sticking out of the nest.' }],
+    end: 'One sparrow sat on the tip of the antenna while the other stayed in the nest.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Son, somebody\'s written "Lovely" in the margin of the lane\'s book, beside the bit about the bajar.' },
+    { s: 2, by: 'Rini', guest: 'rini', t: 'It\'s in pencil, just beside the part where Kamala-di counts out the change. Have you seen it?', o: [
+      { l: 'Yes, in very neat writing', r: 'Even the small letters are all the same height. That\'s hard to do in such a narrow space.', h: 'NEAT WRITING IN THE LANE\'S BOOK', b: 'Readers noticed the word "Lovely" in small, even letters in the margin of the lane\'s book yesterday.' },
+      { l: 'Has Kamala-di read it?', r: 'Yes. She asked me to read the whole paragraph aloud to her twice.', h: 'KAMALA-DI HEARS HER PART READ ALOUD', b: 'Rini read a passage from the lane\'s book to Kamala-di yesterday after a reader left a kind word beside it.' }] },
+    { s: 3, t: 'I\'m glad someone liked that part, dear. Kamala always counts the coins into my hand one by one.' }],
+    end: 'The book lay open on the table with a pencil resting along the fold.', grow: '' },
+  { talk: [
+    { s: 1, t: 'Haru-da gave me a biscuit with little bits of jeera in it. I could smell the jeera from the packet.' },
+    { s: 2, t: 'I\'m trying a different biscuit with the tea today. How do you like your biscuits?', o: [
+      { l: 'A little salty', r: 'Then you\'ll like these. I\'ve had three already with my morning tea.', h: 'SALTED JEERA BISCUITS AT TEA STALL', b: 'Haru-da served lightly salted biscuits with whole jeera at his tea stall yesterday.' },
+      { l: 'Soft after a dip in tea', r: 'Give this one a good long dip. It\'s quite thick in the middle.', h: 'THICK BISCUITS TRIED WITH MORNING TEA', b: 'Customers at the tea stall tried a thick biscuit yesterday that took a little longer to soften in tea.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I like the little holes in those biscuits. They\'re in three straight rows.' }],
+    end: 'Haru-da folded the open end of the packet and put a clip on it.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Son, Nimai says I spoke to him yesterday afternoon. I was fast asleep after lunch.' },
+    { s: 1, t: 'I was on the balcony then. Mastermoshai was asking somebody to open a book.', o: [
+      { l: 'Did he give a page number?', r: 'Page twelve. He said it quite clearly and then waited a bit.', h: 'PAGE TWELVE CALLED OUT AT NAP TIME', b: 'During his afternoon nap yesterday, Mastermoshai asked someone to turn to page twelve.' },
+      { l: 'Did Nimai answer him?', r: 'He said he\'d left his book at home. Then he saw that Mastermoshai\'s eyes were shut.', h: 'NIMAI ANSWERS A SLEEPING NEIGHBOUR', b: 'Nimai spoke to Mastermoshai through an open window yesterday before noticing that he was asleep.' }] },
+    { s: 3, t: 'He sometimes takes his nap in the front room, dear. You can hear him quite well from the lane.' }],
+    end: 'Mastermoshai wanted to know if he\'d spoken in Bengali or English.', grow: '' },
+  { talk: [
+    { s: 0, t: 'Son, I tore yesterday\'s paper right through the list of train timings. Both pieces are here.' },
+    { s: 3, t: 'I\'ve mashed a little cooked rice for him, dear. What\'s the best way to put the paste on?', o: [
+      { l: 'Use the tip of a finger', r: 'Yes, I can spread it quite thin that way. A whole grain would make a lump.', h: 'COOKED RICE USED TO MEND TORN PAPER', b: 'Mashima spread a thin layer of mashed rice along a tear in Mastermoshai\'s newspaper yesterday.' },
+      { l: 'Try a small brush', r: 'I\'ve got a clean one in the kitchen. It\'ll do for that narrow edge.', h: 'KITCHEN BRUSH HELPS MEND A TORN PAGE', b: 'Mashima used a small kitchen brush to apply rice paste to a torn newspaper page yesterday.' }] },
+    { s: 4, by: 'Nirupama, from the window', t: 'I could see the two pieces on his table. He lined up the numbers first.' }],
+    end: 'Once the paste was dry, Mastermoshai could read the time of the last train.', grow: '' },
+  { talk: [
+    { s: 1, t: 'The queue at the hand pump goes all the way past my gate. I counted eleven buckets from the balcony.' },
+    { s: 2, t: 'Rahim-chacha\'s waiting for water too. He left his bag of coriander here with me.' },
+    { s: 3, t: 'Dear, who\'s last in the queue? I\'d like to know whose turn comes just before mine.', o: [
+      { l: 'Gopal, with the brass pot', r: 'I see him now. I\'d only noticed his postbag behind that big bucket.', h: 'POSTMAN JOINS LONG QUEUE FOR WATER', b: 'Gopal waited with a brass pot yesterday as the queue at the hand pump stretched past Dr. Sen\'s gate.' },
+      { l: 'Kamala-di, by the gate', r: 'Oh, she\'s sitting on the step. I\'ll sit beside her till it\'s our turn.', h: 'NEIGHBOURS SHARE A STEP WHILE WAITING', b: 'Kamala-di and Mashima sat together on a doorstep yesterday while waiting in a long queue at the hand pump.' }] }],
+    end: 'By the time Mashima filled her bucket, only a few people were left at the pump.', grow: '' },
+];
+
+// Mixed Post. {H} and {G} are houses, {A} and {B} are letters.
+export const POST = {
+  is: ['{Aa} is for {H}.', 'Gopal says {A} is for {H}.'],
+  not: ['{Aa} isn\'t for {H}.', 'Gopal says {A} isn\'t for {H}.'],
+  or: ['{Aa} is for {H} or for {G}.', '{Aa} is either for {H} or for {G}.'],
+  next: ['{Aa} is for a house right next to {H} on the list.', '{Aa} goes one place above or below {H} on the list.'],
+  before: ['Gopal delivers {A} before {B}.', '{Aa} is delivered earlier than {B}.'],
+  first: ['{Aa} is for the first or the last house on the list.'],
+  why: ['The rain made the ink run over the names.', 'Mishti chewed off the parts with the names.', 'Mud splashed over the names when a bus went past.', 'The names were in pencil and rubbed off in Gopal\'s bag.', 'Someone put the post office seals over the names.', 'Gopal spilt tea on the names while sorting the letters.'],
+  start: 'Tap a letter, then tap the house it\'s for.',
+  wrong: ['All letters are placed. Read the marked clues again.', 'Some letters are in the wrong places. Check the marked clues again.'],
+  done: ['Every letter\'s at the right house.', 'You\'ve matched all the letters to the right houses.'],
+};
+
+// Tapping a shiuli tree.
+export const SHIULI_TAP = ['Shiuli flowers open at night and fall by morning.', 'The fallen flowers are white with little orange stems.', 'You can smell the shiuli from the lane.', 'Mashima picks up the fallen flowers for her prayer plate.'];
+
+// The lunch hour, from one o'clock.
+export const LUNCH = {
+  kamala: ['is cooking rice on a clay stove outside her hut.', 'is cutting potatoes for aloo posto.', 'has put the dal on to boil.'],
+  lady: ['is frying brinjal on a clay stove outside her hut.', 'is chatting with a neighbour as she cleans the fish.', 'has added a green chilli to the fish curry.'],
+  mashi: ['is making khichuri in her kitchen.', 'is roasting a papad over the flame.', 'has made tomato chutney for lunch.'],
+  shut: ['The bajar closes at one for lunch.', 'The stall is covered with a cloth.', 'The stall opens again at four.'],
+};
+
+// The river ghat, from Day 61.
+export const GHAT = {
+  river: ['The river bends just beyond the ghat.', 'A few leaves float past the steps.', 'There are paddy fields on the other bank.', 'Small fish swim close to the bank.'],
+  steps: ['Wide stone steps lead down to the water.', 'The last two steps are under water.', 'Someone\'s left a pair of slippers on the top step.'],
+  tree: ['An old banyan tree stands beside the steps.', 'Long roots hang from its branches.', 'There\'s a low brick seat around the trunk.'],
+  egret: ['A white egret stands in the shallow water.', 'It takes a few slow steps.', 'It dips its beak into the water and catches a fish.'],
+  boat: ['A small wooden boat is tied to a post.', 'An oar rests across the middle seat.', 'The boat\'s name is painted in blue on the side.'],
+  majhi: ['Have you finished selling your papers for the day?', 'Keep a paper for me tomorrow, will you?', 'Is there any news about the new bridge?', 'I take the milkman across every morning.', 'Come and sit here for a bit. I\'m waiting for a few more passengers.'],
+  nets: ['Fishing nets hang over bamboo poles to dry.', 'Small round floats run along the edge of one net.', 'A patch of green thread covers a hole in the net.'],
+  lift: ['Four bamboo poles hold the corners of a large square net.', 'The whole net dips below the water.', 'As the net comes up, a few fish slip towards the middle.'],
+  kids: ['We made these boats from yesterday\'s paper.', 'Look, mine\'s got a little flag!', 'Let\'s put both boats in together.', 'Can you see the one that went round the bend?'],
+  lamps: ['In the evening, people bring small clay lamps to the ghat.', 'Each lamp sits in a little cup made of leaves.', 'A woman lights a wick and gently sets the cup afloat.'],
+  sign: ['The new path beside Nirupama\'s house leads to the river.'],
+  far: ['The boat\'s on the other side of the river. It\'ll be back.'],
+};
