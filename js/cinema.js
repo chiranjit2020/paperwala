@@ -4,8 +4,9 @@ import { part, put, neighbour, line } from './people.js';
 import { pets, fox } from './pets.js';
 import { cast, cattle, rickshaw, resident, passing, rickAt, isWaiting } from './town.js';
 import { SEEN_FROM } from './picnic.js';
-import { BAG, PICNIC } from './content.js';
-import { tone, crackle, hears, bark, meow, moo, kring, pip, plop, thud, whoop, smash, howl, hoot, whistle } from './sound.js';
+import { BIN, BIN_Y, binOpen, drawWrapper } from './bin.js';
+import { BAG, DUSTBIN, PICNIC } from './content.js';
+import { tone, rustle, crackle, hears, bark, meow, moo, kring, pip, plop, thud, whoop, smash, howl, hoot, whistle } from './sound.js';
 
 export const POSTS = [860, 1470, 3085, 4345], LIGHTS = [LAMP, ...POSTS]; // every bulb hangs at G - 171
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), rand = (a, b) => a + Math.random() * (b - a);
@@ -40,7 +41,7 @@ export function drawShutter(c) { if (A) put(c, A.shut, AT.tea, G); }
 const STAGES = [705, 1580, 3070, 4170]; // open stretches of lane, for scenes that can happen anywhere
 const aired = {}; // scenes that belong to a season: shown first once, and never counted among the others
 let run = null, nextIn = 0, shown = null, ui = null, first = true;
-export const playing = () => !!run, setStage = u => { ui = u; };
+export const showing = id => run?.sc.id === id, playing = () => !!run, setStage = u => { ui = u; };
 const DEAD = new Promise(() => {}); // a scene that was cut short simply never goes on
 function api(sc, w, x0) {
   const T = { dead: false, jobs: [] }, S = {
@@ -65,6 +66,7 @@ const NAMES = { kamala: 'Kamala-di', nimai: 'Nimai', rahim: 'Rahim-chacha', lady
 export const onStage = key => !!run?.S.actors.some(a => a.key === key); // so nobody is in two places at once
 
 export function stopScene() { if (!run) return; run.S.T.dead = true; for (const p of run.S.used) { p.act = false; if (p === fox) p.on = false; } bench.fill(0); porch.fill(0); for (const k of ['lady', 'babu', 'kamala', 'nimai', 'rahim', 'poltu', 'nitai']) resident(k).talk = 0; night.train = null; run = null; ui.sub(); ui.focus(null); }
+export const pauseScenes = s => { stopScene(); nextIn = Math.max(nextIn, s); };
 // w: { L, R, mid, night, h, rain, wind, idle, user, seen: [ids], mark(id), folk }
 export function stepScene(dt, w) {
   night.open = clamp(night.open + (w.night && !night.hush ? dt * 0.12 : -dt * (night.hush ? 3 : 0.3))); night.hush = Math.max(0, night.hush - dt);
@@ -126,6 +128,12 @@ export const SCENES = [
     await Promise.all([S.tween(k2, { x: x - 44, y: G - 292, r: -0.5 }, 0.9), S.tween(k, { x: x + 6 }, 0.9)]); cut = true; tone(1900, 0.1, 0.03); S.tween(k, { x: S.view.R + 220, y: G - 470, r: 1.6 }, 6);
     u.hi = 1; whoop(); await S.say(u, 'BHO-KATTA! I cut your kite string!'); await S.say(b, 'Oh no, that was my last kite.'); await S.wait(0.5); await S.walk(u, x - 48, 46); await S.say(u, 'Here, take mine. We can fly it together.'); b.hi = 1; pip(); await S.wait(0.9);
     await Promise.all([S.out(b, -1, 70), S.out(u, -1, 66), S.tween(k2, { x: S.view.L - 170 }, 3.6)]);
+  } },
+  { id: 'dustbin', bn: 'নতুন ডাস্টবিন', en: 'The New Dustbin', at: BIN - 30, cast: ['bablu', 'tuktuki'], when: w => day(w) && dry(w), async play(S) {
+    const D = DUSTBIN.scene, b = S.add('bablu', S.view.L - 50, G + 70), u = S.add('tuktuki', S.view.L - 120, G + 76), f = { on: false, x: 0, y: 0, r: 0 }; S.prop(G + 71, c => { if (f.on) drawWrapper(c, f.x, f.y, f.r); });
+    S.walk(u, BIN - 150, 60); await S.walk(b, BIN - 84, 60); await S.say(b, D.bablu1); Object.assign(f, { on: true, x: b.x + 14, y: b.y - 44 }); await S.tween(f, { x: b.x + 22, y: G + 74, r: 2 }, 0.6); rustle(); await S.walk(b, BIN - 34, 44); await S.tell(D.tell1);
+    await S.walk(u, BIN - 116, 50); await S.say(u, D.tuktuki1); b.dir = -1; await S.say(b, D.bablu2); await S.walk(b, f.x + 12, 50); await S.tween(f, { x: b.x + 10, y: b.y - 46 }, 0.4); b.dir = 1; S.tween(f, { x: BIN - 24, y: G + 26 }, 0.9); await S.walk(b, BIN - 38, 50);
+    binOpen(); await S.tween(f, { x: BIN, y: BIN_Y - 62, r: 6 }, 0.35); f.on = false; binOpen(); plop(); b.hi = 0.6; await S.tell(D.tell2); u.hi = 0.6; await S.say(u, D.tuktuki2); b.dir = -1; await S.say(b, D.bablu3); await Promise.all([S.out(b, 1, 62), S.out(u, 1, 60)]);
   } },
   { id: 'cricket', bn: 'শেষ ওভার', en: 'The Last Over', at: AT.doctor + 6, cast: ['bablu', 'tuktuki'], when: w => day(w) && dry(w), async play(S, x) {
     const b = S.add('bablu', x + 118, G + 72, -1), u = S.add('tuktuki', S.view.L - 40, G + 70), ball = { x: 0, y: 0 }; let bat = 0.5, on = false;

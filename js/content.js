@@ -493,3 +493,10 @@ export const BAG = {
   night: {"tell1": "Khokon is walking along the lane with his lantern. Bhulu walks beside him.", "say1": "All well, Bhulu?", "tell2": "He checks that the shop shutters are closed.", "say2": "Here's a biscuit for you, Bhulu. Thank you for barking that night.", "tell3": "They walk on towards the bajar."},
   oldEnd: "The thief is gone. His bag is still under the lamp post.",
 };
+
+// The dustbin between the tea stall and the bajar.
+export const DUSTBIN = {
+  tap: ["You can keep a wrapper in your pocket till you find a dustbin.", "Wash your hands with soap after you put rubbish in the dustbin.", "Cows and goats can fall ill if they eat plastic.", "In the rains, rubbish from the lane can block the drains.", "If the dustbin has a lid, close it after you use it.", "When you finish a packet of biscuits, put the empty packet in the dustbin."],
+  pick: {"wrapper": ["The biscuit wrapper is in the dustbin now.", "The wind can't blow that wrapper across the lane now."], "peel": ["You put the banana peel in the dustbin.", "Now no one will slip on that banana peel."], "cup": ["The paper cup is in the dustbin now.", "You picked up the empty cup and put it in the dustbin."]},
+  scene: {"bablu1": "I like this biscuit. It's so crunchy!", "tell1": "Bablu drops the biscuit wrapper on the lane.", "tuktuki1": "Bablu, you dropped your wrapper. There's a dustbin just here.", "bablu2": "Oh, I hadn't seen the new dustbin. I'll pick up the wrapper.", "tell2": "Bablu puts the wrapper in the dustbin.", "tuktuki2": "I'm glad you picked it up. Mishti the goat could have eaten it!", "bablu3": "From now on, I'll keep wrappers in my pocket till I find a dustbin."},
+};
