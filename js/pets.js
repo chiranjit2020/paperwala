@@ -141,6 +141,8 @@ export function buildCrow() {
     x.fillStyle = '#f4ecdd'; x.beginPath(); x.arc(11.5, -21, 1, 0, 7); x.fill();
   });
 }
+// two of them lose their scarecrow and its fence when the brick house begins
+export const newPerch = () => { [[3866, G + 72], [3894, G + 82]].forEach(([x, y], i) => { const k = crows[12 + i]; if (k.x0 !== x) Object.assign(k, { x0: x, y0: y, x, y }); }); };
 const crows = SPOTS.map(([x, y], i) => ({ x0: x, y0: y, x, y, on: Math.random() < 0.6, fly: 0, dir: Math.random() < 0.5 ? 1 : -1, ph: i * 1.9, back: 0, vx: 0, vy: 0 }));
 // scare(x, y, r): returns how many took off
 export function scare(x, y, r) {

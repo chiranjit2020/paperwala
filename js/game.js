@@ -1,9 +1,9 @@
 import { W, H, G, AT, POND, STALLS, BAJAR, PUMP, LAMP, GOAT, HOUSES, PLANTS, SPRITES, CLOTHS, SEASON, cloth, clump, rng, reseed, rgba, grain, dropGrain, freeze, wash, ell, paintSky, paintFar, paintMid, tuftSprite, MID_W, nearTrunk, paintLane, goat } from './paint.js';
 import { buildPeople, rider, neighbour, sitter, onFoot, BENCH, SEAT } from './people.js';
-import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_WORD, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS, CROSSWORD, NEW_YEAR, CHANDA, PICNIC } from './content.js';
-import { buildPets, pets, stepPets, drawPets, petEyes, petAt, buildCrow, stepCrows, drawCrows, scare } from './pets.js';
+import { DAYS, QUIET, QUIET_PAPER, TORN, FIRST_PAPER, CLASSIFIEDS, TEA_OFFERS, BENCH_TALK, DOOR, REPLY, LAMP_ASK, NIGHT, NIGHT_WORD, NIGHT_LOCK, NIGHT_FLOWER, LAMP_THANKS, ERRANDS, CROSS, CROSSWORD, NEW_YEAR, CHANDA, PICNIC, BAG } from './content.js';
+import { buildPets, pets, stepPets, drawPets, petEyes, petAt, buildCrow, newPerch, stepCrows, drawCrows, scare } from './pets.js';
 import { buildTown, stepTown, drawTown, drawTraffic, townAt, napAt, vendorGreets, drawLoad, rickAt, soon, drawNirupama, touched, strangerAt, headlamp } from './town.js';
-import { buildCinema, stepScene, drawScene, drawFar, drawRails, drawTrain, drawTrainLight, night, drawPosts, drawShutter, sceneLights, hushEyes, actorAt, playing, setStage, SCENES, THOUGHTS, DREAMS, LIGHTS, bench, porch, onStage } from './cinema.js';
+import { buildCinema, stepScene, drawScene, drawFar, drawRails, drawTrain, drawTrainLight, night, drawPosts, drawShutter, drawSack, sceneLights, hushEyes, actorAt, playing, setStage, SCENES, THOUGHTS, DREAMS, LIGHTS, bench, porch, onStage } from './cinema.js';
 import { makePuzzle, mount } from './puzzle.js';
 import { mount as mountTorn, gridFor } from './torn.js';
 import { requestHint, between, setup } from './earn.js';
@@ -17,6 +17,8 @@ import { load, store } from './store.js';
 import { missed, gather, disperse, spot, settled, gathered, stepCrowd, drawCrowd } from './protest.js';
 import { audio, tone, bell, thud, bleat, plop, rustle, tap, pour, smash, knock, bark, meow, caw, moo, kring, whoop, pip, howl, rainSound, ambient, bed, hum, peep, boom, crackle, giggle, hears, wake } from './sound.js';
 import { picnic, drawPicnic, shinePicnic, picnicAt, CAMP, BOX, SEEN_FROM } from './picnic.js';
+import { ask as askBag, BAG_STOP, SHOP, OPEN, seenThief, stageOf, paintShop, stepBag, where as bagWhere, greet as bagGreet, drawBag, bagFolkAt, mendersLamp, drawMendersLamp } from './bag.js';
+import { paintSite, drawCover, drawFront, stepSite, drawWorkers, workerAt } from './house.js';
 import { chanda, dateOf, preview, call, ready, cheer, letGo, where, stepGrove, drawGrove, drawKids, kidAt } from './grove.js';
 import { progress, painted, festival, lastNight as yearEnd, yearOf, paintDecor, drawDecor, shineDecor, decorLights, stepDecor, decorAt, party, stepSky, drawSky } from './festival.js';
 import { makeCross, mount as mountCross } from './cross.js';
@@ -56,6 +58,8 @@ const tooLate = () => (!test || new URLSearchParams(location.search).has('time')
 let day = save.done + (finished() ? 0 : 1);
 const posts = day >= 2 || !!fest; // the lamp posts come on day 2, or at New Year for everybody, because the lights hang from them
 
+let bagTold = false, bagOpen = false; const bagStage = () => stageOf(save, paperDay(), finished(), day), told = () => askBag ? bagTold : save.bag?.on === paperDay(); // the story of the bag
+
 /* ---------- painted sprites ---------- */
 let stale = true, tick = 0, s = 1, vw = W, cam = 0, L = null, S = null;
 const FAR_Y = 350, LANE_Y = 285;
@@ -89,7 +93,7 @@ function build() {
   const front = {}; L.fence = sprite(240, 90, q, f => { front.x = f; f.translate(-785, 40 - G); // the fence and milestone, in front of the mango grove
   L.surface = sprite(264, 112, q, surface => {
     surface.translate(132 - POND, 76 - G);
-    L.lane = sprite(W, H - LANE_Y, q, at(LANE_Y, c => { paintLane(c, fest ? Math.max(day, 2) : day, surface, front.x); if (fest) paintDecor(c, yearOf(paperDate())); }));
+    L.lane = sprite(W, H - LANE_Y, q, at(LANE_Y, c => { paintLane(c, fest ? Math.max(day, 2) : day, surface, front.x); paintShop(c, bagStage(), posts); paintSite(c, day); if (fest) paintDecor(c, yearOf(paperDate())); }));
   }); });
   L.mid = sprite(MID_W, 150, Math.min(q, 1), at(G - 140, paintMid)); // softer, because it is further away
   reseed(17); S = {};
@@ -139,7 +143,7 @@ function build() {
     x.fillStyle = '#c18e54'; x.fillRect(60, 66, 30, 48);
     x.fillStyle = '#bd4932'; x.fillRect(49, 109, 40, 10);
   });
-  buildPeople(); clay?.buildClay(); buildPets(); buildCrow(); buildTown(); buildCinema();
+  buildPeople(); clay?.buildClay(); buildPets(); buildCrow(); if (day >= 38) newPerch(); buildTown(); buildCinema();
   mark?.close?.(); { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 16); mark = freeze(c); } marked = intact(); // a browser that hides pixels cannot be asked
 }
 let base = 1, out = 1, oy = 0, VH = H; // out < 1 shows more of the village, with more sky above and more grass below
@@ -269,6 +273,7 @@ function nightfall(c, rgb) {
     if (away) pool(farX(CAMP) + cam, G - 74, 168, 104, away.fire * campSeen);
     LAMPS.forEach(([p, y], i) => { const v = lampK(i); pool(p, y + 26, 190, 150, 0.85 * v); pool(p, G + 70, 170, 46, 0.55 * v); });
     if (!asleep()) { pool(AT.tea - 20, G - 60, 230, 150, 0.8); pool(AT.tea - 20, G + 70, 200, 50, 0.5); } // the stall is open
+    if (bagStage() >= OPEN) { pool(SHOP, G - 78, 105, 100, 0.75); pool(SHOP, G + 20, 100, 30, 0.4); }
     pool(AT.lock + 26, G - 198, 90, 90, 0.7 * (0.4 + 0.6 * lampK(4)));
     if (fest) for (const [p, y] of decorLights()) pool(p, y, 120, 105, 0.6); { const h = headlamp(); if (h) { pool(h[0] + h[1] * 40, G + 76, 90, 40, 0.8); pool(h[0] - h[1] * 90, G + 10, 130, 120, 0.4); } }
     for (const [p, y] of sceneLights()) { pool(p, y, 130, 120, 0.9); pool(p, G + 74, 120, 36, 0.5); }
@@ -386,11 +391,13 @@ function frame() {
   const talk = performance.now() < talkEnd ? 1 : 0;
   if (plate && me.x > AT.lock - 60 && !me.toss) { c.save(); c.translate(AT.lock + 28, G - 14); c.fillStyle = '#c9ced0'; c.strokeStyle = 'rgba(60,60,70,.7)'; c.lineWidth = 1.1; c.beginPath(); c.ellipse(0, 0, 21, 5, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#f2e3c0'; for (const z of [-10, 0, 10]) { c.beginPath(); c.ellipse(z, -4, 6, 4, 0.2, 0, 7); c.fill(); c.stroke(); } if (plate === 'note') { c.rotate(-0.15); c.fillStyle = '#fffaf0'; c.fillRect(20, -19, 22, 17); c.strokeRect(20, -19, 22, 17); c.beginPath(); c.moveTo(24, -13); c.lineTo(38, -13); c.moveTo(24, -8); c.lineTo(34, -8); c.stroke(); } c.restore(); }
   props(c, t); { const kids = talk && bub?.kid; drawGrove(c, t, cam, cam + vw, nearer(PLANTS.find(p => p.swing)), calm); drawKids(c, t, cam, cam + vw, true, kids); c.drawImage(L.fence.c, 785, G - 40, 240, 90); }
+  drawBag(c, t, { stage: bagStage(), told: told(), left: !askBag && !save.bag && seenThief(save) && !bagStage() && !onStage('chor'), riding: mode !== 'idle' && !nightRide && me.x < LAMP + 800, awake: !asleep(), open: bagOpen, note: told() && (save.bag?.note || 'none') !== 'none', away: onStage('khokon'), talk: talk && bub?.bag, sack: (x, y) => drawSack(c, x, y) }, cam, cam + vw); if (bagStage() >= OPEN) drawMendersLamp(c);
   drawTown(c, t, cam, cam + vw, asleep(), bub?.w === 'bajar' ? errand.job.v : -1, talk);
   if (AT.tea > cam - 60 && AT.tea - 360 < cam + vw) BENCH.forEach((b, i) => !asleep() && !(i === 2 && (riniHome || onStage('rini'))) && (i === 2 && clay ? (c, i, ...a) => clay.clayRini(c, ...a) : sitter)(c, i, AT.tea + b.x, G + 12, t, { act: i === 2 ? riniDoes() : '', talk: bench[i] || (bub?.w === i ? talk : 0), greet: benchGreet[i], blink: (t + i * 1.3) % 4.3 < 0.13 }));
   if (tea && (tea.sit > 0 || tea.y < 60)) walker(c, t);
   if (visit && visit.y < 60) onFoot(c, visit.x, G + visit.y, { ...visit, blink: t % 4.1 < 0.12 }, t);
   folk.forEach((f, i) => { if (i === 1) return; if (f.k > 0) neighbour(c, i, HOUSES[i].x + mix(6, 90, f.k) - (i === 2 ? haruGo * 196 : 0), G + mix(2, 20, f.k) - (i === 2 && haruGo > 0 && haruGo < 1 ? Math.abs(Math.sin(haruGo * 20)) * 3 : 0), f.k, t, bub?.s === i && bub.w === undefined && !bub.crowd ? talk : 0, (t + i) % 3.7 < 0.13, f.greet); });
+  drawWorkers(c, day, t, cam, cam + vw, false); drawWorkers(c, day, t, cam, cam + vw, true); drawFront(c, day, t, cam, cam + vw); if (air.rain > 0.1) drawCover(c, day);
   drawTraffic(c, t, cam, cam + vw); drawScene(c, t); drawPets(c, t); drawCrows(c, t, cam, cam + vw);
   for (const p of throws) { const e = Math.min(1, p.t), x = mix(p.a, p.b, e), y = mix(G - 36, p.y ?? G + 4, e) - Math.sin(e * Math.PI) * (p.y ? 26 : 62); c.save(); c.translate(x, y); c.rotate(e < 1 ? e * 11 : 0.06); c.scale(1, e < 1 ? 1 : 1 - Math.sin(clamp(p.t - 1, 0, 0.3) * 10.5) * 0.35); c.fillStyle = '#fbf4e2'; c.strokeStyle = 'rgba(74,59,50,.75)'; c.lineWidth = 1.2; c.beginPath(); c.roundRect(-15, -4, 30, 8, 3); c.fill(); c.stroke(); c.fillStyle = '#c8402f'; c.fillRect(-1.5, -4, 3, 8); c.restore(); }
   drawKids(c, t, cam, cam + vw, false, talk && bub?.kid);
@@ -430,7 +437,7 @@ function frame() {
     if (!tea && !visit && !gone()) spill(c, me.x + 66, a, nightRide ? 85 : 58, true);
     c.restore();
   }
-  if (env.dark > 0.15) { const f = clamp(env.dark * 1.3) * (0.92 + Math.sin(t * 9) * 0.03); const q = i => f * (0.4 + 0.6 * lampK(i)); glow(AT.master - 70, G - 76, 80, q(0)); if (!asleep()) { glow(AT.tea - 40, G - 104, 120, f); glow(AT.tea + 78, G - 40, 50, f); } if (asleep()) upstairs(c, t); glow(AT.lock + 26, G - 198, asleep() ? 100 : 62, q(4) * (0.8 + curtain * 0.5)); glow(AT.doctor - 59, G - 200, 60, q(1) * 0.8); glow(AT.mashi + 78, G - 60, 50, q(3) * 0.6); LAMPS.forEach(([x, y], i) => { const k = lampK(i); if (k > 0) { glow(x, y, 120 * k, f * k * 0.6); glow(x, y, 26, f * k * 1.5); } }); if (posts) for (const x of LIGHTS) if (x !== LAMP || lampOn) { glow(x, G - 171, 100, f * 0.6); glow(x, G - 171, 26, f * 1.5); } for (const [x, y] of sceneLights()) { glow(x, y, 110, f); glow(x, y, 24, f * 1.4); } petEyes(c, cam, env.dark); if (!tea && !visit && !gone()) glow(me.x + 42, G + 30, nightRide ? 110 : 60, f * 0.9); }
+  if (env.dark > 0.15) { const f = clamp(env.dark * 1.3) * (0.92 + Math.sin(t * 9) * 0.03); const q = i => f * (0.4 + 0.6 * lampK(i)); glow(AT.master - 70, G - 76, 80, q(0)); if (bagStage() >= OPEN) glow(mendersLamp[0], mendersLamp[1] + 4, 52, f); if (!asleep()) { glow(AT.tea - 40, G - 104, 120, f); glow(AT.tea + 78, G - 40, 50, f); } if (asleep()) upstairs(c, t); glow(AT.lock + 26, G - 198, asleep() ? 100 : 62, q(4) * (0.8 + curtain * 0.5)); glow(AT.doctor - 59, G - 200, 60, q(1) * 0.8); glow(AT.mashi + 78, G - 60, 50, q(3) * 0.6); LAMPS.forEach(([x, y], i) => { const k = lampK(i); if (k > 0) { glow(x, y, 120 * k, f * k * 0.6); glow(x, y, 26, f * k * 1.5); } }); if (posts) for (const x of LIGHTS) if (x !== LAMP || lampOn) { glow(x, G - 171, 100, f * 0.6); glow(x, G - 171, 26, f * 1.5); } for (const [x, y] of sceneLights()) { glow(x, y, 110, f); glow(x, y, 24, f * 1.4); } petEyes(c, cam, env.dark); if (!tea && !visit && !gone()) glow(me.x + 42, G + 30, nightRide ? 110 : 60, f * 0.9); }
   if (env.dark > 0.5 && air.rain < 0.2) fireflies(c, t);
   c.restore();
   if (fest) drawSky(c, env.dark);
@@ -507,6 +514,8 @@ function touch(e) {
   if (fest) { const d = decorAt(x, y); if (d) { buzz(6); if (d === 'star') [784, 988, 1319].forEach((f, i) => tone(f, 0.7, 0.025, i * 0.08)); else if (d === 'balloon') tone(300, 0.16, 0.05, 0, 'sine', 420); else rustle(); if (mode === 'idle') aside('', NEW_YEAR.tap[d]); return; } }
   { const p = petAt(x, y); if (p) { voice(p.who); mind({ fox: 'Fox', putu: 'Putu', bhulu: 'Bhulu', soshi: 'Soshi' }[p.who]); buzz(10); return; } }
   { const k = kidAt(x, y); if (k) { giggle(); buzz(8); mind(k[0].toUpperCase() + k.slice(1)); return; } }
+  { const k = bagFolkAt(x, y); if (k) { tone(660, 0.18, 0.035, 0, 'sine', 780); buzz(8); if (mode === 'idle' && k === 'khokon' && bagStage() >= OPEN) aside('Khokon', BAG.tap[Math.floor(Math.random() * BAG.tap.length)]); return; } }
+  { const k = workerAt(x, y); if (k) { tone(660, 0.18, 0.035, 0, 'sine', 780); buzz(8); return; } }
   { const a = actorAt(x, y); if (a) { tone(660, 0.18, 0.035, 0, 'sine', 780); return; } }
   { const n = napAt(x, y); if (n) { buzz(6); if (mode === 'idle') aside(n, 'is fast asleep.'); return; } }
   if (away && campSeen > 0.5 && picnicAt(x - cam - farX(CAMP), y)) { if (away.fire > 0.1) { crackle(); if (!hears('picnic')) [262, 330, 392, 523].forEach((f, i) => tone(f, 0.9, 0.025, i * 0.09, 'triangle')); } else rustle(); buzz(6); if (mode === 'idle' && away.people && !away.cheer) aside('', away.fire > 0.5 ? turn(PICNIC.tap[away.party && !away.late ? 'party' : 'eve']) : PICNIC.day); return; }
@@ -596,7 +605,7 @@ function stepLife(dt) { // what goes on while nobody is delivering anything
   if (free) folk.forEach((f, i) => { const o = i < 4 && !n && !(i === 1 && onStage('sen')) && !(i === 1 && porch[1] === 0 && playing()) && (porch[i] || Math.sin(clock * 0.07 + i * 2.1) > -0.35 && env.h > 5) ? 1 : 0; if (o !== f.to) f.to = o; });
   newDay(paperDay()); const h = stepHabits(dt, { night: n, free, day, soon: soon(), cam, vw, lure, pets, still: playing() }); if (free && h.porch && !playing()) { if (!folk[1].to) folk[1].greet = 1; folk[1].to = 1; }
   murmur(dt, n, h.talk);
-  stepScene(dt, { L: cam, R: cam + vw, mid: cam + vw / 2, night: n, h: env.h, rain: air.rain, wind: air.wind, idle: idle(), user: view.user, me: me.x, seen: save.films ||= [], rini: !riniHome, picnic: away?.people && !away.cheer && away.fire > 0.9 && env.dark > 0.5 ? (away.late ? 'late' : away.party ? 'party' : 'eve') : '', mark(id) { save.films = [...save.films.filter(q => q !== id), id]; keep(); } });
+  stepScene(dt, { L: cam, R: cam + vw, mid: cam + vw / 2, night: n, h: env.h, rain: air.rain, wind: air.wind, idle: idle(), user: view.user, me: me.x, seen: save.films ||= [], bag: bagStage() > 0 || seenThief(save), shop: bagStage() >= OPEN, rini: !riniHome, picnic: away?.people && !away.cheer && away.fire > 0.9 && env.dark > 0.5 ? (away.late ? 'late' : away.party ? 'party' : 'eve') : '', mark(id) { save.films = [...save.films.filter(q => q !== id), id]; keep(); } });
   return { linger: free && n && !nightRide, lamp: posts ? LAMP : AT.tea, fresh };
 }
 function soundIcon() {
@@ -640,7 +649,7 @@ function quiz(i, who, lead, done) {
 const teacher = done => quiz(wordNo(), { s: 0 }, w => `Today's word in the Patrika is "${w}". What does it mean?`, done);
 function book() {
   const got = Object.keys(save.words).map(Number).filter(i => WORDS[i]).sort((a, b) => b - a);
-  $('bcount').textContent = got.length ? `${got.length} ${got.length === 1 ? 'word' : 'words'} so far. Tap one to hear it.` : 'Empty for now. Mastermoshai will give you the first word on your round.'; $('films').textContent = save.films?.length ? `Scenes you have seen in the lane: ${save.films.length} of ${SCENES.filter(q => !q.season).length}.` : '';
+  $('bcount').textContent = got.length ? `${got.length} ${got.length === 1 ? 'word' : 'words'} so far. Tap one to hear it.` : 'Empty for now. Mastermoshai will give you the first word on your round.'; $('films').textContent = save.films?.length ? `Scenes you have seen in the lane: ${save.films.length} of ${SCENES.filter(q => !q.season && !(q.id === 'watch' && bagStage() < OPEN) && !(q.id === 'chor' && bagStage() && !seenThief(save))).length}.` : '';
   $('blist').replaceChildren(...got.map(i => { const w = WORDS[i], li = document.createElement('li'), b = document.createElement('button'), put = (n, t, k) => { const e = document.createElement(n); e.textContent = t; if (k) e.lang = k; b.append(e, ' '); };
     b.type = 'button'; b.onclick = () => { speak(w.w); buzz(8); }; put('b', w.w); put('i', w.p); put('span', w.en); put('span', w.bn, 'bn'); put('small', w.note.replace(/[[\]]/g, '')); li.append(b); return li; }));
   show('book');
@@ -789,7 +798,7 @@ function openBundle() {
   extra = 0; delivering = true;
   $('pdate').textContent = paperDate().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); $('pno').textContent = `No. ${day}`; $('pair').textContent = report();
   $('phead').textContent = save.paper.h; $('pbody').textContent = save.paper.b;
-  const c = fest ? NEW_YEAR[fest].notice : save.lit && save.lit !== nightKey() ? LAMP_THANKS : CLASSIFIEDS[(day - 1) % CLASSIFIEDS.length]; $('cad').textContent = c.t; $('cadb').textContent = c.b; $('cadl').hidden = !c.url;
+  const c = bagNews() ? bagNews() : fest ? NEW_YEAR[fest].notice : save.lit && save.lit !== nightKey() ? LAMP_THANKS : CLASSIFIEDS[(day - 1) % CLASSIFIEDS.length]; $('cad').textContent = c.t; $('cadb').textContent = c.b; $('cadl').hidden = !c.url;
   if (c.url) { $('cadl').href = c.url; $('cadl').textContent = 'Advertisement'; }
   const [n0, nw, n1] = WORDS[wordNo()].note.split(/[[\]]/), wb = document.createElement('button'); wb.type = 'button'; wb.className = 'word'; wb.textContent = nw; wb.setAttribute('aria-label', `${nw}, word of the day. Tap to hear it.`); wb.onclick = () => { speak(nw); buzz(8); }; $('note').replaceChildren(n0, wb, n1); mended = false; $('start').textContent = isCross() ? 'Solve the crossword' : 'Plan the round'; $('cross0').hidden = !isCross(); $('cross0').textContent = CROSSWORD.notice; if (isTorn()) return openPuzzle(); showPaper();
 }
@@ -888,8 +897,36 @@ function atGrove(go) {
     say(by(key, { t: turn(lines), go: 'Next' }), () => say(by('montu', { t: turn(CHANDA.receipt).replace('{sum}', `₹${n}`), slip: [...CHANDA.slip, `₹${n}`, A.year], go: CHANDA.go }), leave)); };
   say(by('montu', { t: turn(A.days === 1 ? CHANDA.last : A.again ? CHANDA.again : CHANDA.ask).replace('{when}', when), money: CHANDA.pretend, o: [...[20, 50, 100].map(n => ({ l: `₹${n}`, next: give(n) })), { l: CHANDA.no, next: () => { note({ no: paperDay() }); say(by('montu', { t: turn(CHANDA.reply), go: CHANDA.go }), leave); } }] }), leave);
 }
+// The bag under the lamp post: one step each morning, at the lamp or at the doors.
+const bagNews = () => { const n = askBag ? { 5: BAG.m4.helperH && { t: BAG.m4.helperH, b: BAG.m4.helperB }, 8: { t: BAG.m7.newsH, b: BAG.m7.newsB }, 9: { t: BAG.m8.newsH, b: BAG.m8.newsB } }[askBag] : !told() && save.bag?.news; return n || null; };
+function bagNote(n, o = {}) { bagTold = true; if (askBag) return; const { news, ...was } = save.bag || {}; save.bag = { ...was, ...o, n, on: paperDay() }; keep(); }
+const bagTell = (t, done, more) => say({ s: 2, w: 'bag', by: '', at: LAMP - 64, up: 60, t, go: 'Next', ...more }, done), bagHaru = (t, done, more) => { folk[2].to = 1; say({ s: 2, t, go: 'Next', ...more }, done); };
+const bagSay = (key, t, done, more) => { bagGreet(key); const k = bagWhere(key); say({ s: 2, w: 'bag', bag: key, by: { khokon: 'Khokon', nitai: 'Nitai-dadu', poltu: 'Poltu' }[key], at: k.x, up: G - k.y + 146, t, go: 'Next', ...more }, done); };
+const bagStop = () => !nightRide && target === 3 && !told() && me.x <= BAG_STOP && ![0, 2, 3, 10].includes(bagStage());
+function atBag(ride) {
+  const n = bagStage(), B = BAG[`m${n}`], end = { go: 'Ride on' }, go = () => { folk[2].to = 0; me.wave = 1; ride(); }, wait = f => () => after(200, f);
+  if (n === 1) return bagTell(B.narr, go, { o: [{ l: B.open, next: () => { bagNote(1); rustle(); bagTell(B.openR, go, end); } }, { l: B.keep, next: () => { bagNote(1); bagHaru(B.keepR, go, end); } }] });
+  if (n === 4) return bagSay('nitai', B.nitai, () => bagSay('poltu', B.poltu, go, { o: ['thief', 'helper'].map(who => ({ l: B[who], next: () => { bagNote(4, { who, news: { t: B[who + 'H'], b: B[who + 'B'] } }); bagSay(who === 'thief' ? 'nitai' : 'poltu', B[who + 'R'], go, end); } })) }));
+  if (n === 5) return bagTell(B.narr, go, { o: ['thank', 'name', 'none'].map(note => ({ l: B[note], next: () => { bagNote(5, { note }); if (note !== 'none') rustle(); bagTell(B[note + 'R'], go, end); } })) });
+  if (n === 6) return bagTell(B.narr, () => { rustle(); bagTell(B[save.bag?.note || 'none'], () => { bagNote(6); bell(); me.ring = 1; bagTell(B.bell, go, end); }, { by: 'The note' }); });
+  if (n === 7) { const offer = () => bagHaru(B.haru, () => { bagNote(7, { news: { t: B.newsH, b: B.newsB } }); bagSay('khokon', B.khokon2, go, end); });
+    return bagSay('khokon', B.khokon1, () => bagSay('khokon', B[save.bag?.who || 'helper'], go, { o: ['why', 'bell'].map(q => ({ l: B[q], next: () => bagSay('khokon', B[q + 'R'], offer) })) })); }
+  if (n === 8) return bagSay('khokon', B.khokon, () => { bagNote(8, { news: { t: B.newsH, b: B.newsB } }); bagHaru(B.haru, go, end); });
+  bagSay('khokon', B.khokon, () => { bagNote(9); bagHaru(B.haru, go, end); });
+}
+// The second morning is told at the tea stall, and on the third the mended things go back to their owners.
+function bagDoor(i, next) {
+  const n = bagStage(), B = BAG[`m${n}`]; if (told() || (n !== 2 && n !== 3)) return next();
+  if (n === 2) return i !== 2 ? next() : bagHaru(B.haru1, () => { bagOpen = true; plop(); bagHaru(B.haru2, () => bagHaru(B.haru3, () => { bagNote(2); next(); })); });
+  if (i === 0) return say({ s: 0, t: B.master, go: 'Next' }, next); if (i === 3) return say({ s: 3, t: B.mashima, go: 'Next' }, () => { bagNote(3); next(); });
+  if (i === 2 && !riniHome) { benchGreet[2] = 1; return say({ s: 2, w: 2, by: 'Rini', at: AT.tea + BENCH[2].x, t: B.rini, go: 'Next' }, next); } next();
+}
+// Bhulu sits beside the bag on the first morning.
+let guarding = false, barked = false;
+function stepGuard() { const d = pets[0], on = bagStage() === 1 && !told() && !nightRide && !playing(); if (on && !(d.act && d.on)) Object.assign(d, { act: true, on: true, x: LAMP - 6, y: G + 70, dir: -1, ph: 'sit', v: 0, out: false, t: 0, hi: 0 }); else if (!on && guarding && !playing()) d.act = false; guarding = on; }
 let midnight = false;
 function step(dt) {
+  stepBag(dt); stepGuard();
   if (fest) { decorate(); stepDecor(dt); const p = calm || air.rain > 0.3 ? 0 : party(fest, hour(), new Date()); stepSky(dt, p, vw, k => boom(k === 1 ? 0.8 : 0.4)); if (p === 1 && !midnight && hour() < 1 && mode === 'idle' && !playing()) { midnight = true; aside('', NEW_YEAR.midnight); } }
   clock += dt; const fade = (o, k, r) => { o[k] = Math.max(0, o[k] - dt * r); };
   for (const p of throws) { const was = p.t; p.t += dt * 1.9; if (was < 1 && p.t >= 1) { pip(); buzz(12); if (!p.y) puff('dust', p.b, G + 8, 6, 30); else if (p.y > G - 100) { basket.full = true; p.gone = true; } } }
@@ -898,6 +935,7 @@ function step(dt) {
   { const x = rickAt(); if (x !== null && scare(x, G + 70, 75) && x > cam && x < cam + vw) caw(1); }
   away = fest && env ? picnic(fest, yearEnd(paperDate()), hour(), sky.sunset) : null; // in any weather
   stepGrove(dt, { cam, vw, me: me.x, riding: mode === 'ride' && !nightRide, calm, play: !!env && sunny() });
+  stepSite(dt, { day, calm, work: !!env && sunny() && env.h > 7 });
   stepCrowd(dt); stepView(dt); const life = stepLife(dt);
   stepTown(dt, { day, cam, vw, dark: !!env && (env.h > sky.sunset + 0.6 || env.h < sky.sunrise - 0.3), night: asleep(), rain: air.rain, talking: ['stop', 'visit', 'tea'].includes(mode) || playing() });
   stepPets(dt, { cam, vw, me: me.x, riding: mode === 'ride', night: asleep(), rain: air.rain, ...life, stranger: strangerAt(), cry(who) { if (!document.querySelector('.veil:not([hidden])')) voice(who); } });
@@ -926,19 +964,20 @@ function step(dt) {
   if (sky.storm && !calm && Math.random() < dt * 0.07) { flash = 1; stale = true; { let x = 0.15 + Math.random() * 0.7; bolt = Array.from({ length: 9 }, (_, i) => [x += (Math.random() - 0.5) * 0.09, 20 + i * 58]); } tone(62, 2.6, 0.12, 0.7, 'triangle', 38); }
   if (Math.random() < dt * 0.22) ambient(env.dark > 0.6, air.rain);
   if (mode !== 'ride') { me.v = 0; return; }
-  const mart = !nightRide && target === 3 && !errand.done, kids = !nightRide && target === 1 && coming && me.x <= GROVE && sunny(), h = HOUSES[target], stop = kids ? GROVE : mart ? STALLS[errand.job.v] - 104 : h ? h.x - 46 : W - 150, left = stop - me.x, want = clamp(left * 1.6, 22, 240); me.v += (want - me.v) * Math.min(1, dt * (want > me.v ? 1.7 : 7));
+  const sack = bagStop(), mart = !nightRide && target === 3 && !errand.done && !sack, kids = !nightRide && target === 1 && coming && me.x <= GROVE && sunny(), h = HOUSES[target], stop = kids ? GROVE : sack ? BAG_STOP : mart ? STALLS[errand.job.v] - 104 : h ? h.x - 46 : W - 150, left = stop - me.x, want = clamp(left * 1.6, 22, 240); me.v += (want - me.v) * Math.min(1, dt * (want > me.v ? 1.7 : 7));
   const v = Math.min(left, me.v * dt); me.x += v; me.roll += v / 29.5; if (left > 95) me.pedal += v / 29.5 * 0.5; rideShift = clamp((me.x - 130) / (W - 300)) * 0.7;
   if (Math.random() < dt * me.v * 0.04 && !air.rain) puff('dust', me.x - 44, G + 104, 1, 8);
-  const t = h && script.find(q => q.s === target); if (kids && left < 230) call(GROVE); if (t && !mart && !kids && target < 4 && left < 230 && !folk[target].to) { folk[target].to = 1; folk[target].greet = 1; if (target === 1) basket.to = 1; }
+  const t = h && script.find(q => q.s === target); if (kids && left < 230) call(GROVE); if (sack && left < 200 && bagStage() === 1 && !barked) { barked = true; bark(); pets[0].hi = 1; } if (t && !mart && !kids && !sack && target < 4 && left < 230 && !folk[target].to) { folk[target].to = 1; folk[target].greet = 1; if (target === 1) basket.to = 1; }
   if (left > 1) return;
   if (kids) { mode = 'stop'; const wait = setInterval(() => { if (!ready()) return; clearInterval(wait); atGrove(() => { coming = null; mode = 'ride'; }); }, 100); return; }
+  if (sack) { mode = 'stop'; return after(450, () => atBag(() => { mode = 'ride'; })); }
   if (mart) { mode = 'stop'; errand.done = true; vendorGreets(errand.job.v); return after(450, () => atBajar(() => { mode = 'ride'; })); }
   if (!h && nightRide) { mode = 'idle'; return nightDone(); }
   if (!h) { mode = 'done'; between().then(() => { mode = 'idle'; finish(false); }); return; }
   if (nightRide) { mode = 'stop'; const i = target; return after(350, () => atLamp(i, () => { target++; mode = 'ride'; })); }
   mode = 'stop'; if (target !== 1) me.toss = 0.001; if (target !== 1) me.throwTo = h.x + (goatAt && target === 4 ? 8 : 60); const here = target;
   const go = () => { folk[here].to = 0; folk[here].greet = 1; if (t) { me.wave = 1; } target++; mode = 'ride'; };
-  setTimeout(() => here === 3 && errand.load ? say({ s: 3, t: errand.job.thanks, go: 'Hand it over' }, () => { errand.load = ''; plop(); buzz(12); folk[3].greet = 1; after(500, () => atDoor(here, t, go)); }) : atDoor(here, t, go), here === 1 ? 900 : 1500);
+  setTimeout(() => here === 3 && errand.load ? say({ s: 3, t: errand.job.thanks, go: 'Hand it over' }, () => { errand.load = ''; plop(); buzz(12); folk[3].greet = 1; after(500, () => bagDoor(here, () => atDoor(here, t, go))); }) : bagDoor(here, () => atDoor(here, t, go)), here === 1 ? 900 : 1500);
 }
 function finish(freePlay) {
   if (!freePlay) delivering = false;

@@ -354,7 +354,7 @@ export function paintLane(c, day, surface = c, front = c) {
   // field and ground
   wash(c, [...Array.from({ length: 9 }, (_, i) => [-30 + (i * (W + 60)) / 8, G - 29 + (i % 2 ? -5 : 4)]), [W + 30, H + 30], [-30, H + 30]], SEASON === 'monsoon' ? '#7fae5c' : '#9db25a', { blooms: 80, a: 0.86 });
   haystack(c, 224, G + 4); haystack(c, 1630, G + 4, 1.0); haystack(c, 1694, G + 10, 0.66);
-  fence(front, 800, 1000, G + 22); milestone(front, 912, G + 34); pump(c, PUMP, G + 18); scarecrow(c, 4092, G + 8); fence(c, 3970, 4050, G + 24); fence(c, 4136, 4220, G + 24);
+  fence(front, 800, 1000, G + 22); milestone(front, 912, G + 34); pump(c, PUMP, G + 18); { const field = day < 38 ? c : document.createElement('canvas').getContext('2d'); scarecrow(field, 4092, G + 8); fence(field, 3970, 4050, G + 24); fence(field, 4136, 4220, G + 24); } // cleared for the brick house, but still counted, so no other brush stroke moves
   // pond
   wash(c, ell(POND, G + 14, 118, 18, 22), '#7fa9ae', { blooms: 6 });
   for (const [x, y] of [[-56, 10], [-16, 19], [44, 9], [64, 18]]) wash(surface, ell(POND + x, G + y, 11, 3.6, 9), '#6d9560', { depth: 1, blooms: 1 });

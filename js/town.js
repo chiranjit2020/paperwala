@@ -59,6 +59,7 @@ export function buildTown() {
   P.gobinda = make({ name: 'Gobinda', skin: '#7f5036', top: '#c9a24e', wrap: '#7d9a86', weave: checks('#f3e8c8'), carry: 'sling', dress: x => { ear(x, '#7f5036'); hair(x, dark); tache(x, dark, 0.9); } });
   P.minoti = make({ name: 'Minoti-di', skin: '#a87350', top: '#6f5a9a', wrap: '#e8b9a0', weave: border('#6f5a9a'), over: pallu('#e8b9a0', '#6f5a9a'), lash: true, hold: true, dress: x => { bun(x, dark); ear(x, '#a87350'); bindi(x); const band = curve([1, -37], [-15, -16], [5, 6], 9); ink(x, band, 7, 0.9, '#b9a88c'); ink(x, band, 5.500, 1, '#fbf5e6'); for (const e of [-6, 8]) wash(x, [[1, -36], [e - 3, -45], [e + 3, -43]], '#fbf5e6', { ...soft, blooms: 0 }); } });
   P.poltu = make({ name: 'Poltu', z: 0.7, skin: '#9a6644', top: '#e07a4a', low: '#4f6f8a', shoe: '#2f2a2c', dress: x => { ear(x, '#9a6644'); hair(x, dark); for (const p of [[[4, -30], [14, -23]], [[13, -31], [5, -22]]]) { ink(x, p, 6, 0.8, '#b9a88c'); ink(x, p, 4.500, 1, '#fdf3dc'); } } });
+  P.khokon = make({ name: 'Khokon', skin: '#8a583c', top: '#5f8fa0', low: '#6a5a48', shoe: '#8a583c', over: muffler('#c8402f', '#f7dfc4'), dress: x => { ear(x, '#8a583c'); hair(x, dark); tache(x, dark, 0.9); } }); // the thief, once everybody knows him
   P.nitai = make({ name: 'Nitai-dadu', skin: '#b07c58', top: '#8a7a68', wrap: '#efe6d2', brow: '#e6dfd2', carry: 'bag', over: muffler('#3f8f7a', '#f3ead6'), dress: x => { ear(x, '#b07c58'); hair(x, '#efe9dd'); tache(x, '#efe9dd', 1.200); specs(x); wash(x, smooth([[-14, 2], [0, 7], [14, 3], [15, 10], [0, 14], [-15, 9]]), '#3f8f7a', { ...soft, blooms: 1 }); } });
   P.subol = make({ name: 'Subol', skin: '#8a583c', top: '#5f8fa6', wrap: '#b8664a', weave: checks('#f0dcc0'), hold: true, dress: x => { ear(x, '#8a583c'); hair(x, dark); tache(x, dark, 0.7); } }); P.subol.ha = part(18, 18, 9, 9, x => { wash(x, ell(0, 0, 6, 5.500, 10), '#fbf5e6', soft); ink(x, [[-4, -2], [4, 1]], 1, 0.6); ink(x, [[-4, 2], [3, 4]], 1, 0.6); });
   S = STALLS.map((_, i) => part(172, 100, 86, 88, x => counter(x, i))); cover = part(172, 80, 86, 68, covered);
@@ -71,6 +72,11 @@ export function buildTown() {
   P.laltu = make({ name: 'Laltu', z: 0.58, skin: '#8d5a3e', top: '#5f9a5a', low: '#6a5a86', shoe: '#c8402f', over: knit('#f3ead6', '#f0c65a'), dress: x => { // every Bengali winter needs a monkey cap
     wash(x, ell(-3, -40, 5, 4.6, 10), '#f0c65a', { ...soft, amt: 0.09 }); wash(x, smooth([[17, -25], [7, -27], [-3, -23], [-7, -14], [-6, -4], [3, 0], [11, -1], [9, 7], [-8, 9], [-16, 0], [-19, -14], [-17, -27], [-9, -36], [3, -38], [14, -34]]), '#c23f4c', { ...soft, a: 0.95, blooms: 3 });
     ink(x, curve([-18, -18], [-5, -29], [17, -27], 7), 2.6, 0.9, '#f3ead6'); } });
+  // the people who build the brick house
+  P.karim = make({ name: 'Karim-mistri', skin: '#96613f', top: '#efe3c8', wrap: '#5a7f8a', weave: checks('#e8e2d0'), brow: '#8f8781', trowel: true, over: muffler('#c8402f', '#f7dfc4'), dress: x => { ear(x, '#96613f'); hair(x, '#8f8781'); tache(x, '#8f8781', 1.1); wash(x, smooth([[16, -27], [2, -28], [-14, -22], [-15, -31], [-4, -39], [10, -38]]), '#fbf6ea', soft); } });
+  P.shibu = make({ name: 'Shibu', skin: '#7f5036', top: '#f3ead6', low: '#6a7a52', sleeve: '#7f5036', shin: '#7f5036', dress: x => { ear(x, '#7f5036'); hair(x, dark); wash(x, smooth([[17, -25], [2, -28], [-15, -21], [-15, -27], [2, -34], [17, -31]]), '#e2a63a', { ...soft, blooms: 1 }); wash(x, [[-14, -25], [-24, -30], [-22, -21], [-15, -21]], '#e2a63a', { ...soft, blooms: 0 }); } });
+  P.moyna = make({ name: 'Moyna', skin: '#8a583c', top: '#e2a63a', wrap: '#b8475c', over: pallu('#b8475c', '#f0dfb8'), lash: true, dress: x => { bun(x, dark); ear(x, '#8a583c'); bindi(x); wash(x, ell(-19, -29, 3.6, 3.2, 7), '#fbf5e6', { ...soft, blooms: 0 }); } });
+  P.lakhan = make({ name: 'Lakhan', skin: '#6f4630', top: '#5f8f7a', wrap: '#d8b47e', weave: checks('#8c3a30'), dress: x => { ear(x, '#6f4630'); hair(x, dark); tache(x, dark, 0.8); turban(x, '#4f7fa8'); } });
   P.joba = make({ name: 'Joba', skin: '#a87350', top: '#3f8f7a', low: '#f0e6d4', over: pallu('#e88a9a', '#3f8f7a'), lash: true, dress: x => { bun(x, dark); ear(x, '#a87350'); bindi(x); } });
 }
 const shadeLeg = { '#efe6d6': '#ddd2c0', '#bd8152': '#a56d42', '#6a6270': '#575060' }; let S = null, cover = null;
@@ -90,7 +96,18 @@ function person(c, f, x, y, o, t) {
   put(c, f.torso, ...hip, 0, 1, 1 + br * 0.01);
   const nod = Math.sin(t * 0.9 + x) * 0.035 + (o.talk ? Math.sin(t * 9) * 0.04 : 0), hk = HEAD * (f.z < 0.8 ? 1.12 : 1);
   c.save(); c.translate(...neck); c.scale(hk / HEAD, hk / HEAD); put(c, f.hd, 0, 0, nod, HEAD, HEAD); face(c, 0, 0, nod, { blink: o.blink, brow: f.brow, lash: f.lash, mouth: o.talk ? Math.abs(Math.sin(t * 11)) : o.hi > 0 ? 0.6 : 0 }); c.restore();
-  if (o.hi > 0) arm([24 + Math.sin(t * 13) * 5, -116]);
+  if (o.load) { // on the head, on a ring of cloth, with one hand up to steady it
+    const y = neck[1] - 45; c.save(); c.translate(1, y); c.rotate(nod * 0.6); c.fillStyle = '#e8dcc0'; c.strokeStyle = 'rgba(74,48,34,.6)'; c.lineWidth = 1.1; c.beginPath(); c.ellipse(0, 1, 13, 3.6, 0, 0, 7); c.fill(); c.stroke();
+    if (o.load === 'bricks') for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) { c.fillStyle = (i + j) % 2 ? '#c2634a' : '#ad4d37'; c.beginPath(); c.roundRect(-19 + i * 19 + (j % 2), -9 - j * 7.6, 18, 7, 1); c.fill(); c.stroke(); }
+    else { c.fillStyle = o.load === 'mortar' ? '#a3a4a4' : '#8f5236'; c.beginPath(); c.ellipse(0, -9, 17, 8, 0, Math.PI, 0); c.fill(); c.fillStyle = '#6f757a'; c.beginPath(); c.moveTo(-21, -10); c.lineTo(21, -10); c.quadraticCurveTo(14, 1, 0, 1); c.quadraticCurveTo(-14, 1, -21, -10); c.fill(); c.stroke(); } c.restore();
+    arm([-20, y + 2], -1);
+  }
+  else if (o.dig) { // a kodal, the short broad hoe: up in front of him, and down
+    const k = (Math.sin(o.dig) + 1) / 2, u = 0.75 - k * 1.95, h = [21 - k * 2, -54 - k * 20 - bob], e = [h[0] + Math.cos(u) * 36, h[1] + Math.sin(u) * 36]; line(c, [[h[0] - Math.cos(u) * 12, h[1] - Math.sin(u) * 12], e], 3.6, '#8a5f38'); c.save(); c.translate(...e); c.rotate(u + 1.5); c.fillStyle = '#8d9296'; c.strokeStyle = '#4c4f54'; c.lineWidth = 1; c.beginPath(); c.moveTo(-4, -4); c.lineTo(5, -4); c.lineTo(8, 14); c.lineTo(-6, 14); c.closePath(); c.fill(); c.stroke(); c.restore(); arm(h);
+  }
+  else if (o.hammer) { const k = Math.abs(Math.sin(o.hammer * 3.2)), h = [19, -48 - k * 26 - bob]; line(c, [h, [h[0] + 15, h[1] + 7 - k * 16]], 3, '#8a5f38'); c.fillStyle = '#5f666c'; c.fillRect(h[0] + 11, h[1] + 3 - k * 16, 9, 12); arm(h); }
+  else if (f.trowel) { const e = arm([19 + Math.sin(t * 1.3 + x) * 3, -66 + Math.cos(t * 1.7 + x) * 3 - bob]); line(c, [e, [e[0] + 6, e[1] - 5]], 3, '#8a5f38'); c.fillStyle = '#b9bfc2'; c.strokeStyle = '#4c4f54'; c.lineWidth = 1; c.beginPath(); c.moveTo(e[0] + 5, e[1] - 8); c.lineTo(e[0] + 22, e[1] - 13); c.lineTo(e[0] + 9, e[1] - 1); c.closePath(); c.fill(); c.stroke(); }
+  else if (o.hi > 0) arm([37 + Math.sin(t * 13) * 3, -101 + Math.cos(t * 13) * 4]);
   else if (f.carry === 'pot') { c.fillStyle = '#d2a044'; c.strokeStyle = '#7a5416'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(15, -47 - bob, 13, 12, 0, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.ellipse(15, -61 - bob, 7, 3, 0, 0, 7); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,246,210,.6)'; c.beginPath(); c.ellipse(19, -51 - bob, 2.4, 4, 0.4, 0, 7); c.fill(); arm([19, -54 - bob]); }
   else if (f.carry === 'ektara') { // one string is enough
     const y0 = -60 - bob, tw = Math.sin(t * 14) * 0.8; line(c, [[15, y0], [20, y0 - 44]], 2.6, '#8a5a30'); line(c, [[27, y0], [20, y0 - 44]], 2.6, '#8a5a30'); line(c, [[21, y0 + 4], [20.500 + tw, y0 - 20], [20, y0 - 42]], 0.9, '#5b4a3c'); c.fillStyle = '#c98b4a'; c.strokeStyle = '#6b4422'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(21, y0 + 8, 10, 11, 0, 0, 7); c.fill(); c.stroke(); arm([17, y0 - 8 + tw]);
@@ -182,7 +199,7 @@ const shoppers = [actor('lady', STALLS[0] + 88, G + 30, { dir: -1 }), actor('bab
 const ILL = ['gobinda', 'minoti', 'poltu', 'nitai', 'subol'], patients = ILL.map(k => actor(k, 0, G + 24)); let queue = [];
 export const isWaiting = k => queue.some(p => p.key === k);
 const cows = [actor('white', 812, G + 34, { name: 'Lokkhi', bell: true, ph: 0 }), actor('brown', 1016, G + 36, { name: 'Lokkhi\'s calf', z: 0.62, dir: -1, ph: 3 })]; cows.forEach((k, i) => { k.home = k.x; k.face = k.dir; k.bed = [950, 1078][i]; k.lie = 0; }); // the calf sleeps beside her mother
-const A = AT.mashi + 230, B = AT.lock - 230, herd = { x: A + 90, dir: 1, v: 0, step: 0, rest: 0, next: 5 }, farmer = actor('kartik', 0, G + 38), bulls = [actor('white', 0, G + 26, { name: 'Raja' }), actor('brown', 0, G + 40, { name: 'Badshah', bell: true })];
+let A = AT.mashi + 230, B = AT.lock - 230; const herd = { x: A + 90, dir: 1, v: 0, step: 0, rest: 0, next: 5 }, farmer = actor('kartik', 0, G + 38), bulls = [actor('white', 0, G + 26, { name: 'Raja' }), actor('brown', 0, G + 40, { name: 'Badshah', bell: true })];
 const buffalo = { x: POND + 26, home: POND + 26, bed: POND - 184, face: -1, dir: 1, step: 0, walk: 0, lie: 0, hi: 0, tag: 0 }; let settled = false; // at night he leaves the pond and sleeps on the bank
 // Dusk: walk to bed, then lie down. Morning: get up, then walk back.
 function bedtime(a, dt, dark) {
@@ -198,7 +215,8 @@ const busy = new URLSearchParams(location.search).get('town') === '1'; if (busy)
 export function stepTown(dt, w) {
   const L = w.cam - 130, R = w.cam + w.vw + 130, all = [...vendors, ...shoppers, ...cows, farmer, ...bulls, buffalo, rick, ...passers, ...patients]; for (const a of all) { a.hi = Math.max(0, a.hi - dt * 0.7); a.tag = Math.max(0, a.tag - dt * 0.45); }
   queue = w.night || w.dark ? [] : [0, 1, 2].map(i => Object.assign(patients[(w.day + i) % 5], { x: AT.doctor - 4 - i * 46 }));
-  // the farmer walks his bullocks along the field, and lets them stop to eat
+  // the farmer walks his bullocks along the field, and lets them stop to eat. When the brick house begins, they move to the grass near the pump
+  if (w.day >= 38 && A > 3000) { A = 1385; B = 1765; herd.x = A + 150; }
   herd.next -= dt; if (herd.next <= 0) { herd.rest = herd.rest ? 0 : 1; herd.next = herd.rest ? 5 + Math.random() * 5 : 7 + Math.random() * 7; }
   herd.v = mix(herd.v, herd.rest ? 0 : 26, Math.min(1, dt * 3)); herd.x += herd.v * herd.dir * dt; herd.step += herd.v * dt * 0.13; if ((herd.dir > 0 && herd.x > B - 110) || (herd.dir < 0 && herd.x < A + 110)) { if (!herd.rest) { herd.rest = 1; herd.next = 3; herd.turn = true; } } if (herd.turn && !herd.rest) { herd.dir *= -1; herd.turn = false; herd.x += herd.dir * 6; }
   const wk = Math.min(1, herd.v / 24); Object.assign(farmer, { x: herd.x - herd.dir * 104, dir: herd.dir, step: herd.step * 1.35, walk: wk }); bulls.forEach((b, i) => Object.assign(b, { x: herd.x + herd.dir * (i ? 0 : 58), dir: herd.dir, step: herd.step + i * 1.3, walk: wk, graze: mix(b.graze || 0, herd.rest && !herd.turn ? 1 : 0, Math.min(1, dt * 1.6)) }));

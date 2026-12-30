@@ -4,7 +4,7 @@ import { part, put, neighbour, line } from './people.js';
 import { pets, fox } from './pets.js';
 import { cast, cattle, rickshaw, resident, passing, rickAt, isWaiting } from './town.js';
 import { SEEN_FROM } from './picnic.js';
-import { PICNIC } from './content.js';
+import { BAG, PICNIC } from './content.js';
 import { tone, crackle, hears, bark, meow, moo, kring, pip, plop, thud, whoop, smash, howl, hoot, whistle } from './sound.js';
 
 export const POSTS = [860, 1470, 3085, 4345], LIGHTS = [LAMP, ...POSTS]; // every bulb hangs at G - 171
@@ -33,6 +33,7 @@ export function buildCinema() {
   };
 }
 export function drawPosts(c, L, R) { if (A) for (const x of POSTS) if (x > L - 60 && x < R + 60) put(c, A.post, x, G); }
+export const drawSack = (c, x, y) => { if (A) put(c, A.sack, x, y); };
 export function drawShutter(c) { if (A) put(c, A.shut, AT.tea, G); }
 
 /* ---------- the director ---------- */
@@ -60,7 +61,7 @@ function api(sc, w, x0) {
   };
   return S;
 }
-const NAMES = { kamala: 'Kamala-di', nimai: 'Nimai', rahim: 'Rahim-chacha', lady: 'Bula-pishi', babu: 'Haripada-babu', shefali: 'Shefali', tuktuki: 'Tuktuki', bablu: 'Bablu', baul: 'Gour, the Baul', madan: 'Madan', rider: 'Mithu-di', chor: 'The thief', haru: 'Haru-da', rini: 'Rini', sen: 'Dr. Sen', poltu: 'Poltu', nitai: 'Nitai-dadu' };
+const NAMES = { kamala: 'Kamala-di', nimai: 'Nimai', rahim: 'Rahim-chacha', lady: 'Bula-pishi', babu: 'Haripada-babu', shefali: 'Shefali', tuktuki: 'Tuktuki', bablu: 'Bablu', baul: 'Gour, the Baul', madan: 'Madan', rider: 'Mithu-di', chor: 'The thief', haru: 'Haru-da', rini: 'Rini', sen: 'Dr. Sen', poltu: 'Poltu', nitai: 'Nitai-dadu', khokon: 'Khokon' };
 export const onStage = key => !!run?.S.actors.some(a => a.key === key); // so nobody is in two places at once
 
 export function stopScene() { if (!run) return; run.S.T.dead = true; for (const p of run.S.used) { p.act = false; if (p === fox) p.on = false; } bench.fill(0); porch.fill(0); for (const k of ['lady', 'babu', 'kamala', 'nimai', 'rahim', 'poltu', 'nitai']) resident(k).talk = 0; night.train = null; run = null; ui.sub(); ui.focus(null); }
@@ -160,9 +161,13 @@ export const SCENES = [
   { id: 'home', bn: 'বাড়ি ফেরা', en: 'Going Home', at: AT.tea - 30, cast: [], when: w => w.night && w.h > 12 && w.h < 21.7, async play(S, x) {
     const h = lit(S, S.add('haru', x + 96, G + 24, -1)), r = lit(S, S.add('rahim', S.view.R + 70, G + 70, -1)); thud(); await S.say(h, 'Time to close the stall and go home.'); S.walk(r, x + 74, 44); await S.walk(h, x - 20, 36, G + 60); await S.say(r, 'Any tea left, Haru?'); await S.say(h, 'No tea left, but I\'ve got one biscuit.'); await S.say(r, 'Shall we share it?'); h.hi = 1; await S.say(h, 'Of course. Here\'s your half.'); await Promise.all([S.out(h, -1, 44), S.out(r, -1, 42)]); await S.tell('Only the animals are left in the lane.');
   } },
-  { id: 'chor', bn: 'চোর ও ভুলু', en: 'The Thief and the Dog', at: LAMP + 10, when: w => dark(w), async play(S, x) {
+  { id: 'chor', bn: 'চোর ও ভুলু', en: 'The Thief and the Dog', at: LAMP + 10, when: w => dark(w) && !w.bag, async play(S, x) {
     const d = S.pet(bhulu, x + 74, G + 72, -1, 'sleep'), a = S.add('chor', S.view.L - 50, G + 64), sack = { on: true }; let tree = 0; S.prop(G + 63, c => { if (sack.on) put(c, A.sack, a.x - a.dir * 19, a.y - 58, -0.15 * a.dir); }); S.prop(G + 65, (c, t) => { if (tree > 0.02) { c.globalAlpha = tree; put(c, A.branch, a.x + a.dir * 12, a.y - 26, Math.sin(t * 1.4) * 0.03, 1.1, mix(0.5, 1.1, tree)); } });
-    const tip = async to => { const st = Math.max(26, Math.abs(a.x - to) / 7); while (Math.abs(a.x - to) > 2) { tone(190, 0.05, 0.03); await S.walk(a, a.x + clamp(to - a.x, -st, st), st * 1.6); await S.wait(0.22); } }; await S.tell('The thief looks around. Everyone seems to be asleep.'); await tip(x - 52); d.ph = 'sit'; d.t = 0; await S.wait(0.7); const T = { get v() { return tree; }, set v(q) { tree = q; } }; await S.tween(T, { v: 1 }, 0.3); await S.walk(d, x + 6, 60); d.ph = 'sit'; await S.wait(0.8); await S.say(a, 'Maybe Bhulu won\'t see me behind this branch.'); woof(); d.hi = 1; await S.wait(0.7); await S.say(a, 'Quiet, Bhulu. Please don\'t bark!'); d.ph = 'sleep'; await S.wait(0.6); await S.tell('Bhulu settles down beside the thief.'); await S.wait(0.5); await S.say(a, 'My arms hurt. I can\'t hold this branch up much longer!'); await S.wait(1); await S.tween(T, { v: 0 }, 0.4); sack.on = false; const g = S.prop(G + 60, c => put(c, A.sack, x - 74, G + 66)); plop(); await S.say(a, 'Keep the gourd. Good dog. Good night.'); d.ph = 'sit'; d.hi = 1; woof(); await S.out(a, -1, 128); woof(); await S.wait(0.6); g.gone = false; await S.tell('Kamala-di will find her gourd in the morning.');
+    const tip = async to => { const st = Math.max(26, Math.abs(a.x - to) / 7); while (Math.abs(a.x - to) > 2) { tone(190, 0.05, 0.03); await S.walk(a, a.x + clamp(to - a.x, -st, st), st * 1.6); await S.wait(0.22); } }; await S.tell('The thief looks around. Everyone seems to be asleep.'); await tip(x - 52); d.ph = 'sit'; d.t = 0; await S.wait(0.7); const T = { get v() { return tree; }, set v(q) { tree = q; } }; await S.tween(T, { v: 1 }, 0.3); await S.walk(d, x + 6, 60); d.ph = 'sit'; await S.wait(0.8); await S.say(a, 'Maybe Bhulu won\'t see me behind this branch.'); woof(); d.hi = 1; await S.wait(0.7); await S.say(a, 'Quiet, Bhulu. Please don\'t bark!'); d.ph = 'sleep'; await S.wait(0.6); await S.tell('Bhulu settles down beside the thief.'); await S.wait(0.5); await S.say(a, 'My arms hurt. I can\'t hold this branch up much longer!'); await S.wait(1); await S.tween(T, { v: 0 }, 0.4); sack.on = false; const g = S.prop(G + 60, c => put(c, A.sack, x - 74, G + 66)); plop(); await S.say(a, 'Keep the gourd. Good dog. Good night.'); d.ph = 'sit'; d.hi = 1; woof(); await S.out(a, -1, 128); woof(); await S.wait(0.6); g.gone = false; await S.tell(BAG.oldEnd);
+  } },
+  { id: 'watch', bn: 'রাতের পাহারা', en: 'The Night Watch', at: LAMP - 30, when: w => dark(w) && w.shop, async play(S, x) {
+    const k = lit(S, S.add('khokon', S.view.L - 40, G + 62)), d = S.pet(bhulu, S.view.L - 100, G + 74), N = BAG.night; await Promise.all([S.walk(k, x - 40, 58), S.walk(d, x - 98, 58)]); d.ph = 'sit'; await S.tell(N.tell1); await S.say(k, N.say1); woof(); d.hi = 1; await S.wait(0.8);
+    await S.walk(k, x + 34, 46); await S.tell(N.tell2); tone(300, 0.12, 0.04); await S.walk(k, x - 30, 46); k.hi = 0.6; await S.say(k, N.say2); d.hi = 1; await S.wait(0.9); k.dir = 1; await S.tell(N.tell3); await Promise.all([S.out(k, 1, 62), S.out(d, 1, 66)]);
   } },
   { id: 'fox', bn: 'শেয়াল পণ্ডিত', en: 'Bhulu and the Fox', at: LAMP - 6, when: w => dark(w), async play(S, x) {
     const f = S.pet(fox, S.view.R + 70, G + 62, -1); await S.walk(f, x + 34, 62); f.ph = 'sit'; await S.tell('A fox has wandered into the lane.'); await S.walk(f, x - 22, 38); f.ph = 'sit'; await S.wait(0.5); const d = S.pet(bhulu, S.view.L - 60, G + 72); await S.walk(d, x - 116, 90); d.ph = 'sit'; await S.wait(0.9); await S.tell('Bhulu has spotted the fox!'); woof(); d.hi = 1; f.hi = 0.6; S.walk(d, x + 20, 210); await S.walk(f, S.view.R + 120, 330); d.ph = 'sit'; woof(); d.hi = 1; await S.tell('Bhulu chases the fox away.'); await S.wait(0.4); howl(4); night.open = 1; await S.wait(3); await S.tell('More foxes howl from the trees.'); d.dir = 1; await S.wait(0.4); await S.out(d, -1, 260); await S.tell('Bhulu turns and runs home.');
